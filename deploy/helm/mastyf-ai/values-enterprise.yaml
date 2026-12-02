@@ -45,7 +45,7 @@ config:
     MASTYF_AI_LLM_CACHE: "true"
     MASTYF_AI_LLM_CACHE_TTL_SEC: "86400"
     MASTYF_AI_PG_RLS_ENABLED: "true"
-    MASTYF_AI_PRO_CHECKOUT_URL: "https://mastyf-ai.lemonsqueezy.com/checkout/buy/f725abfe-93c0-4bd7-8add-d15af13958fb"
+    MASTYF_AI_PRO_CHECKOUT_URL: "https://www.mastyf.ai/pricing"
     MASTYF_AI_AUDIT_HASH_CHAIN: "true"
     MASTYF_AI_AUDIT_HASH_CHAIN_SIEM: "true"
     MASTYF_AI_AUDIT_SYNC_ENABLED: "true"

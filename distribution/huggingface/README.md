@@ -3,8 +3,8 @@ language:
   - en
 license: other
 license_name: mastyf-developer-license
-license_link: https://mastyfai.lemonsqueezy.com/checkout/buy/88fb8fb8-8b32-4a6c-8e2f-95cfda639946
-Buy it now: https://mastyfai.lemonsqueezy.com/checkout/buy/88fb8fb8-8b32-4a6c-8e2f-95cfda639946
+license_link: https://www.mastyf.ai/pricing
+Buy it now: https://www.mastyf.ai/pricing
 tags:
   - security
   - agent-security
@@ -73,10 +73,10 @@ extra_gated_fields:
 
 ---
 
-> 💳 **Commercial Access & Developer Pass (₹2,500/month):** [Get Mastyf Guard Pro](https://mastyfai.lemonsqueezy.com/checkout/buy/49323daa-90ef-4157-90b9-8706acd13fe6)
+> 💳 **Commercial Access & Developer Pass (₹2,500/month):** [Get Mastyf Guard Pro](https://www.mastyf.ai/pricing)
 >
 > **How to Access Gated Weights:**
-> 1. Subscribe via [Lemon Squeezy](https://mastyfai.lemonsqueezy.com/checkout/buy/49323daa-90ef-4157-90b9-8706acd13fe6) to receive your license key.
+> 1. Subscribe at [mastyf.ai/pricing](https://www.mastyf.ai/pricing) to receive your license key.
 > 2. Submit an access request on this Hugging Face repository with your Hugging Face username.
 > 3. Activate your gateway: `mastyf activate --license-key <KEY> --hf-username <YOUR_HF_USER>`
 > 4. Gated model access is automatically verified and approved.

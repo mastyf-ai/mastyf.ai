@@ -102,7 +102,7 @@ export async function authMiddleware(req: Request, res: Response, next: NextFunc
     res.status(401).json({
       error: 'Unauthorized',
       message: 'Missing API Key. Pass your key via Authorization: Bearer <API_KEY> header.',
-      subscribe_url: 'https://mastyfai.lemonsqueezy.com/checkout/buy/49323daa-90ef-4157-90b9-8706acd13fe6'
+      subscribe_url: 'https://www.mastyf.ai/pricing'
     });
     return;
   }
@@ -112,7 +112,7 @@ export async function authMiddleware(req: Request, res: Response, next: NextFunc
     res.status(401).json({
       error: 'Unauthorized',
       message: 'Invalid or expired API Key. Please renew your subscription.',
-      subscribe_url: 'https://mastyfai.lemonsqueezy.com/'
+      subscribe_url: 'https://www.mastyf.ai/pricing'
     });
     return;
   }
@@ -276,7 +276,7 @@ app.get('/', (_req: Request, res: Response) => {
     </div>
 
     <div class="btn-group">
-      <a href="https://mastyfai.lemonsqueezy.com/checkout/buy/49323daa-90ef-4157-90b9-8706acd13fe6" class="btn btn-primary" target="_blank">
+      <a href="https://www.mastyf.ai/pricing" class="btn btn-primary" target="_blank">
         ⚡ Get API Key (₹2,500 / month)
       </a>
       <a href="/v1/health" class="btn btn-secondary">
