@@ -22,7 +22,9 @@ export default defineConfig({
     },
     maxConcurrency: 5,
     fileParallelism: true,
-    maxWorkers: 4,
+    // Two workers: four was enough to trip Vitest's onTaskUpdate RPC timeout
+    // and to starve the regex worker's startup budget.
+    maxWorkers: 2,
     testTimeout: 90_000,
     hookTimeout: 120_000,
     teardownTimeout: 60_000,
