@@ -1271,7 +1271,7 @@ async function activateLicenseKey(token) {
           ? 'This license is past its offline grace window.'
           : verified.reason === 'signature'
             ? 'Signature does not match this build’s public key.'
-            : `License rejected (${verified.reason || 'invalid'}). Paste an MSH1 key or your Lemon Squeezy license.`,
+            : `License rejected (${verified.reason || 'invalid'}). Paste an MSH1 key or your Mastyf license key (MG-…).`,
     };
   }
   licenseLocal.saveLicenseRecord(licenseFilePath(), {
@@ -1287,7 +1287,7 @@ async function activateLicenseKey(token) {
 
 async function loadLicenseGate() {
   if (!mainWindow || mainWindow.isDestroyed()) return;
-  const store = process.env.MASTYF_SHIELD_STORE_URL || 'https://mastyfai.lemonsqueezy.com/';
+  const store = process.env.MASTYF_SHIELD_STORE_URL || 'https://www.mastyf.ai/pricing';
   const gate = join(__dirname, 'license-gate.html');
   if (existsSync(gate)) {
     await mainWindow.loadFile(gate, { query: { store } });
