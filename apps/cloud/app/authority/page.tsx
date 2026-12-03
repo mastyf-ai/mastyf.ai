@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { SiteNav } from '@/components/SiteNav';
 import { SiteFooter } from '@/components/SiteFooter';
+import { PageHero } from '@/components/site/PageHero';
 import { AttackSimulator } from '@/components/authority/AttackSimulator';
 import { AuthorityFlow } from '@/components/authority/AuthorityFlow';
 import { RiskModelDemo } from '@/components/authority/RiskModelDemo';
@@ -43,30 +44,25 @@ export default async function AuthorityPage() {
   const session = await safeAuth();
   return (
     <>
-      <SiteNav session={!!session} />
-      <main className="page-main auth-page">
-        <header className="page-head auth-hero">
-          <p className="eyebrow eyebrow--dot">Research preview · Open source · Mastyf Authority</p>
-          <h1 className="page-head__title">Every break‑in gets a ceiling.</h1>
-          <p className="page-head__lead">
-            Most security tries to spot attackers. Authority assumes some will get in, and makes the worst they can do a
-            small, known number: computed in advance, enforced where the data and the irreversible actions live, and
-            tested by attacking it.
-          </p>
-          <div className="page-head__actions">
-            <a href="#report" className="btn btn-primary">Get your free ceiling report<ArrowRight size={14} strokeWidth={2} aria-hidden="true" /></a>
-            <a href="#pricing" className="btn">Pricing</a>
-            <a href="#flow" className="btn">See it work</a>
-            <a href="https://github.com/mastyf-ai/mastyf-authority" className="btn" target="_blank" rel="noopener noreferrer">Read the code on GitHub</a>
-            <a href="#benchmarks" className="btn">See the benchmarks</a>
-            <Link href="/pilot" className="link-icon">Join the pilot<ArrowRight size={13} strokeWidth={1.75} aria-hidden="true" /></Link>
-          </div>
+      <SiteNav session={!!session} overlay />
+      <PageHero
+        media="page-authority"
+        kicker="Mastyf Authority · research preview · open source"
+        title={<>Every break‑in gets a <em>ceiling.</em></>}
+        lead="Most security tries to spot attackers. Authority assumes some will get in, and makes the worst they can do a small, known number: computed in advance, enforced where the data and the irreversible actions live, and tested by attacking it."
+      >
+        <Link href="/pilot?interest=authority#contact" className="sbtn sbtn--primary">Get your free ceiling report <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" /></Link>
+        <a href="#flow" className="sbtn sbtn--ghost">See it work</a>
+        <a href="https://github.com/mastyf-ai/mastyf-authority" className="sbtn sbtn--ghost" target="_blank" rel="noopener noreferrer">Code on GitHub</a>
+      </PageHero>
+      <main className="page-main auth-page" id="main">
+        <section className="auth-statband" aria-label="Results">
           <ul className="auth-stats">
             {STATS.map((s) => (
               <li key={s.l}><strong>{s.n}</strong><span>{s.l}</span></li>
             ))}
           </ul>
-        </header>
+        </section>
 
         <section id="report" className="section auth-section">
           <div className="auth-section__head">
@@ -253,7 +249,7 @@ export default async function AuthorityPage() {
           Research preview. Results measured on test deployments and public datasets (CERT insider threat, LANL,
           AgentDojo), not yet on production traffic. The core is open source under the AGPL-3.0:{' '}
           <a href="https://github.com/mastyf-ai/mastyf-authority" target="_blank" rel="noopener noreferrer">github.com/mastyf-ai/mastyf-authority</a>
-          . Enterprise add-ons and commercial licences: <Link href="/pilot">talk to us</Link>.
+          . Enterprise add-ons and commercial licences: <Link href="/pilot?interest=authority#contact">talk to us</Link>.
         </p>
       </main>
       <SiteFooter />

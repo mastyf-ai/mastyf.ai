@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { SiteNav } from '@/components/SiteNav';
+import { PageHero } from '@/components/site/PageHero';
 import { SiteFooter } from '@/components/SiteFooter';
 import '../landing.css';
 
@@ -53,16 +54,10 @@ export default function AssessmentPage() {
 
   return (
     <div className="landing">
-      <SiteNav session={false} />
+      <SiteNav session={false} overlay />
+      <PageHero media="page-solutions" size="compact" kicker="Free assessment" title="How exposed are your AI agents?" lead="Five quick questions to estimate your agent’s blast radius and the security layers it is missing." />
       <main className="page-main">
         <div className="lp-section">
-          <div className="lp-section-header">
-            <span className="lp-pill lp-pill-gold">Interactive Security Diagnostic</span>
-            <h1>AI Agent Exposure &amp; Vulnerability Assessment</h1>
-            <p>
-              Answer 5 quick questions to evaluate your agent&rsquo;s execution blast radius and identify missing security perimeters.
-            </p>
-          </div>
 
           {!submitted ? (
             <div className="card max-w-2xl mx-auto p-8 my-8">

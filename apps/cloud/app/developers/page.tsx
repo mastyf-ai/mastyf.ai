@@ -1,6 +1,7 @@
 import { Metadata } from 'next';
 import Link from 'next/link';
 import { SiteNav } from '@/components/SiteNav';
+import { PageHero } from '@/components/site/PageHero';
 import { SiteFooter } from '@/components/SiteFooter';
 import { GITHUB_REPO_URL } from '@/lib/github-links';
 import { safeAuth } from '@/lib/safe-auth';
@@ -40,16 +41,10 @@ export default async function DevelopersPage() {
 
   return (
     <div className="landing">
-      <SiteNav session={!!session} />
+      <SiteNav session={!!session} overlay />
+      <PageHero media="page-developers" size="compact" kicker="Developers" title="Protect your first agent in under ten minutes" lead="Install, connect your agent and enforce a policy at the execution boundary." />
       <main className="page-main">
         <div className="lp-section">
-          <div className="lp-section-header">
-            <span className="lp-pill lp-pill-gold">Developer Hub</span>
-            <h1>Developer Quickstart &amp; Policy Integration</h1>
-            <p>
-              Get your first agent protected at the execution boundary in under 10 minutes.
-            </p>
-          </div>
 
           <div className="lp-quickstart-steps max-w-4xl mx-auto my-8 flex flex-col gap-6">
             {steps.map((st) => (

@@ -39,7 +39,7 @@ export function CeilingAudit() {
           <div><strong>3</strong><span>You get the report and a 30-minute walkthrough</span></div>
         </div>
         <div className="ca__cta">
-          <Link href="/pilot" className="btn btn-primary">Get your report<ArrowRight size={14} strokeWidth={2} aria-hidden="true" /></Link>
+          <Link href="/pilot?interest=authority#contact" className="btn btn-primary">Get your report<ArrowRight size={14} strokeWidth={2} aria-hidden="true" /></Link>
           <span className="ca__price"><strong>Free</strong> for our first 10 companies</span>
         </div>
         <p className="ca__proof">
@@ -87,7 +87,7 @@ export function OpenSourceCard() {
         <code>cd sandbox &amp;&amp; docker compose up -d --build</code>
         <span>A fake company on the real components. Take more than 5,000 records and you capture the flag.</span>
       </a>
-      <Link className="os__card" href="/pilot">
+      <Link className="os__card" href="/pilot?interest=authority#contact">
         <FileSearch size={20} strokeWidth={1.75} aria-hidden="true" />
         <strong>Enterprise and commercial licence</strong>
         <span>Log connectors, shadow-mode pilots, SCIM, leak tracing, hosted cloud, support. Talk to us.</span>

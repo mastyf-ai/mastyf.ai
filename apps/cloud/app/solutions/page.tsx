@@ -1,6 +1,7 @@
 import { Metadata } from 'next';
 import Link from 'next/link';
 import { SiteNav } from '@/components/SiteNav';
+import { PageHero } from '@/components/site/PageHero';
 import { SiteFooter } from '@/components/SiteFooter';
 import { safeAuth } from '@/lib/safe-auth';
 import '../landing.css';
@@ -51,16 +52,10 @@ export default async function SolutionsPage() {
 
   return (
     <div className="landing">
-      <SiteNav session={!!session} />
+      <SiteNav session={!!session} overlay />
+      <PageHero media="page-solutions" size="tall" kicker="Solutions" title="Security for every kind of AI agent" lead="Developer IDE agents, customer-facing assistants or internal database agents: Mastyf puts a boundary between each of them and the systems they can change." />
       <main className="page-main">
         <div className="lp-section">
-          <div className="lp-section-header">
-            <span className="lp-pill lp-pill-gold">Enterprise Use Cases</span>
-            <h1>Targeted Solutions for Modern AI Agents</h1>
-            <p>
-              Whether you are securing developer IDE agents, customer-facing chatbots, or internal database orchestrators, Mastyf provides drop-in execution perimeters.
-            </p>
-          </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8 my-10">
             {solutions.map((s) => (

@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { SiteFooter } from '@/components/SiteFooter';
 import { SiteNav } from '@/components/SiteNav';
+import { PageHero } from '@/components/site/PageHero';
 import { CLOUD_NAME, SITE_NAME } from '@/lib/product-links';
 import { SUPPORT_EMAIL, SUPPORT_MAILTO } from '@/lib/support';
 import '../landing.css';
@@ -8,9 +9,9 @@ import '../landing.css';
 export default function TermsPage() {
   return (
     <div className="landing">
-      <SiteNav session={false} />
+      <SiteNav session={false} overlay />
+      <PageHero media="page-docs" size="compact" kicker="Legal" title="Terms of Service" lead="The terms for using the Mastyf website, cloud console and services." />
       <main className="container" style={{ paddingTop: '3rem', paddingBottom: '3rem' }}>
-        <h1>Terms of Service</h1>
         <div className="card">
           <p>
             {CLOUD_NAME} provides a hosted platform for MCP package security scores, trust badges,

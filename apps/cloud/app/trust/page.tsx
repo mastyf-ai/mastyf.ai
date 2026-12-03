@@ -1,6 +1,7 @@
 import { Metadata } from 'next';
 import Link from 'next/link';
 import { SiteNav } from '@/components/SiteNav';
+import { PageHero } from '@/components/site/PageHero';
 import { SiteFooter } from '@/components/SiteFooter';
 import { GuaranteesLimitationsSection } from '@/components/landing/GuaranteesLimitationsSection';
 import { safeAuth } from '@/lib/safe-auth';
@@ -38,16 +39,10 @@ export default async function TrustPage() {
 
   return (
     <div className="landing">
-      <SiteNav session={!!session} />
+      <SiteNav session={!!session} overlay />
+      <PageHero media="page-trust" size="compact" kicker="Trust and compliance" title="Mastyf Trust Center" lead="How Mastyf protects your data, isolates execution environments and meets enterprise compliance standards." />
       <main className="page-main">
         <div className="lp-section">
-          <div className="lp-section-header">
-            <span className="lp-pill lp-pill-gold">Trust &amp; Compliance</span>
-            <h1>Mastyf Trust Center</h1>
-            <p>
-              How Mastyf protects your data, isolates execution environments, and satisfies enterprise compliance standards.
-            </p>
-          </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 my-10">
             <div className="card p-6">

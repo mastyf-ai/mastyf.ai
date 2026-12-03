@@ -34,7 +34,7 @@ const PLANS = [
       'Shadow-mode pilot: scores what Authority would do, blocks nothing',
       'Our time, until you switch enforcement on',
     ],
-    cta: { label: 'Join the pilot', href: '/pilot', external: false },
+    cta: { label: 'Join the pilot', href: '/pilot?interest=authority#contact', external: false },
     featured: true,
   },
   {
@@ -48,7 +48,7 @@ const PLANS = [
       'Commercial licence instead of the AGPL-3.0',
       'Private or on-premises deployment',
     ],
-    cta: { label: 'Talk to us', href: '/pilot', external: false },
+    cta: { label: 'Talk to us', href: '/pilot?interest=authority#contact', external: false },
     featured: false,
   },
 ] as const;
