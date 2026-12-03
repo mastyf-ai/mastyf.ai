@@ -4,6 +4,7 @@ import { ArrowDown, ArrowRight, FileText } from 'lucide-react';
 import { SiteNav } from '@/components/SiteNav';
 import { SiteFooter } from '@/components/SiteFooter';
 import { safeAuth } from '@/lib/safe-auth';
+import { Ambient } from '@/components/site/Ambient';
 import { BgVideo } from '@/components/site/BgVideo';
 import { Rise } from '@/components/site/Rise';
 import { SameCall } from '@/components/foresight/SameCall';
@@ -71,7 +72,8 @@ export default async function ForesightPage() {
           <a href="#fs-why" className="s-hero__scroll" aria-label="Scroll down"><ArrowDown size={18} strokeWidth={1.75} /></a>
         </section>
 
-        <section id="fs-why" className="s-section">
+        <section id="fs-why" className="s-section s-amb">
+          <Ambient media="amb-masked" />
           <div className="s-wrap">
             <p className="kicker s-rise">Why words are not enough</p>
             <p className="s-statement s-rise">
@@ -82,7 +84,8 @@ export default async function ForesightPage() {
           </div>
         </section>
 
-        <section className="s-section s-section--line" id="how" aria-labelledby="fs-how">
+        <section className="s-section s-section--line s-amb" id="how" aria-labelledby="fs-how">
+          <Ambient media="amb-code" />
           <div className="s-wrap">
             <header className="s-head s-rise">
               <p className="kicker">How it works</p>
@@ -114,7 +117,8 @@ export default async function ForesightPage() {
           </div>
         </section>
 
-        <section className="s-section s-section--line" aria-labelledby="fs-real">
+        <section className="s-section s-section--line s-amb" aria-labelledby="fs-real">
+          <Ambient media="amb-matrix" strength="soft" />
           <div className="s-wrap">
             <header className="s-head s-rise">
               <p className="kicker">Real verdicts</p>
@@ -130,13 +134,14 @@ export default async function ForesightPage() {
           <div className="s-band__shade" aria-hidden="true" />
           <div className="s-band__inner">
             <p className="kicker">Pilot</p>
-            <h2 id="fs-band">Four weeks in shadow mode. A side-by-side report against your current guardrail.</h2>
+            <h2 id="fs-band">Two free weeks in shadow mode. A head-to-head report against your current guardrail.</h2>
             <p>One pilot for the whole platform: we run Foresight-L, Shield and Authority next to what you have today, block nothing, and show what each would have caught and what each would have stopped by mistake.</p>
             <Link href="/pilot?interest=foresight#contact" className="sbtn sbtn--ghost">Apply for the pilot <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" /></Link>
           </div>
         </section>
 
-        <section className="s-section" id="benchmarks" aria-labelledby="fs-bench">
+        <section className="s-section s-amb" id="benchmarks" aria-labelledby="fs-bench">
+          <Ambient media="amb-goldp" />
           <div className="s-wrap">
             <header className="s-head s-head--split s-rise">
               <div>
@@ -153,7 +158,8 @@ export default async function ForesightPage() {
           </div>
         </section>
 
-        <section className="s-section s-section--line" aria-labelledby="fs-receipts">
+        <section className="s-section s-section--line s-amb" aria-labelledby="fs-receipts">
+          <Ambient media="amb-login" strength="soft" />
           <div className="s-wrap">
             <header className="s-head s-rise">
               <p className="kicker">Audit trail</p>
@@ -168,7 +174,8 @@ export default async function ForesightPage() {
           </div>
         </section>
 
-        <section className="s-section s-section--line" aria-labelledby="fs-use">
+        <section className="s-section s-section--line s-amb" aria-labelledby="fs-use">
+          <Ambient media="amb-office" strength="soft" />
           <div className="s-wrap">
             <header className="s-head s-rise">
               <p className="kicker">Ways to use it</p>
@@ -191,7 +198,8 @@ export default async function ForesightPage() {
           </div>
         </section>
 
-        <section className="s-section s-section--line" aria-labelledby="fs-limits">
+        <section className="s-section s-section--line s-amb" aria-labelledby="fs-limits">
+          <Ambient media="amb-ink" />
           <div className="s-wrap">
             <header className="s-head s-rise">
               <p className="kicker">Honest limits</p>

@@ -3,6 +3,7 @@ import { ArrowDown, ArrowRight, ArrowUpRight, Download } from 'lucide-react';
 import { safeAuth } from '@/lib/safe-auth';
 import { SiteFooter } from '@/components/SiteFooter';
 import { SiteNav } from '@/components/SiteNav';
+import { Ambient } from '@/components/site/Ambient';
 import { BgVideo } from '@/components/site/BgVideo';
 import { HoverVideo } from '@/components/site/HoverVideo';
 import { Rise } from '@/components/site/Rise';
@@ -60,7 +61,8 @@ export default async function HomePage() {
           <a href="#why" className="s-hero__scroll" aria-label="Scroll down"><ArrowDown size={18} strokeWidth={1.75} /></a>
         </section>
 
-        <section id="why" className="s-section">
+        <section id="why" className="s-section s-amb">
+          <Ambient media="amb-darkweb" />
           <div className="s-wrap">
             <p className="kicker s-rise">Why it matters</p>
             <p className="s-statement s-rise">
@@ -70,7 +72,8 @@ export default async function HomePage() {
           </div>
         </section>
 
-        <section className="s-section s-section--line" aria-labelledby="platform-title">
+        <section className="s-section s-section--line s-amb" aria-labelledby="platform-title">
+          <Ambient media="amb-racks" strength="soft" />
           <div className="s-wrap">
             <header className="s-head s-head--split s-rise">
               <div>
@@ -96,7 +99,8 @@ export default async function HomePage() {
           </div>
         </section>
 
-        <section className="s-section s-section--line" aria-labelledby="how-title">
+        <section className="s-section s-section--line s-amb" aria-labelledby="how-title">
+          <Ambient media="amb-typing" />
           <div className="s-wrap">
             <header className="s-head s-head--split s-rise">
               <div>
@@ -124,7 +128,8 @@ export default async function HomePage() {
           </div>
         </section>
 
-        <section className="s-section" aria-labelledby="proof-title">
+        <section className="s-section s-amb" aria-labelledby="proof-title">
+          <Ambient media="amb-gold" />
           <div className="s-wrap">
             <header className="s-head s-head--split s-rise">
               <div>
@@ -142,7 +147,8 @@ export default async function HomePage() {
           </div>
         </section>
 
-        <section className="s-section s-section--line" aria-labelledby="fl-title">
+        <section className="s-section s-section--line s-amb" aria-labelledby="fl-title">
+          <Ambient media="amb-login" strength="soft" />
           <div className="s-wrap s-split">
             <div className="s-split__media s-rise">
               <BgVideo src="/media/foresight-screens.mp4" poster="/media/foresight-screens.jpg" />

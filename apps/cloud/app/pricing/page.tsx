@@ -4,6 +4,7 @@ import { PageHero } from '@/components/site/PageHero';
 import { SiteFooter } from '@/components/SiteFooter';
 import { PricingSection } from '@/components/landing/PricingSection';
 import { FreeVsPaid } from '@/components/pricing/FreeVsPaid';
+import { ForesightOffers, PlanChooser, PricingFaq, ProductMatrix } from '@/components/pricing/PricingGuide';
 import { developerOfferFor, type DeveloperOffer } from '@/lib/billing/fulfillment';
 import { getUserOrg } from '@/lib/org-context';
 import { safeAuth } from '@/lib/safe-auth';
@@ -11,7 +12,7 @@ import { safeAuth } from '@/lib/safe-auth';
 export const metadata: Metadata = {
   title: 'Pricing — Mastyf',
   description:
-    'Free: the Python library, check service and policy engine on your own servers. Paid: the Shield app with Protocol X, DIFC taint tracking and the mastyf.ai dashboard.',
+    'Mastyf pricing: free open-source core, Developer Pro and Team plans for the Shield app and Protocol X, and Enterprise with Foresight-L and Authority. Start with an Agent Action Audit or a free two-week pilot.',
 };
 
 /** The launch offer for this visitor. If it can't be read the page still renders, without a count. */
@@ -31,10 +32,14 @@ export default async function PricingPage() {
   return (
     <>
       <SiteNav session={!!session} overlay />
-      <PageHero media="page-pricing" size="compact" kicker="Pricing" title="Simple plans, open-source core." lead="Free runs on your own servers. Paid adds the Shield app and Mastyf’s hosted protection." />
+      <PageHero media="page-pricing" size="compact" kicker="Pricing" title="Know exactly what you get." lead="Self-serve plans protect your agents today, from free to Team. Foresight-L and Authority start with an audit or a free two-week pilot." />
       <main className="page-main">
+        <PlanChooser />
         <PricingSection signedIn={!!session} offer={offer} />
+        <ProductMatrix />
+        <ForesightOffers />
         <FreeVsPaid />
+        <PricingFaq />
       </main>
       <SiteFooter />
     </>

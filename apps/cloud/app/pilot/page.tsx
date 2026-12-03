@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowRight, Mail } from 'lucide-react';
+import { Ambient } from '@/components/site/Ambient';
 import { SiteNav } from '@/components/SiteNav';
 import { SiteFooter } from '@/components/SiteFooter';
 import { PageHero } from '@/components/site/PageHero';
@@ -23,10 +24,10 @@ const LAYERS = [
 ];
 
 const WEEKS = [
-  { w: 'Week 0', t: 'Scope', d: 'A 30-minute call: which agents, which systems they reach, what a good outcome looks like. We agree the success criteria in writing.' },
-  { w: 'Week 1', t: 'Connect, in shadow mode', d: 'Shield in audit mode on one or more agents; Foresight-L scores every action; Authority reads 30 days of read-only logs. Nothing is blocked.' },
-  { w: 'Weeks 2–3', t: 'Observe and attack', d: 'Your real traffic, plus our recorded attack suite run against your setup, so you see what would be caught and what would be stopped by mistake.' },
-  { w: 'Week 4', t: 'Report and decide', d: 'A side-by-side report against your current guardrail, a damage ceiling per account, and a recommended policy. You decide what to enforce.' },
+  { w: 'Day 1', t: 'Scope', d: 'A 30-minute call: which agents, which systems they reach, what a good outcome looks like. We agree the success criteria in writing.' },
+  { w: 'Weeks 1–2 · free', t: 'Shadow mode', d: 'Shield in audit mode on your agents; Foresight-L scores every action; Authority reads 30 days of read-only logs. Everything is logged, nothing is blocked.' },
+  { w: 'End of week 2', t: 'Head-to-head report', d: 'What each layer would have caught, what your current guardrail missed, and false alarms on your real traffic, with a recommended policy.' },
+  { w: 'Weeks 3–10 · optional', t: 'Paid pilot', d: 'Six to eight weeks in enforce mode with calibration to your tools. The fee is credited in full to your annual contract if you continue.' },
 ];
 
 const GET = [
@@ -51,19 +52,20 @@ export default async function PilotPage({ searchParams }: { searchParams: Promis
           media="band-team"
           kicker="Pilot · one programme for the whole platform"
           title={<>One pilot. Every layer of <em>agent security.</em></>}
-          lead="Four weeks on your own agents, in shadow mode. Nothing is blocked until you decide. At the end you know what each layer would have caught, what it would have stopped by mistake, and which ones you need."
-          meta={[{ n: '4 weeks', l: 'from scoping call to report' }, { n: 'Shadow mode', l: 'nothing blocked during the pilot' }, { n: '1 report', l: 'side by side with your current guardrail' }]}
+          lead="Two weeks on your own agents in shadow mode, free. Nothing is blocked. You get a head-to-head report against your current guardrail, then decide whether to continue with a paid pilot that counts toward your annual plan."
+          meta={[{ n: '2 weeks free', l: 'shadow mode on your own agents' }, { n: '1 report', l: 'head to head with your current guardrail' }, { n: '100% credited', l: 'paid-pilot fee comes off your annual plan' }]}
         >
           <a href="#contact" className="sbtn sbtn--primary">Tell us about your agents <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" /></a>
           <a href={PILOT_MAILTO} className="sbtn sbtn--ghost"><Mail size={16} strokeWidth={1.75} aria-hidden="true" />{PILOT_CONTACT.email}</a>
         </PageHero>
 
-        <section className="s-section" aria-labelledby="layers-title">
+        <section className="s-section s-amb" aria-labelledby="layers-title">
+          <Ambient media="amb-docs" strength="soft" />
           <div className="s-wrap">
             <header className="s-head s-rise">
               <p className="kicker">How the products fit together</p>
               <h2 id="layers-title">Three layers, one question: what can your agents do, and what should they?</h2>
-              <p>You do not need to choose up front. The pilot runs all three side by side and tells you which ones your setup needs.</p>
+              <p>You do not need to choose up front. The pilot runs all three side by side and tells you which ones your setup needs. Prefer no integration at all? An <Link href="/pricing#foresight-access">Agent Action Audit</Link> runs your exported logs through Foresight-L offline.</p>
             </header>
             <div className="pl-layers">
               {LAYERS.map((l, i) => (
@@ -79,11 +81,12 @@ export default async function PilotPage({ searchParams }: { searchParams: Promis
           </div>
         </section>
 
-        <section className="s-section s-section--line" aria-labelledby="weeks-title">
+        <section className="s-section s-section--line s-amb" aria-labelledby="weeks-title">
+          <Ambient media="amb-clock" />
           <div className="s-wrap">
             <header className="s-head s-rise">
               <p className="kicker">How the pilot runs</p>
-              <h2 id="weeks-title">Four weeks, in shadow mode, on your own traffic.</h2>
+              <h2 id="weeks-title">Two free weeks, a report, then your call.</h2>
             </header>
             <ol className="s-steps pl-weeks">
               {WEEKS.map((w) => <li key={w.w} className="s-rise"><span className="s-steps__n">{w.w}</span><h3>{w.t}</h3><p>{w.d}</p></li>)}
@@ -91,7 +94,8 @@ export default async function PilotPage({ searchParams }: { searchParams: Promis
           </div>
         </section>
 
-        <section className="s-section s-section--line" aria-labelledby="get-title">
+        <section className="s-section s-section--line s-amb" aria-labelledby="get-title">
+          <Ambient media="amb-earth" />
           <div className="s-wrap s-split pl-get">
             <div className="s-rise">
               <p className="kicker">What you get</p>
@@ -103,7 +107,8 @@ export default async function PilotPage({ searchParams }: { searchParams: Promis
           </div>
         </section>
 
-        <section id="contact" className="s-section s-section--line" aria-labelledby="contact-title">
+        <section id="contact" className="s-section s-section--line s-amb" aria-labelledby="contact-title">
+          <Ambient media="amb-support" strength="soft" />
           <div className="s-wrap pl-contact">
             <div className="s-rise">
               <p className="kicker">Start a pilot</p>
