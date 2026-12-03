@@ -11,13 +11,13 @@ import { SameCall } from '@/components/foresight/SameCall';
 import { VerdictExplorer } from '@/components/foresight/VerdictExplorer';
 import { BenchmarkBoard } from '@/components/foresight/BenchmarkBoard';
 import { ReceiptChain } from '@/components/foresight/ReceiptChain';
-import { DOI_LABEL, DOI_URL, HERO_STATS, LIMITS } from '@/components/foresight/data';
+import { DOI_LABEL, DOI_URL, HERO_STATS, LATENCY_NOTE, LIMITS } from '@/components/foresight/data';
 import './foresight.css';
 
 export const metadata: Metadata = {
   title: 'Mastyf Foresight-L: see the consequence before an AI agent acts',
   description:
-    'Foresight-L is a 342M-parameter model, trained from scratch, that forecasts what an AI agent’s next action would do and decides allow, review or block in about 20 ms, before anything runs. 92.9 AUROC on apps it had never seen.',
+    'Foresight-L is a 342M-parameter model, trained from scratch, that forecasts what an AI agent’s next action would do and decides allow, review or block before anything runs: about 20 ms on an Enterprise GPU deployment. 92.9 AUROC on apps it had never seen.',
   openGraph: {
     title: 'Mastyf Foresight-L',
     description: 'See the consequence before an AI agent acts. 92.9 AUROC on apps it had never seen; open guard models score 37.5 to 60.9 on the same sessions.',
@@ -29,17 +29,17 @@ const STEPS = [
   { t: 'The agent proposes an action', d: 'A shell command, an API request, a payment, an email or a database query. Nothing has run yet.' },
   { t: 'Foresight-L reads the situation', d: 'What the user actually asked for, what the agent has done so far in the session, and the action it wants to take next.' },
   { t: 'It forecasts the consequence', d: 'Not whether the words look dangerous, but what would happen: what changes, where data or money goes, who gains access.' },
-  { t: 'It decides, with a receipt', d: 'Allow, hold for review or block, with reasons a person can read, in about 20 ms. Every decision is signed.' },
+  { t: 'It decides, with a receipt', d: 'Allow, hold for review or block, with reasons a person can read: about 20 ms on Enterprise, 0.4–1 s in a pilot. Every decision is signed.' },
 ];
 const TECH = [
   { t: 'Trained from scratch', d: 'Not a chatbot with a safety prompt: a 342-million-parameter model built for one job, reading agent sessions and the actions in them.' },
   { t: 'Taught by consequences', d: 'Its lessons come from what actions actually did when run in sealed, instrumented environments: every file, record, message and permission change observed, not guessed.' },
   { t: 'Reads intent and context', d: 'The same action can be exactly what was asked or far beyond it. It weighs the request and the whole session, not the next call alone.' },
-  { t: 'Fast enough for every call', d: 'About 20 ms per decision on one GPU, so it sits in front of every tool call rather than a sample of them.' },
+  { t: 'Fast enough for every call', d: 'About 20 ms per decision on a dedicated GPU in Enterprise, so it sits in front of every tool call rather than a sample of them. Pilots run on a 2-CPU server instead: 0.4–1 s per decision and low throughput.' },
 ];
 const SURFACES = ['Shell & code', 'Files', 'Databases', 'Payments', 'Email', 'SaaS APIs', 'MCP servers', 'Cloud & identity'];
 const WAYS = [
-  { tag: 'Private beta', t: 'Foresight API', d: 'One call before each tool call returns a verdict, a risk level, short reasons and a signed receipt. Raw model scores never leave our side.' },
+  { tag: 'Private beta', t: 'Foresight API', d: 'One call before each tool call returns a verdict, a risk level, short reasons and a signed receipt. Raw model scores never leave our side. The beta runs on a 2-CPU server (0.4–1 s per call); Enterprise runs at about 20 ms.' },
   { tag: 'Pilot', t: 'Inside Mastyf Shield', d: 'Switch it on in the Shield gateway and every MCP and tool call is judged inline, alongside your existing policies.' },
   { tag: 'Managed', t: 'Tuned to your business', d: 'Calibrated on your own tools and traffic, in shadow mode first, so what counts as risky matches how your company works.' },
 ];
@@ -59,7 +59,7 @@ export default async function ForesightPage() {
             <h1 id="fs-title">See the consequence <em>before</em> your agent acts.</h1>
             <p className="s-hero__lead">
               Guardrails read words. Foresight-L forecasts what an AI agent’s next action would actually do, and allows,
-              holds or blocks it in about 20 milliseconds, before anything runs.
+              holds or blocks it before anything runs, in about 20 milliseconds on Enterprise hardware.
             </p>
             <div className="s-hero__actions">
               <Link href="/pilot?interest=foresight#contact" className="sbtn sbtn--primary">Run it on your agents <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" /></Link>
@@ -68,6 +68,7 @@ export default async function ForesightPage() {
             <div className="s-hero__meta">
               {HERO_STATS.map((s) => <div key={s.l}><strong>{s.n}</strong><span>{s.l}</span></div>)}
             </div>
+            <p className="fs-latency">{LATENCY_NOTE}</p>
           </div>
           <a href="#fs-why" className="s-hero__scroll" aria-label="Scroll down"><ArrowDown size={18} strokeWidth={1.75} /></a>
         </section>
@@ -154,6 +155,7 @@ export default async function ForesightPage() {
             <div className="s-numbers s-rise fs-numbers">
               {HERO_STATS.map((s) => <div key={s.l}><strong>{s.n}</strong><span>{s.l}</span></div>)}
             </div>
+            <p className="fs-latency fs-latency--body s-rise">{LATENCY_NOTE}</p>
             <div className="s-rise fs-block-gap"><BenchmarkBoard /></div>
           </div>
         </section>

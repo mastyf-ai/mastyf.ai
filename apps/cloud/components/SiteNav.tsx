@@ -14,6 +14,7 @@ type Props = {
 };
 
 const PRIMARY = [
+  { href: '/shield', label: 'Shield' },
   { href: '/foresight', label: 'Foresight-L' },
   { href: '/protocol-x', label: 'Protocol X' },
   { href: '/authority', label: 'Authority' },

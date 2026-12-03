@@ -13,6 +13,7 @@ const COLUMNS: { title: string; links: FooterLink[] }[] = [
   {
     title: 'Platform',
     links: [
+      { href: '/shield', label: 'Mastyf Shield' },
       { href: '/foresight', label: 'Foresight-L' },
       { href: '/download', label: 'Download Shield' },
       { href: '/docs', label: 'Documentation' },

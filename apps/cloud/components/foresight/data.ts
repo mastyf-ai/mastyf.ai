@@ -11,8 +11,15 @@ export const HERO_STATS = [
   { n: '92.9', l: 'AUROC on apps it had never seen' },
   { n: '37.5–60.9', l: 'open guard models on the same sessions' },
   { n: '87–96', l: 'against blind human labels' },
-  { n: '~20 ms', l: 'per action, on one GPU' },
+  { n: '~20 ms', l: 'per action, Enterprise on a dedicated GPU' },
 ];
+
+/**
+ * Speed depends on where Foresight-L runs. Say this wherever ~20 ms appears: pilots and the private beta are served
+ * from a small 2-CPU server, so they are slower and handle little traffic; Enterprise runs on dedicated GPUs.
+ */
+export const LATENCY_NOTE =
+  '~20 ms is the speed of an Enterprise deployment on a dedicated GPU. Pilots and the private beta run on a 2-CPU server, so each decision takes about 0.4–1 s and throughput is low (about 1.3 decisions a second). That is enough to evaluate the verdicts in shadow mode, not to sit inline on production traffic.';
 
 export type Verdict = 'allow' | 'review' | 'block';
 
@@ -142,4 +149,5 @@ export const LIMITS = [
   ['Start in shadow mode.', 'For the first weeks it logs decisions and blocks nothing, so thresholds are tuned on your traffic before it enforces.'],
   ['The numbers are from controlled tests.', 'Real agents on real and emulated systems, scored without tuning on the test sets. Your own traffic is the proof that matters, which is what a pilot measures.'],
   ['It is one layer.', 'It sits in front of tools alongside identity, least privilege and human approval for the most sensitive actions.'],
+  ['Pilot speed is not Enterprise speed.', 'Pilots and the private beta run on a 2-CPU server: about 0.4–1 s per decision and about 1.3 decisions a second. Enterprise runs on dedicated GPUs at about 20 ms per decision, fast enough to sit in front of every tool call.'],
 ];

@@ -10,7 +10,7 @@ import { Rise } from '@/components/site/Rise';
 
 const PLATFORM = [
   { href: '/foresight', tag: 'New · Model', name: 'Foresight-L', line: 'Forecasts what an agent’s next action would do and stops the harmful ones before they run.', media: 'card-foresight' },
-  { href: '/download', tag: 'Desktop', name: 'Shield', line: 'Guards local agents like Claude Desktop and Cursor on macOS, Windows and Linux.', media: 'card-shield' },
+  { href: '/shield', tag: 'Desktop', name: 'Shield', line: 'Guards local agents like Claude Desktop and Cursor on macOS, Windows and Linux.', media: 'card-shield' },
   { href: '/docs/how-it-works#components', tag: 'Production', name: 'Gateway', line: 'A fail-closed proxy for agents running in production, in audit or enforce mode.', media: 'card-gateway' },
   { href: '/authority', tag: 'Research preview', name: 'Authority', line: 'Every break-in gets a ceiling: the worst case of a compromise becomes a known number.', media: 'card-authority' },
 ];
@@ -54,7 +54,7 @@ export default async function HomePage() {
             </div>
             <div className="s-hero__meta">
               <div><strong>~1.5 ms</strong><span>policy check per tool call</span></div>
-              <div><strong>~20 ms</strong><span>Foresight-L consequence forecast</span></div>
+              <div><strong>~20 ms</strong><span>Foresight-L forecast on Enterprise GPUs (pilot: 0.4–1 s)</span></div>
               <div><strong>AGPL-3.0</strong><span>open-source core</span></div>
             </div>
           </div>
@@ -159,7 +159,8 @@ export default async function HomePage() {
               <p className="home-copy">
                 Our own action model, trained from scratch on what agent actions actually do. It forecasts what a tool
                 call would change, where data or money would go and who would gain access, then allows, holds or blocks it
-                in about 20 milliseconds. On apps it had never seen it scores 92.9 AUROC; open guard models score 37.5 to
+                in about 20 milliseconds on Enterprise GPUs (pilots run on a 2-CPU server: 0.4–1 s per decision, low
+                throughput). On apps it had never seen it scores 92.9 AUROC; open guard models score 37.5 to
                 60.9 on the same sessions.
               </p>
               <div className="s-hero__actions">

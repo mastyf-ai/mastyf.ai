@@ -33,7 +33,7 @@ const ROWS: { name: string; what: string; href: string; cells: [Cell, Cell, Cell
   { name: 'Protocol X', what: 'Our model that spots hijacked tool calls and poisoned results', href: '/protocol-x', cells: [false, true, true, true] },
   { name: 'Control Plane', what: 'Shared policies, roles, fleet view, signed audit logs', href: '/docs/how-it-works#components', cells: [false, false, true, true] },
   { name: 'Swarm attack tests', what: 'Recorded attacks run against your agents in CI', href: '/docs/how-it-works#components', cells: ['Community fixtures', false, true, true] },
-  { name: 'Foresight-L', what: 'Forecasts what an action would do; allow, hold or block in ~20 ms', href: '/foresight', cells: [false, false, 'Beta on request', true] },
+  { name: 'Foresight-L', what: 'Forecasts what an action would do; allow, hold or block in ~20 ms on Enterprise GPUs', href: '/foresight', cells: [false, false, 'Beta on request', true] },
   { name: 'Authority', what: 'Caps the damage any compromised account or agent can do', href: '/authority', cells: ['Open source', false, false, true] },
   { name: 'Private deployment', what: 'In your own cloud account or on-premises', href: '/pilot?interest=enterprise#contact', cells: [true, false, false, true] },
 ];
@@ -72,12 +72,12 @@ export function ForesightOffers() {
     },
     {
       tag: 'Most popular', name: 'Pilot', price: 'Free for 2 weeks', unit: 'then a paid pilot, credited to your annual plan',
-      get: ['Foresight-L, Shield and Authority on your own agents', 'Shadow mode: everything is logged, nothing is blocked', 'Head-to-head report against your current guardrail', 'Optional paid pilot of 6–8 weeks in enforce mode', 'What you pay for the pilot comes off the annual contract'],
+      get: ['Foresight-L, Shield and Authority on your own agents', 'Shadow mode: everything is logged, nothing is blocked', 'Head-to-head report against your current guardrail', 'Runs on a 2-CPU server: 0.4–1 s per decision, low throughput', 'Optional paid pilot of 6–8 weeks in enforce mode', 'What you pay for the pilot comes off the annual contract'],
       cta: 'Start a free pilot', href: '/pilot?interest=pilot#contact', featured: true,
     },
     {
       tag: 'For developers', name: 'Foresight-L API', price: 'Free in private beta', unit: '10,000 actions a month, shadow mode',
-      get: ['One API call before each tool call', 'Verdict, risk level and a short reason, in ~20 ms', 'Signed receipt for every decision', 'HTTP API and Python SDK; MCP and agent-SDK middleware coming', 'Paid usage tiers open after the beta'],
+      get: ['One API call before each tool call', 'Verdict, risk level and a short reason in 0.4–1 s (beta runs on 2 CPUs; ~20 ms on Enterprise)', 'Signed receipt for every decision', 'HTTP API and Python SDK; MCP and agent-SDK middleware coming', 'Paid usage tiers open after the beta'],
       cta: 'Request API access', href: '/pilot?interest=api#contact',
     },
   ];
@@ -107,6 +107,7 @@ export function ForesightOffers() {
 const FAQ = [
   ['Is Foresight-L included in Developer Pro or Team?', 'Not yet. Foresight-L is in private beta. Team workspaces can join the beta on request, and Enterprise includes it. Anyone can try it through an Agent Action Audit or a free pilot.'],
   ['What do I get with the free pilot?', 'Two weeks of Foresight-L, Shield and Authority on your own agents in shadow mode, then a written head-to-head report against your current guardrail. Nothing is blocked and there is no charge. If you continue, a paid pilot runs in enforce mode and its fee is credited to your annual contract.'],
+  ['Why is the pilot slower than ~20 ms?', 'Pilots and the private beta run Foresight-L on a 2-CPU server, so each decision takes about 0.4–1 s and throughput is low (about 1.3 decisions a second). That is enough to judge the verdicts in shadow mode, where nothing waits on them. Enterprise runs on dedicated GPUs at about 20 ms per decision, fast enough to sit inline in front of every tool call.'],
   ['Does our data leave our control?', 'For an audit, the logs you export are processed offline under NDA. With the API, decisions are logged without the payload unless you opt in, and Enterprise can run in your own cloud account.'],
   ['Do we get the model?', 'No. Foresight-L is served by us, or in a licence-keyed private deployment for Enterprise. Adapting it to your tools and policies is a managed service we run on our side.'],
   ['How do I pay?', 'Developer Pro and Team are paid in rupees through Razorpay (UPI, cards, netbanking), and your licence key appears right after payment. Audits, pilots and Enterprise are invoiced.'],
