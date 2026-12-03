@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { ArrowRight, Ban, Check, Flag, Lock, Server } from 'lucide-react';
 import { SiteNav } from '@/components/SiteNav';
 import { SiteFooter } from '@/components/SiteFooter';
+import { PageHero } from '@/components/site/PageHero';
 import { safeAuth } from '@/lib/safe-auth';
 import { formatPlanPrice } from '@/lib/billing/plans';
 import { BENIGN_CHECK, PX_RESULTS } from '@/app/attack-lab/data';
@@ -27,15 +28,21 @@ export default async function ProtocolXPage() {
 
   return (
     <>
-      <SiteNav session={!!session} />
-      <main className="page-main px-page">
-        <header className="px-hero">
-          <Link href="/pricing" className="px-paid">
-            <Lock size={14} strokeWidth={2} aria-hidden="true" />
-            Included in Mastyf Shield · paid
-          </Link>
-          <h1 className="px-hero__title">Protocol X</h1>
-          <p className="px-hero__lead">Throw an attack at it.</p>
+      <SiteNav session={!!session} overlay />
+      <PageHero
+        media="page-protocolx"
+        kicker="Protocol X · included in Mastyf Shield"
+        title={<>Attacks it has never seen, <em>stopped.</em></>}
+        lead="Protocol X is Mastyf’s own decision model. It reads every tool call your agent makes and every result a tool sends back, and decides before anything runs."
+        meta={[{ n: `${PX_RESULTS.agentdojo.before} → ${PX_RESULTS.agentdojo.after}`, l: 'attacker success on AgentDojo' }, { n: String(PX_RESULTS.novelAttacks), l: 'new attacks tested' }, { n: `${BENIGN_CHECK.allowed}/${BENIGN_CHECK.scored}`, l: 'harmless calls let through' }]}
+      >
+        <a href="#arena" className="sbtn sbtn--primary">Throw an attack at it <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" /></a>
+        <Link href="/pricing" className="sbtn sbtn--ghost"><Lock size={15} strokeWidth={2} aria-hidden="true" />Shield from {price}/month</Link>
+      </PageHero>
+      <main className="page-main px-page" id="main">
+        <header className="px-arena-head" id="arena">
+          <p className="kicker">Try it</p>
+          <h2>Pick an attack and a disguise. Watch the recorded verdict.</h2>
         </header>
 
         <section className="px-arena" aria-label="Try Protocol X on recorded attacks">

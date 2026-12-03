@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
 import { SiteNav } from '@/components/SiteNav';
+import { PageHero } from '@/components/site/PageHero';
 import { SiteFooter } from '@/components/SiteFooter';
 import { PricingSection } from '@/components/landing/PricingSection';
 import { FreeVsPaid } from '@/components/pricing/FreeVsPaid';
@@ -29,14 +30,9 @@ export default async function PricingPage() {
 
   return (
     <>
-      <SiteNav session={!!session} />
+      <SiteNav session={!!session} overlay />
+      <PageHero media="page-pricing" size="compact" kicker="Pricing" title="Simple plans, open-source core." lead="Free runs on your own servers. Paid adds the Shield app and Mastyf’s hosted protection." />
       <main className="page-main">
-        <header className="page-head">
-          <h1 className="page-head__title">Pricing</h1>
-          <p className="page-head__lead">
-            Free runs on your own servers. Paid adds the Shield app and Mastyf&rsquo;s hosted protection.
-          </p>
-        </header>
         <PricingSection signedIn={!!session} offer={offer} />
         <FreeVsPaid />
       </main>

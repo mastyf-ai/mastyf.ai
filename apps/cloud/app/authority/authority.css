@@ -447,3 +447,6 @@
 .pr__data { margin: var(--s-3) 0 0; padding-top: var(--s-3); border-top: 1px solid var(--line); color: var(--ink-3); font-size: var(--fs-meta); line-height: 1.45; }
 .pr__lesson { margin: 0; padding: var(--s-4) var(--s-5); border-left: 3px solid var(--accent); background: var(--accent-soft); border-radius: var(--r); color: var(--ink-2); line-height: 1.55; }
 .pr__honest { margin: 0; color: var(--ink-3); font-size: var(--fs-meta); line-height: 1.55; }
+
+/* 2026 redesign: stats band under the footage hero */
+.auth-statband { max-width: 1320px; margin: 0 auto; padding: clamp(48px, 5vw, 72px) var(--gutter) 0; }

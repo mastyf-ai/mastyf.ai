@@ -12,14 +12,21 @@ import './globals.css';
 
 // Fonts ship with the app (app/fonts, SIL Open Font License) instead of being downloaded from
 // Google Fonts at build time, so a Google Fonts hiccup can no longer fail a deploy.
+// DM Sans (variable) for display and reading text: calm, neutral, professional.
 const fontDisplay = localFont({
-  src: [{ path: './fonts/bricolage-grotesque-latin.woff2', weight: '600 800', style: 'normal' }],
+  src: [
+    { path: './fonts/dm-sans-latin-wght.woff2', weight: '100 1000', style: 'normal' },
+    { path: './fonts/dm-sans-latin-wght-italic.woff2', weight: '100 1000', style: 'italic' },
+  ],
   display: 'swap',
   variable: '--font-bricolage',
 });
 
 const fontUi = localFont({
-  src: [{ path: './fonts/ibm-plex-sans-latin.woff2', weight: '400 600', style: 'normal' }],
+  src: [
+    { path: './fonts/dm-sans-latin-wght.woff2', weight: '100 1000', style: 'normal' },
+    { path: './fonts/dm-sans-latin-wght-italic.woff2', weight: '100 1000', style: 'italic' },
+  ],
   display: 'swap',
   variable: '--font-ui',
 });

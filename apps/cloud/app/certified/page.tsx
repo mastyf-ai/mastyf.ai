@@ -6,6 +6,7 @@ import { PackageGrid } from './package-grid';
 import './certified.css';
 import './socket-certified.css';
 import './enhanced-card.css';
+import { MediaBanner } from '@/components/site/MediaBanner';
 
 export const dynamic = 'force-dynamic';
 
@@ -20,6 +21,7 @@ export default function CertifiedDirectoryPage() {
 
   return (
     <main className="page-main">
+      <MediaBanner media="page-certified" label="Mastyf Trust · MCP package scores" />
       <header className="page-head certified-head">
         <div>
           <h1 className="page-head__title">Check an MCP server before your agent installs it</h1>

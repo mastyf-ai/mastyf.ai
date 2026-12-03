@@ -1,6 +1,6 @@
 /** Sends one email through Resend. Message bodies can hold join codes, so they are never logged. */
 
-export type OutgoingEmail = { to: string; subject: string; text: string; html: string };
+export type OutgoingEmail = { to: string; subject: string; text: string; html: string; replyTo?: string };
 
 const DEFAULT_FROM = 'Mastyf <noreply@mastyf.ai>';
 const TIMEOUT_MS = 10_000;
@@ -22,6 +22,7 @@ export async function sendEmail(mail: OutgoingEmail): Promise<boolean> {
         subject: mail.subject,
         text: mail.text,
         html: mail.html,
+        ...(mail.replyTo ? { reply_to: mail.replyTo } : {}),
       }),
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });

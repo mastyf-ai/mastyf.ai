@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { SiteFooter } from '@/components/SiteFooter';
 import { SiteNav } from '@/components/SiteNav';
+import { PageHero } from '@/components/site/PageHero';
 import { GatedDownloadBox } from '@/components/download/GatedDownloadBox';
 import { issuedLicenseSummary } from '@/lib/billing/license-keys';
 import {
@@ -101,15 +102,11 @@ export default async function DownloadPage() {
 
   return (
     <>
-      <SiteNav session={!!session} />
+      <SiteNav session={!!session} overlay />
+      <PageHero media="page-download" size="compact" kicker="Mastyf Shield · desktop app" title="Download Mastyf Shield" lead="A desktop app that sits between your local agents and their tools. Every tool call Claude Desktop, Cursor or Windsurf makes is checked against your policy before it runs." />
       <main className="page-main">
         <header className="page-head page-head--split">
           <div>
-            <h1 className="page-head__title">Download Mastyf Shield</h1>
-            <p className="page-head__lead">
-              A desktop app that sits between your local agents and their tools. Every tool call Claude Desktop, Cursor
-              or Windsurf makes is checked against your policy before it runs.
-            </p>
             <dl className="facts">
               <div>
                 <dt>Version</dt>

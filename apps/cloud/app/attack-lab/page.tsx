@@ -3,6 +3,7 @@ import { ATTACKS, BENIGN_CHECK, GENERATED, type AttackEntry, PX_RESULTS } from '
 import { AttackSim, HowItWorksSim } from './GateSim';
 import { Playground, ThenAndNow } from './Playground';
 import './attack-lab.css';
+import { MediaBanner } from '@/components/site/MediaBanner';
 
 export const metadata: Metadata = {
   title: 'Attack Lab — Mastyf',
@@ -30,6 +31,7 @@ export default function AttackLabPage() {
 
   return (
     <main id="main" className="docs__main alab">
+      <MediaBanner media="page-attacklab" label="Attack Lab · recorded attacks, real verdicts" />
       <header id="top" className="docs__intro alab-intro">
         <p className="label alab-eyebrow">Attack Lab</p>
         <h1>Watch Protocol X stop attacks it has never seen</h1>

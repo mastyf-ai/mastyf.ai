@@ -546,3 +546,7 @@
     transition: none;
   }
 }
+
+/* 2026 redesign: footage hero above, the arena becomes a section */
+.px-arena-head { max-width: 1320px; margin: 0 auto; padding: clamp(64px, 7vw, 104px) var(--gutter) 24px; text-align: center; }
+.px-arena-head h2 { margin: 0 auto; max-width: 26ch; }
