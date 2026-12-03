@@ -102,10 +102,22 @@ html.snav-locked { overflow: hidden; }
 @media (max-width: 520px) { .snav__cta span { display: none; } .snav__cta { padding: 0 14px; } }
 
 /* ---------------------------------------------------------------- footer */
-.sfoot { background: var(--bg-sunken); border-top: 1px solid var(--line); margin-top: clamp(64px, 8vw, 120px); }
+.sfoot { background: var(--bg-sunken); margin-top: clamp(64px, 8vw, 120px); }
 .sfoot__cta { position: relative; isolation: isolate; overflow: hidden; min-height: 520px; display: grid; align-items: center; color: #fff; }
 .sfoot__video, .s-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
-.sfoot__shade { position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(4,5,8,0.92) 0%, rgba(4,5,8,0.6) 50%, rgba(4,5,8,0.25) 100%), linear-gradient(0deg, var(--bg-sunken), transparent 30%); }
+/* The footer footage rises out of the page background above it, so there is no line or gap where it starts. */
+.sfoot__shade { position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, var(--bg) 0, var(--bg) 1px, transparent var(--s-fade)), linear-gradient(90deg, rgba(4,5,8,0.92) 0%, rgba(4,5,8,0.6) 50%, rgba(4,5,8,0.25) 100%), linear-gradient(0deg, var(--bg-sunken), transparent 30%); }
+
+/* Background footage (BgVideo): the poster is its own layer and the video fades in over it once it is really
+   playing. Both are drawn 1px larger than their box on every side, so subpixel rounding while a video layer is
+   composited can never leave a hairline of the section background showing at an edge. */
+:root { --s-fade: 160px; }
+.s-media > .s-media__poster, .s-media > .s-media__video {
+  position: absolute; inset: -1px; width: calc(100% + 2px); height: calc(100% + 2px); max-width: none; object-fit: cover; display: block;
+}
+.s-media > .s-media__video { opacity: 0; transition: opacity 0.9s var(--ease); }
+.s-media > .s-media__video.is-live { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .s-media > .s-media__video { transition: none; } }
 .sfoot__cta-inner { max-width: 1320px; width: 100%; margin: 0 auto; padding: 96px var(--gutter); }
 .sfoot__cta h2 { color: #fff; max-width: 22ch; font-size: clamp(2rem, 1.3rem + 2.4vw, 3.4rem); font-weight: 500; line-height: 1.08; margin: 0 0 36px; }
 .sfoot__cta-actions { display: flex; flex-wrap: wrap; gap: 12px; }
@@ -138,11 +150,13 @@ html.snav-locked { overflow: hidden; }
 .s-head p:not(.kicker) { color: var(--ink-2); font-size: 1.12rem; line-height: 1.6; margin: 0; }
 
 /* hero with real footage */
-.s-hero { position: relative; isolation: isolate; min-height: 100svh; display: grid; align-items: end; color: #fff; overflow: hidden; background: #050608; }
+.s-hero { position: relative; isolation: isolate; min-height: 100svh; display: grid; align-items: end; color: #fff; overflow: hidden; background: var(--bg); }
 .s-hero .s-video { z-index: -2; }
+/* The bottom edge ends on exactly the page background, so the next section's footage continues from it. */
 .s-hero__shade {
   position: absolute; inset: 0; z-index: -1;
   background:
+    linear-gradient(0deg, var(--bg) 0, var(--bg) 1px, transparent var(--s-fade)),
     linear-gradient(90deg, rgba(5,6,8,0.88) 0%, rgba(5,6,8,0.55) 42%, rgba(5,6,8,0.1) 75%),
     linear-gradient(0deg, rgba(5,6,8,0.95) 0%, rgba(5,6,8,0) 45%),
     linear-gradient(180deg, rgba(5,6,8,0.55) 0%, rgba(5,6,8,0) 25%);
@@ -189,8 +203,14 @@ html.snav-locked { overflow: hidden; }
 .s-card p { margin: -8px 0 0; color: var(--ink-2); }
 
 /* full-bleed footage band */
-.s-band { position: relative; isolation: isolate; overflow: hidden; min-height: 78svh; display: grid; align-items: center; color: #fff; background: #050608; }
-.s-band__shade { position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(5,6,8,0.9), rgba(5,6,8,0.45) 60%, rgba(5,6,8,0.2)); }
+.s-band { position: relative; isolation: isolate; overflow: hidden; min-height: 78svh; display: grid; align-items: center; color: #fff; background: var(--bg); }
+/* Top and bottom edges dissolve into the page background, like ambient sections, so a band never cuts in hard. */
+.s-band__shade {
+  position: absolute; inset: 0; z-index: -1;
+  background:
+    linear-gradient(180deg, var(--bg) 0, var(--bg) 1px, transparent var(--s-fade), transparent calc(100% - var(--s-fade)), var(--bg) calc(100% - 1px), var(--bg) 100%),
+    linear-gradient(90deg, rgba(5,6,8,0.9), rgba(5,6,8,0.45) 60%, rgba(5,6,8,0.2));
+}
 .s-band__inner { width: 100%; max-width: 1320px; margin: 0 auto; padding: 96px var(--gutter); }
 .s-band h2 { color: #fff; max-width: 20ch; font-size: clamp(2rem, 1.3rem + 2.4vw, 3.4rem); font-weight: 500; line-height: 1.08; margin: 0 0 20px; }
 .s-band p { color: rgba(255,255,255,0.78); max-width: 52ch; font-size: 1.12rem; margin: 0 0 32px; }
@@ -337,10 +357,11 @@ html { scroll-behavior: smooth; scroll-padding-top: calc(var(--s-nav-h) + 16px);
 .s-amb__shade {
   position: absolute; inset: 0;
   background:
-    linear-gradient(180deg, var(--bg) 0%, rgba(10,10,11,0) 22%, rgba(10,10,11,0) 78%, var(--bg) 100%),
+    linear-gradient(180deg, var(--bg) 0, var(--bg) 1px, transparent var(--s-fade), transparent calc(100% - var(--s-fade)), var(--bg) calc(100% - 1px), var(--bg) 100%),
     linear-gradient(90deg, rgba(10,10,11,0.82) 0%, rgba(10,10,11,0.55) 55%, rgba(10,10,11,0.35) 100%);
 }
-.s-amb.s-section--line { border-top-color: transparent; }
+/* No divider between footage sections: a transparent border still leaves a 1px strip the footage does not cover. */
+.s-amb.s-section--line { border-top-width: 0; }
 
 /* pricing page */
 .pr-h2 { font-size: clamp(1.6rem, 1.2rem + 1.2vw, 2.2rem); margin: 0 0 28px; }
