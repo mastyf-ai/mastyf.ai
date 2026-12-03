@@ -66,7 +66,7 @@ export function ProductMatrix() {
 export function ForesightOffers() {
   const offers = [
     {
-      tag: 'Fastest start', name: 'Agent Action Audit', price: 'From ₹2,00,000', unit: 'fixed fee, quoted upfront',
+      tag: 'Fastest start', name: 'Agent Action Audit', price: 'Fixed fee', unit: 'quoted upfront for your scope, before you commit',
       get: ['You export 2–4 weeks of your agents’ tool-call logs', 'We run them through Foresight-L offline, under NDA', 'Report: risky actions your agents actually took', 'What your current guardrail missed, and projected false alarms', 'No integration, no security review, no production risk'],
       cta: 'Book an audit', href: '/pilot?interest=audit#contact',
     },
