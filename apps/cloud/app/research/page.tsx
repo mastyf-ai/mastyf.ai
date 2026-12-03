@@ -1,6 +1,7 @@
 import { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowRight, ArrowUpRight, Download } from 'lucide-react';
+import { Ambient } from '@/components/site/Ambient';
 import { SiteNav } from '@/components/SiteNav';
 import { SiteFooter } from '@/components/SiteFooter';
 import { PageHero } from '@/components/site/PageHero';
@@ -43,7 +44,8 @@ export default async function ResearchPage() {
         <a href="#paper" className="sbtn sbtn--ghost">Capability-Mediated Perimeters</a>
       </PageHero>
       <main className="page-main" id="main">
-        <section id="foresight-report" className="section rs-feature" aria-labelledby="rs-feature-title">
+        <section id="foresight-report" className="section rs-feature s-amb" aria-labelledby="rs-feature-title">
+          <Ambient media="amb-gold" strength="soft" />
           <div className="rs-feature__card">
             <p className="kicker">Technical report · {FORESIGHT_REPORT.date} · Version 1.0</p>
             <h2 id="rs-feature-title">{FORESIGHT_REPORT.title}</h2>
