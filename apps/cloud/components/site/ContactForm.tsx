@@ -36,20 +36,20 @@ export function ContactForm({ initialInterest = 'Not sure yet' }: { initialInter
   return (
     <form className="cf" onSubmit={submit} noValidate={false}>
       <div className="cf__row">
-        <label>Your name<input name="name" required maxLength={120} autoComplete="name" /></label>
-        <label>Work email<input name="email" type="email" required maxLength={200} autoComplete="email" placeholder="name@company.com" /></label>
+        <label><span className="cf__lbl">Your name</span><input name="name" required maxLength={120} autoComplete="name" /></label>
+        <label><span className="cf__lbl">Work email</span><input name="email" type="email" required maxLength={200} autoComplete="email" placeholder="name@company.com" /></label>
       </div>
       <div className="cf__row">
-        <label>Company<input name="company" required maxLength={160} autoComplete="organization" /></label>
-        <label>Role <span className="cf__opt">optional</span><input name="role" maxLength={120} autoComplete="organization-title" placeholder="CISO, platform lead, founder…" /></label>
+        <label><span className="cf__lbl">Company</span><input name="company" required maxLength={160} autoComplete="organization" /></label>
+        <label><span className="cf__lbl">Role <span className="cf__opt">optional</span></span><input name="role" maxLength={120} autoComplete="organization-title" placeholder="CISO, platform lead, founder…" /></label>
       </div>
       <div className="cf__row">
-        <label>What are you interested in?
+        <label><span className="cf__lbl">What are you interested in?</span>
           <select name="interest" defaultValue={initialInterest}>{INTERESTS.map((i) => <option key={i} value={i}>{i}</option>)}</select>
         </label>
-        <label>Agents in use <span className="cf__opt">optional</span><input name="agents" maxLength={160} placeholder="e.g. Claude Code, 40 developers; 3 support agents" /></label>
+        <label><span className="cf__lbl">Agents in use <span className="cf__opt">optional</span></span><input name="agents" maxLength={160} placeholder="e.g. Claude Code, 40 developers; 3 support agents" /></label>
       </div>
-      <label>Tell us about your agents and what worries you
+      <label><span className="cf__lbl">Tell us about your agents and what worries you</span>
         <textarea name="message" required minLength={20} maxLength={5000} rows={6}
           placeholder="What do your agents do, which systems can they reach (code, databases, payments, email, SaaS), and what would you most like a pilot to prove?" />
       </label>
