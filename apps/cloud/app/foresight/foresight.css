@@ -171,3 +171,7 @@
   .fs-explore__surface { display: none; }
 }
 
+
+/* latency: Enterprise vs pilot */
+.fs-latency { max-width: 78ch; margin: 22px 0 0; padding-left: 14px; border-left: 2px solid var(--accent); color: rgba(255,255,255,0.7); font-size: 0.92rem; line-height: 1.55; }
+.fs-latency--body { color: var(--ink-2); margin-top: 28px; }
