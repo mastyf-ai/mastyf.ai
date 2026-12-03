@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
+import { BgVideo } from '@/components/site/BgVideo';
 import { GITHUB_REPO_URL } from '@/lib/github-links';
 import { MARKETPLACES } from '@/lib/marketplaces';
 import { SITE_NAME } from '@/lib/product-links';
@@ -68,9 +69,7 @@ export function SiteFooter() {
   return (
     <footer className="sfoot" id="contact">
       <section className="sfoot__cta" aria-labelledby="sfoot-cta-title">
-        <video className="sfoot__video" autoPlay muted loop playsInline preload="none" poster="/media/earth-night.jpg" aria-hidden="true">
-          <source src="/media/earth-night.mp4" type="video/mp4" />
-        </video>
+        <BgVideo src="/media/earth-night.mp4" poster="/media/earth-night.jpg" className="sfoot__video" />
         <div className="sfoot__shade" aria-hidden="true" />
         <div className="sfoot__cta-inner">
           <p className="kicker">Built in India · for agents everywhere</p>

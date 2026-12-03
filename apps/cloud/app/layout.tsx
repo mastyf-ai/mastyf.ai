@@ -2,9 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
 import { Analytics } from '@vercel/analytics/next';
 import { SessionProvider } from '@/components/SessionProvider';
-import { CustomCursor } from '@/components/shell/CustomCursor';
 import { RevealManager } from '@/components/shell/RevealManager';
-import { SmoothScroll } from '@/components/shell/SmoothScroll';
 import { PRODUCTION_SITE_URL, SITE_NAME } from '@/lib/product-links';
 import { isAuthConfigured } from '@/lib/safe-auth';
 import { resolveSiteUrl } from '@/lib/site-url';
@@ -63,8 +61,7 @@ export const metadata: Metadata = {
   },
 };
 
-const HEAD_SCRIPT = `try{var d=document.documentElement,t=localStorage.getItem('mastyf-theme');if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';d.setAttribute('data-theme',t)}catch(e){document.documentElement.setAttribute('data-theme','dark')}
-try{var d=document.documentElement,p=location.pathname==='/',r=matchMedia('(prefers-reduced-motion: reduce)').matches;d.setAttribute('data-intro',p&&!r?'play':'skip')}catch(e){document.documentElement.setAttribute('data-intro','skip')}`;
+const HEAD_SCRIPT = `document.documentElement.setAttribute('data-theme','dark');document.documentElement.setAttribute('data-intro','skip')`;
 
 export const viewport: Viewport = {
   themeColor: [
@@ -86,15 +83,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         {/* Runs while the HTML is parsed, before first paint (next/script's beforeInteractive
             waits for the JS bundle, which flashes the default theme first):
-            the theme is the saved choice, else the system setting; the home intro plays
-            on every load of the home page, never with reduced motion. */}
+            the site has one theme (dark) and the old home intro is retired, so pages never start
+            with scrolling held. */}
         <script dangerouslySetInnerHTML={{ __html: HEAD_SCRIPT }} />
       </head>
       <body>
-        <SmoothScroll />
         <RevealManager />
         {content}
-        <CustomCursor />
         <Analytics />
       </body>
     </html>

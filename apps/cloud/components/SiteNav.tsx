@@ -6,7 +6,6 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, ChevronDown, Download, Menu, X } from 'lucide-react';
 import { GITHUB_REPO_URL } from '@/lib/github-links';
-import { ThemeToggle } from '@/components/shell/ThemeToggle';
 
 type Props = {
   session: boolean;
@@ -104,7 +103,6 @@ export function SiteNav({ session, overlay = false }: Props) {
           </nav>
 
           <div className="snav__actions">
-            <span className="snav__theme"><ThemeToggle /></span>
             <a href={GITHUB_REPO_URL} target="_blank" rel="noopener noreferrer" className="snav__link snav__gh" aria-label="GitHub (opens in a new tab)">
               GitHub <ArrowUpRight size={13} strokeWidth={1.75} aria-hidden="true" />
             </a>
@@ -127,7 +125,6 @@ export function SiteNav({ session, overlay = false }: Props) {
             <Link href={account.href} className="snav__sheetlink">{account.label}</Link>
           </nav>
           <div className="snav__sheetfoot">
-            <span className="snav__sheettheme">Theme <ThemeToggle /></span>
             <Link href="/download" className="snav__cta snav__cta--lg"><Download size={15} strokeWidth={2} aria-hidden="true" />Download Shield</Link>
           </div>
         </div>
