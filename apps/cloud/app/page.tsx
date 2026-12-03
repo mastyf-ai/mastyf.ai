@@ -10,7 +10,7 @@ import { Rise } from '@/components/site/Rise';
 
 const PLATFORM = [
   { href: '/foresight', tag: 'New · Model', name: 'Foresight-L', line: 'Forecasts what an agent’s next action would do and stops the harmful ones before they run.', media: 'card-foresight' },
-  { href: '/download', tag: 'Desktop', name: 'Shield', line: 'Guards local agents like Claude Desktop and Cursor on macOS, Windows and Linux.', media: 'card-shield' },
+  { href: '/shield', tag: 'Desktop', name: 'Shield', line: 'Guards local agents like Claude Desktop and Cursor on macOS, Windows and Linux.', media: 'card-shield' },
   { href: '/docs/how-it-works#components', tag: 'Production', name: 'Gateway', line: 'A fail-closed proxy for agents running in production, in audit or enforce mode.', media: 'card-gateway' },
   { href: '/authority', tag: 'Research preview', name: 'Authority', line: 'Every break-in gets a ceiling: the worst case of a compromise becomes a known number.', media: 'card-authority' },
 ];

@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 };
 
 const LAYERS = [
-  { name: 'Shield', q: 'Where are actions checked?', d: 'The enforcement point. Every tool call your agents make passes through Shield (desktop app or production gateway) and is checked against your policy before it runs.', href: '/download' },
+  { name: 'Shield', q: 'Where are actions checked?', d: 'The enforcement point. Every tool call your agents make passes through Shield (desktop app or production gateway) and is checked against your policy before it runs.', href: '/shield' },
   { name: 'Foresight-L', q: 'What would this action do?', d: 'The judgement. Our action model forecasts the consequence of each call and allows, holds or blocks it in about 20 ms. Runs inside Shield or as an API.', href: '/foresight' },
   { name: 'Authority', q: 'How bad could it get?', d: 'The ceiling. Caps what any compromised account or agent can reach in your data and irreversible actions, so the worst case is a known number.', href: '/authority' },
 ];
