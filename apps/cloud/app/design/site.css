@@ -323,3 +323,5 @@ html.snav-locked { overflow: hidden; }
 .s-banner .s-video { z-index: 0; }
 .s-banner__shade { position: absolute; inset: 0; z-index: 1; background: linear-gradient(90deg, rgba(5,6,8,0.65), rgba(5,6,8,0.1) 70%), linear-gradient(0deg, rgba(5,6,8,0.5), transparent 50%); }
 .s-banner__label { position: absolute; left: 24px; bottom: 20px; z-index: 2; font: 500 0.75rem/1 var(--font-code); letter-spacing: 0.16em; text-transform: uppercase; color: #fff; }
+.cf__lbl { display: flex; align-items: baseline; gap: 8px; }
+.cf__row { align-items: end; }
