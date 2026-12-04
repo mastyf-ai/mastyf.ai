@@ -34,7 +34,8 @@ try {
   );
 
   const files = readdirSync(migrationsDir)
-    .filter((f) => f.endsWith('.sql'))
+    // *.down.sql are rollbacks, applied by hand (see above); never run them as migrations.
+    .filter((f) => f.endsWith('.sql') && !f.endsWith('.down.sql'))
     .sort();
 
   for (const file of files) {

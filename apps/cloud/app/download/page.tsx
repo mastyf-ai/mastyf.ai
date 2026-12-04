@@ -18,6 +18,7 @@ import { CONTACT_EMAIL } from '@/lib/product-links';
 import { GITHUB_REPO_URL } from '@/lib/github-links';
 import { MARKETPLACES } from '@/lib/marketplaces';
 import { safeAuth } from '@/lib/safe-auth';
+import { Ambient } from '@/components/site/Ambient';
 
 const CHECKOUT_URL = '/pricing';
 
@@ -105,7 +106,8 @@ export default async function DownloadPage() {
       <SiteNav session={!!session} overlay />
       <PageHero media="page-download" size="compact" kicker="Mastyf Shield · desktop app" title="Download Mastyf Shield" lead="A desktop app that sits between your local agents and their tools. Every tool call Claude Desktop, Cursor or Windsurf makes is checked against your policy before it runs." />
       <main className="page-main">
-        <header className="page-head page-head--split">
+        <header className="page-head page-head--split s-amb">
+          <Ambient media="amb-typing" strength="soft" />
           <div>
             <dl className="facts">
               <div>
@@ -126,7 +128,8 @@ export default async function DownloadPage() {
           <GatedDownloadBox entitled={entitled} signedIn={!!session} checkoutUrl={CHECKOUT_URL} />
         </header>
 
-        <section className="section" aria-labelledby="setup-title">
+        <section className="section s-amb" aria-labelledby="setup-title">
+          <Ambient media="amb-office" strength="soft" />
           <h2 id="setup-title" className="section__title">
             Set up in three steps
           </h2>
@@ -143,7 +146,8 @@ export default async function DownloadPage() {
           </ol>
         </section>
 
-        <section className="section" aria-labelledby="requirements-title">
+        <section className="section s-amb" aria-labelledby="requirements-title">
+          <Ambient media="amb-code" strength="soft" />
           <div className="dl-more">
             <div>
               <h2 id="requirements-title" className="section__title">

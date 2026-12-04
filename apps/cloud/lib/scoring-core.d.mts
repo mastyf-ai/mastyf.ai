@@ -2,7 +2,7 @@ import type { ProbeResult } from './probe/attack-probe.mjs';
 import type { NpmStatTrend } from './enrichers/npm-stat-enricher.mjs';
 import type { PublishableScoreReport } from './score-report';
 
-export type ConfidenceV3 = 'verified' | 'assumed' | 'missing';
+export type ConfidenceV3 = 'verified' | 'assumed' | 'missing' | 'not-applicable' | 'not-run';
 
 export type DimensionExplanationV3 = {
   score: number;
@@ -47,7 +47,7 @@ export type CveEnrichmentInput = {
     fixedVersion?: string | null;
     source: string;
   }>;
-  status: 'ok' | 'degraded' | 'unavailable';
+  status: 'ok' | 'degraded' | 'unavailable' | 'not-applicable';
 };
 
 export type SocketEnrichmentInput = {
@@ -84,7 +84,7 @@ export type GitHubAdvisoryInput = {
     fixedVersion: string | null;
     ecosystem?: string;
   }>;
-  status: 'ok' | 'degraded' | 'unavailable';
+  status: 'ok' | 'degraded' | 'unavailable' | 'not-applicable';
 };
 
 export type ProvenanceInput = {
@@ -93,7 +93,7 @@ export type ProvenanceInput = {
   provenanceVerified: boolean;
   provenanceAvailable: boolean;
   slsaLevel: number;
-  source: 'npm_registry' | 'unavailable';
+  source: 'npm_registry' | 'pypi_integrity' | 'unavailable';
 };
 
 export type ScoreInputV3 = {
@@ -104,11 +104,13 @@ export type ScoreInputV3 = {
   provenance: ProvenanceInput;
   probe: ProbeResult | null;
   trend?: NpmStatTrend | null;
+  live?: Record<string, unknown> | null;
+  excludedFindingKeys?: string[];
 };
 
 export type ScoreOutputV3 = {
   score: number;
-  dimensions: Record<string, number>;
+  dimensions: Record<string, number | null>;
   confidenceMap: Record<string, ConfidenceV3>;
   dimensionExplanations: Record<string, DimensionExplanationV3>;
   uncertaintyPenalty: number;
@@ -135,6 +137,7 @@ export type ImprovementPlanItemV3 = {
 };
 
 export const DIMENSION_WEIGHTS: Record<string, number>;
+export function effectiveWeights(dimensions: Record<string, number | null>): Record<string, number>;
 export const UNCERTAINTY_PENALTY_ASSUMED: number;
 export const UNCERTAINTY_PENALTY_MISSING: number;
 export const UNCERTAINTY_PENALTY_CAP: number;
@@ -155,7 +158,8 @@ export function buildScoreReportV3(input: {
   provenance: ProvenanceInput;
   probe: ProbeResult | null;
   trend?: NpmStatTrend | null;
-  dimensions: Record<string, number>;
+  dimensions: Record<string, number | null>;
+  live?: Record<string, unknown> | null;
 }): PublishableScoreReport;
 
 export function buildChecksV3(input: {
@@ -169,6 +173,9 @@ export function buildChecksV3(input: {
   probe: ProbeResult | null;
   trend?: NpmStatTrend | null;
   confidenceMap: Record<string, ConfidenceV3>;
+  live?: Record<string, unknown> | null;
+  sources?: Array<{ name: string; url: string; fetchedAt: string; status: string; detail?: string }>;
+  dimensions?: Record<string, number | null> | null;
 }): Record<string, unknown>[];
 
 export function buildBreakdownV3(input: {
@@ -179,7 +186,7 @@ export function buildBreakdownV3(input: {
   provenance: ProvenanceInput;
   probe: ProbeResult | null;
   trend?: NpmStatTrend | null;
-  dimensions: Record<string, number>;
+  dimensions: Record<string, number | null>;
 }): BreakdownV3;
 
 export function buildImprovementPlanV3(input: {
@@ -188,5 +195,5 @@ export function buildImprovementPlanV3(input: {
   socket: SocketEnrichmentInput;
   provenance: ProvenanceInput;
   probe: ProbeResult | null;
-  dimensions: Record<string, number>;
+  dimensions: Record<string, number | null>;
 }): ImprovementPlanItemV3[];

@@ -1,5 +1,5 @@
 /**
- * Live attack probe — downloads the npm tarball and scans the published source
+ * Code scan — downloads a published artifact (npm tarball, Python sdist/wheel, image layer) and scans its source
  * for malicious or dangerous patterns WITHOUT executing any code.
  *
  * Detection categories:
@@ -20,10 +20,8 @@
  * Pure Node builtins only (fetch, zlib, fs, os, path) — no dependencies.
  */
 
-import { createGunzip } from 'node:zlib';
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join, extname } from 'node:path';
+import { createGunzip, inflateRawSync } from 'node:zlib';
+import { extname } from 'node:path';
 
 const REGISTRY_BASE = 'https://registry.npmjs.org';
 const TIMEOUT_MS = 20000;
@@ -48,10 +46,11 @@ const SECRET_PATTERNS = [
   { id: 'stripe-test-key', severity: 'medium', title: 'Hardcoded Stripe test key', re: /\b(?:sk|rk)_test_[A-Za-z0-9]{10,}\b/g },
   { id: 'slack-token', severity: 'critical', title: 'Hardcoded Slack token', re: /\bxox[baprs]-[A-Za-z0-9-]{10,}\b/g },
   { id: 'google-api-key', severity: 'high', title: 'Hardcoded Google API key', re: /\bAIza[0-9A-Za-z_-]{35}\b/g },
-  { id: 'private-key-block', severity: 'critical', title: 'Private key material in source', re: /-----BEGIN (?:(?:RSA|EC|DSA|OPENSSH|PGP|ENCRYPTED) )?PRIVATE KEY(?: BLOCK)?-----/g },
   { id: 'hardcoded-jwt', severity: 'high', title: 'Hardcoded JWT bearer token', re: /\beyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b/g },
   { id: 'generic-secret', severity: 'high', title: 'Hardcoded credential assignment', re: /(?:api[_-]?key|apikey|secret|access[_-]?token|auth[_-]?token|password|passwd|client[_-]?secret)\s*[:=]\s*['"][A-Za-z0-9+/=_.-]{20,}['"]/gi },
 ];
+
+const PRIVATE_KEY_RE = /-----BEGIN (?:(?:RSA|EC|DSA|OPENSSH|PGP|ENCRYPTED) )?PRIVATE KEY(?: BLOCK)?-----(?:\\[rn]|\s){1,4}[A-Za-z0-9+/]{40,}/g;
 
 // Values that look like documentation placeholders, not real secrets.
 const PLACEHOLDER_RE = /(?:<[^>]+>|\$\{[^}]+\}|process\.env|xxx+|your[_-]?|example|placeholder|changeme|change_me|dummy|sample|redacted|todo|fixme|test[_-]?key|fake|invalid)/i;
@@ -71,12 +70,15 @@ const EXEC_PATTERNS = [
   { id: 'dynamic-function', severity: 'high', title: 'Dynamic new Function() constructor', re: /new\s+Function\s*\(/g },
 ];
 
-const NETWORK_RE = /\b(?:fetch\s*\(|https?\.request|https?\.get|axios|XMLHttpRequest|\.post\s*\(|net\.connect|tls\.connect|WebSocket\s*\()/;
-const CHILD_PROCESS_RE = /\b(?:require\s*\(\s*['"]child_process['"]\s*\)|from\s+['"]child_process['"]|child_process)\b|\b(?:exec|execSync|spawn|spawnSync|execFile)\s*\(/;
-const ENV_RE = /process\.env\b/;
-const BASE64_DECODE_RE = /(?:Buffer\.from\s*\([^)]{0,80}['"]base64['"]\s*\)|atob\s*\()/;
+// JavaScript and Python equivalents, so the same checks cover npm and PyPI packages.
+const NETWORK_RE = /\b(?:fetch\s*\(|https?\.request|https?\.get|axios|XMLHttpRequest|\.post\s*\(|net\.connect|tls\.connect|WebSocket\s*\(|requests\.(?:get|post|put|request)\s*\(|httpx\.|urllib\.request|aiohttp\.ClientSession|socket\.socket\s*\()/;
+const CHILD_PROCESS_RE = /\b(?:require\s*\(\s*['"]child_process['"]\s*\)|from\s+['"]child_process['"]|child_process)\b|\b(?:exec|execSync|spawn|spawnSync|execFile)\s*\(|\bsubprocess\.(?:run|Popen|call|check_output)\s*\(|\bos\.(?:system|popen)\s*\(/;
+const ENV_RE = /process\.env\b|\bos\.environ\b|\bos\.getenv\s*\(/;
+const BASE64_DECODE_RE = /(?:Buffer\.from\s*\([^)]{0,80}['"]base64['"]\s*\)|atob\s*\(|base64\.b64decode\s*\()/;
 
-const INSTALL_HOOKS = ['preinstall', 'install', 'postinstall', 'prepare'];
+// Hooks npm runs when a package is installed from the registry. `prepare` and `prepublish` do not
+// run for registry installs (only for git/local installs), so they are not install-time code.
+const INSTALL_HOOKS = ['preinstall', 'install', 'postinstall'];
 const INSTALL_NETWORK_RE = /\b(?:curl|wget|Invoke-WebRequest|iwr|fetch|https?:\/\/|node\s+|npx\s+)\b/;
 
 // ── Tarball helpers ─────────────────────────────────────────────────────────
@@ -95,11 +97,11 @@ async function fetchJson(url) {
   }
 }
 
-async function downloadBuffer(url, maxBytes) {
+async function downloadBuffer(url, maxBytes, headers) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
   try {
-    const res = await fetch(url, { signal: controller.signal });
+    const res = await fetch(url, { signal: controller.signal, headers });
     if (!res.ok) return null;
     const len = Number(res.headers.get('content-length') || 0);
     if (len > maxBytes) return null;
@@ -192,6 +194,26 @@ function scanContent(relPath, content, findings) {
   const text = content.toString('utf8');
   const lines = text.split('\n');
   const inDoc = isDocOrFixture(relPath);
+  // Bundlers (esbuild/tsup, webpack, rollup) inline third-party libraries into one file; whole-file
+  // co-occurrence patterns there say nothing about the package's own code.
+
+  // A PEM header alone is not a key: libraries check for it ("must start with -----BEGIN …").
+  // Only a header followed by key material (base64 body) counts.
+  PRIVATE_KEY_RE.lastIndex = 0;
+  const pk = PRIVATE_KEY_RE.exec(text);
+  if (pk && findings.length < MAX_FINDINGS) {
+    const line = text.slice(0, pk.index).split('\n').length;
+    findings.push({
+      id: 'private-key-block',
+      category: 'secret-leak',
+      severity: inDoc ? 'medium' : 'critical',
+      title: 'Private key material in source',
+      file: relPath,
+      line,
+      evidence: '-----BEGIN … PRIVATE KEY----- followed by key material (redacted)',
+      plainEnglish: `A private key is embedded in ${relPath}:${line}.`,
+    });
+  }
 
   const push = (pattern, match, line, severityOverride) => {
     if (findings.length >= MAX_FINDINGS) return;
@@ -289,7 +311,7 @@ function scanContent(relPath, content, findings) {
         plainEnglish: `${relPath} reads process.env and makes network calls — potential credential exfiltration path.`,
       });
     }
-    if (hasBase64 && (hasChildProcess || /\beval\s*\(|new\s+Function/.test(text))) {
+    if (hasBase64 && (hasChildProcess || /\beval\s*\(|new\s+Function|\bexec\s*\(\s*compile/.test(text))) {
       findings.push({
         id: 'base64-exec',
         category: 'dangerous-exec',
@@ -385,123 +407,194 @@ function scanPackageJson(relPath, content, findings) {
 // ── Main entry point ────────────────────────────────────────────────────────
 
 /**
- * Probe a package's published tarball without executing it.
- * @param {string} packageName npm package name (scoped or not)
- * @param {string} [version] specific version, defaults to latest
- * @returns {Promise<import('./attack-probe').ProbeResult>}
+ * Minimal zip reader (central directory) for Python wheels. Stored and deflated entries only.
+ * Returns [{ path, content: Buffer }].
  */
-export async function probePackage(packageName, version) {
+export function parseZip(buffer) {
+  const entries = [];
+  // End of central directory record: scan back from the end (comment ≤ 64 KiB).
+  let eocd = -1;
+  for (let i = buffer.length - 22; i >= Math.max(0, buffer.length - 65558); i--) {
+    if (buffer.readUInt32LE(i) === 0x06054b50) { eocd = i; break; }
+  }
+  if (eocd < 0) return entries;
+  const count = buffer.readUInt16LE(eocd + 10);
+  let p = buffer.readUInt32LE(eocd + 16);
+  for (let n = 0; n < count && p + 46 <= buffer.length; n++) {
+    if (buffer.readUInt32LE(p) !== 0x02014b50) break;
+    const method = buffer.readUInt16LE(p + 10);
+    const compSize = buffer.readUInt32LE(p + 20);
+    const size = buffer.readUInt32LE(p + 24);
+    const nameLen = buffer.readUInt16LE(p + 28);
+    const extraLen = buffer.readUInt16LE(p + 30);
+    const commentLen = buffer.readUInt16LE(p + 32);
+    const localOff = buffer.readUInt32LE(p + 42);
+    const name = buffer.subarray(p + 46, p + 46 + nameLen).toString('utf8');
+    p += 46 + nameLen + extraLen + commentLen;
+    if (name.endsWith('/') || size > MAX_FILE_BYTES * 4) continue;
+    if (buffer.readUInt32LE(localOff) !== 0x04034b50) continue;
+    const dataStart = localOff + 30 + buffer.readUInt16LE(localOff + 26) + buffer.readUInt16LE(localOff + 28);
+    const raw = buffer.subarray(dataStart, dataStart + compSize);
+    try {
+      const content = method === 0 ? raw : method === 8 ? inflateRawSync(raw) : null;
+      if (content) entries.push({ path: name, content });
+    } catch { /* corrupt entry: skip */ }
+  }
+  return entries;
+}
+
+function gunzip(buffer) {
+  return new Promise((resolve, reject) => {
+    const chunks = [];
+    const gz = createGunzip();
+    gz.on('data', (c) => chunks.push(c));
+    gz.on('end', () => resolve(Buffer.concat(chunks)));
+    gz.on('error', reject);
+    gz.end(buffer);
+  });
+}
+
+/** Entries of one downloaded artifact: 'tgz' (npm tarball, sdist, image layer) or 'zip' (wheel). */
+export async function extractArtifact(buffer, kind) {
+  if (kind === 'zip') return parseZip(buffer);
+  return parseTar(await gunzip(buffer));
+}
+
+// ── Triage ──────────────────────────────────────────────────────────────────
+// Pattern matches are not all equal. Each finding is labelled so that only patterns that look
+// like real problems in shipped code reduce the score; the rest stay visible with the reason.
+
+const BUNDLE_MARKER_RE = /__commonJS\(|__toESM\(|__webpack_require__|__require\s*=|\/\/ node_modules\//;
+const BUNDLE_SENSITIVE_IDS = new Set(['exec-plus-network', 'env-plus-network', 'base64-exec', 'dynamic-function', 'dynamic-eval', 'string-array-obfuscation', 'hex-obfuscation']);
+const BUNDLED_CHUNK_RE = /(?:^|\/)(?:vendor|vendors|chunks?|bundle)[./-]|[-.][A-Za-z0-9_]{8}\.(?:m?js|cjs)$/i;
+
+export function triageFinding(f) {
+  if (isDocOrFixture(f.file || '')) {
+    return { status: 'likely-false-positive', reason: 'Found in tests, fixtures, examples or docs, not in code that runs.' };
+  }
+  if (f.id === 'env-plus-network') {
+    return {
+      status: 'expected-capability',
+      reason: 'Most MCP servers read an API token from the environment and call that API. This is a capability, not evidence of exfiltration; the live canary test checks for actual leaks.',
+    };
+  }
+  if (f.bundled && BUNDLE_SENSITIVE_IDS.has(f.id)) {
+    return {
+      status: 'expected-capability',
+      reason: 'Inside a bundle that inlines third-party libraries; this pattern cannot be attributed to the package\'s own code. Secret and egress findings in bundles are still scored.',
+    };
+  }
+  if ((f.id === 'exec-plus-network' || f.id === 'base64-exec') && BUNDLED_CHUNK_RE.test(f.file || '')) {
+    return {
+      status: 'expected-capability',
+      reason: 'Whole-file pattern inside a bundled third-party chunk; reported for review but not scored.',
+    };
+  }
+  return { status: 'confirmed-pattern', reason: 'Pattern found in shipped code.' };
+}
+
+/** Stable key for a finding, used by maintainer disputes and release diffs. */
+export function findingKey(f) {
+  return `${f.id}:${f.file || ''}:${f.line || 0}`;
+}
+
+/**
+ * Scan downloaded artifacts (no code is executed).
+ * artifacts: [{ url, kind: 'tgz'|'zip', strip?: RegExp, label?: string }]
+ */
+export async function probeArtifacts({ packageName, version, artifacts, maxBytes = MAX_TARBALL_BYTES }) {
   const startedAt = Date.now();
   const unable = (reason) => ({
-    status: 'unable',
-    reason,
-    packageName,
-    version: version ?? 'latest',
-    filesScanned: 0,
-    bytesScanned: 0,
-    durationMs: Date.now() - startedAt,
-    findings: [],
-    counts: { critical: 0, high: 0, medium: 0, low: 0 },
+    status: 'unable', reason, packageName, version,
+    filesScanned: 0, bytesScanned: 0, durationMs: Date.now() - startedAt,
+    findings: [], counts: { critical: 0, high: 0, medium: 0, low: 0 },
   });
+  if (!artifacts?.length) return unable('no_artifact');
 
-  // 1. Resolve tarball URL from the registry
-  const encoded = encodeURIComponent(packageName);
-  const doc = await fetchJson(`${REGISTRY_BASE}/${encoded}`);
-  if (!doc) return unable('registry_fetch_failed');
-
-  const distTags = doc['dist-tags'] ?? {};
-  const resolvedVersion = version && version !== 'latest'
-    ? version
-    : (distTags.latest ?? null);
-  if (!resolvedVersion) return unable('no_version_found');
-
-  const versions = doc.versions ?? {};
-  const versionDoc = versions[resolvedVersion];
-  const tarballUrl = versionDoc?.dist?.tarball;
-  if (!tarballUrl) return unable('no_tarball_url');
-
-  // 2. Download tarball
-  const tarball = await downloadBuffer(tarballUrl, MAX_TARBALL_BYTES);
-  if (!tarball) return unable('tarball_download_failed');
-
-  // 3. Extract and scan in a temp dir (defence-in-depth; we never execute)
-  // mkdtemp: a fresh private directory, created atomically (no pre-created or symlinked path).
-  const workDir = await mkdtemp(join(tmpdir(), 'mastyf-probe-'));
   const findings = [];
   let filesScanned = 0;
   let bytesScanned = 0;
-
-  try {
-    await mkdir(workDir, { recursive: true });
-
-    const gunzipped = await new Promise((resolve, reject) => {
-      const chunks = [];
-      const gz = createGunzip();
-      gz.on('data', (c) => chunks.push(c));
-      gz.on('end', () => resolve(Buffer.concat(chunks)));
-      gz.on('error', reject);
-      gz.end(tarball);
-    });
-
-    const entries = parseTar(gunzipped);
-    if (entries.length === 0) return unable('empty_tarball');
-
+  let downloaded = 0;
+  for (const art of artifacts) {
+    if (filesScanned >= MAX_FILES || findings.length >= MAX_FINDINGS) break;
+    const buf = await downloadBuffer(art.url, maxBytes, art.headers);
+    if (!buf) continue;
+    downloaded++;
+    let entries;
+    try {
+      entries = await extractArtifact(buf, art.kind);
+    } catch (err) {
+      continue;
+    }
     for (const entry of entries) {
       if (filesScanned >= MAX_FILES || findings.length >= MAX_FINDINGS) break;
-      // npm tarballs nest everything under package/
-      const relPath = entry.path.replace(/^package\//, '');
-      if (!relPath || relPath.includes('node_modules/')) continue;
+      const relPath = art.strip ? entry.path.replace(art.strip, '') : entry.path;
+      if (!relPath) continue;
+      if (typeof art.include === 'function') {
+        if (!art.include(relPath)) continue; // the artifact decides (container layers)
+      } else {
+        if (/(?:^|\/)(?:node_modules|__pycache__)\//.test(relPath)) continue;
+        if (art.include && !art.include.test(relPath)) continue;
+      }
       const base = relPath.split('/').pop() || '';
-
       if (base === 'package.json') {
         scanPackageJson(relPath, entry.content, findings);
         filesScanned++;
         continue;
       }
       if (!isScannable(relPath)) continue;
-      if (entry.content.length > MAX_FILE_BYTES) {
-        filesScanned++;
-        continue; // too large to scan safely
-      }
-
-      try {
-        await writeFile(join(workDir, relPath.replace(/[^\w./-]/g, '_')), entry.content, { flag: 'wx' }).catch(() => {});
-      } catch { /* extraction is best-effort; scanning happens in memory */ }
-
-      scanContent(relPath, entry.content, findings);
       filesScanned++;
+      if (entry.content.length > MAX_FILE_BYTES) continue; // too large to scan safely
+      const before = findings.length;
+      scanContent(relPath, entry.content, findings);
+      if (BUNDLE_MARKER_RE.test(entry.content.toString('utf8', 0, Math.min(entry.content.length, 2_000_000)))) {
+        for (let k = before; k < findings.length; k++) findings[k].bundled = true;
+      }
       bytesScanned += entry.content.length;
     }
-  } catch (err) {
-    return unable(`extract_failed: ${err?.message ?? 'unknown'}`);
-  } finally {
-    await rm(workDir, { recursive: true, force: true }).catch(() => {});
   }
+  if (downloaded === 0) return unable('artifact_download_failed');
+  if (filesScanned === 0) return unable('no_scannable_files');
 
+  const listed = findings.slice(0, MAX_FINDINGS).map((f) => ({ ...f, key: findingKey(f), triage: triageFinding(f) }));
   const counts = { critical: 0, high: 0, medium: 0, low: 0 };
-  for (const f of findings) counts[f.severity] = (counts[f.severity] ?? 0) + 1;
+  for (const f of listed) counts[f.severity] = (counts[f.severity] ?? 0) + 1;
+  const confirmed = listed.filter((f) => f.triage.status === 'confirmed-pattern').length;
 
   return {
-    status: 'ok',
-    packageName,
-    version: resolvedVersion,
-    filesScanned,
-    bytesScanned,
-    durationMs: Date.now() - startedAt,
-    findings: findings.slice(0, MAX_FINDINGS),
-    counts,
+    status: 'ok', packageName, version, filesScanned, bytesScanned,
+    durationMs: Date.now() - startedAt, findings: listed, counts, confirmedCount: confirmed,
   };
 }
 
 /**
- * Convert probe result into the behavioralIntegrity dimension score.
- * Clean probe = 90 (static scan cannot prove runtime safety, so never 100).
- * Findings penalise by severity; unable probe = 50 (neutral — no penalty).
+ * Probe an npm package's published tarball without executing it.
  */
-export function behavioralScoreFromProbe(probe) {
-  if (!probe || probe.status !== 'ok') return 50;
+export async function probePackage(packageName, version) {
+  const encoded = packageName.replace('/', '%2f');
+  const doc = await fetchJson(`${REGISTRY_BASE}/${encoded}`);
+  const resolved = version && version !== 'latest' ? version : doc?.['dist-tags']?.latest;
+  const tarballUrl = doc?.versions?.[resolved]?.dist?.tarball;
+  if (!tarballUrl) {
+    return probeArtifacts({ packageName, version: resolved ?? version ?? 'latest', artifacts: [] });
+  }
+  // npm tarballs nest everything under package/
+  return probeArtifacts({ packageName, version: resolved, artifacts: [{ url: tarballUrl, kind: 'tgz', strip: /^package\// }] });
+}
+
+/**
+ * The behavioralIntegrity dimension from the code scan. Only findings triaged as confirmed
+ * patterns, and not upheld in a maintainer dispute, reduce it. A scan that could not run
+ * measured nothing: null (left out of the score; the uncertainty penalty applies instead).
+ * A clean scan is 90, not 100: reading code cannot prove what it does when it runs.
+ */
+export function behavioralScoreFromProbe(probe, excludedKeys = []) {
+  if (!probe || probe.status !== 'ok') return null;
+  const excluded = new Set(excludedKeys);
   let score = 90;
   for (const f of probe.findings) {
+    const status = f.triage?.status ?? 'confirmed-pattern';
+    if (status !== 'confirmed-pattern' || excluded.has(f.key ?? findingKey(f))) continue;
     if (f.severity === 'critical') score -= 40;
     else if (f.severity === 'high') score -= 25;
     else if (f.severity === 'medium') score -= 12;

@@ -4,11 +4,20 @@ import { useEffect, useRef, useState } from 'react';
 
 type Conn = { saveData?: boolean; effectiveType?: string };
 
-/** True when the visitor asked for less data or less motion, or is on a slow connection: show the poster only. */
+/**
+ * True when the visitor asked for less motion or less data, or is on 2G: show the poster only.
+ * Chrome reports "3g" for any connection with high latency (common on Indian mobile networks and some
+ * Wi-Fi), so 3G still gets footage: the clips are small (0.1–0.9 MB) and only load near the viewport.
+ */
+export function wantsPosterOnly(reducedMotion: boolean, c?: Conn): boolean {
+  return reducedMotion || Boolean(c?.saveData || (c?.effectiveType && /(^|-)2g$/.test(c.effectiveType)));
+}
+
 function posterOnly() {
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return true;
-  const c = (navigator as Navigator & { connection?: Conn }).connection;
-  return Boolean(c?.saveData || (c?.effectiveType && /(^|-)2g|3g/.test(c.effectiveType)));
+  return wantsPosterOnly(
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+    (navigator as Navigator & { connection?: Conn }).connection,
+  );
 }
 
 /** Resolves once the page has finished loading, so footage never competes with the first paint. */

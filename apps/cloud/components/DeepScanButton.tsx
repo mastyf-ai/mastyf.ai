@@ -84,12 +84,12 @@ export function DeepScanButton({ packageName, enabled, currentTier, source }: Pr
         onClick={() => void runDeepScan()}
         disabled={!enabled || loading}
       >
-        {loading ? (status ? `Deep scan ${status}…` : 'Running deep scan…') : 'Run deep scan'}
+        {loading ? (status ? `Re-scan ${status}…` : 'Re-scanning…') : 'Re-scan with fresh data'}
       </button>
       <p className="certified-meta" style={{ marginTop: '0.5rem' }}>
         {enabled
-          ? 'Queues a live MCP probe — may take up to 60s when a worker is running.'
-          : 'Deep scan requires cloud database and an external worker (see deployment docs).'}
+          ? 'Re-runs every check with fresh data for the latest release. Can take up to 60s.'
+          : 'Re-scanning on demand is not available right now. A score older than 24 hours is recomputed when the page is opened.'}
       </p>
       {error ? (
         <p role="alert" className="certified-error" style={{ marginTop: '0.5rem' }}>

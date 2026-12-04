@@ -19,6 +19,24 @@ export type NpmEnrichment = {
   hasReadme: boolean;
   hasKeywords: boolean;
   keywords: string[];
+  /** Registry the data came from. Absent means npm (older cached rows). */
+  ecosystem?: 'npm' | 'pypi' | 'docker';
+  /** Direct dependency specs ("name@range"), for release-to-release diffs. */
+  dependencies?: string[];
+  /** Published maintainer emails. Private: used only to verify maintainer disputes, never shown. */
+  contactEmails?: string[];
+  /** Container runtime facts (Docker only). */
+  container?: {
+    runsAsRoot: boolean;
+    user: string;
+    entrypoint: string[];
+    exposedPorts: string[];
+    sourceLabel: string;
+    sizeBytes: number;
+    architectures: string[];
+  };
+  /** The release's artifact checksum, as the registry publishes it. */
+  integrity?: string;
 };
 
 const REGISTRY_BASE = 'https://registry.npmjs.org';
@@ -74,7 +92,10 @@ export async function enrichFromNpm(packageName: string): Promise<NpmEnrichment>
   // Time metadata
   const time = (doc.time ?? {}) as Record<string, string>;
   const createdAt = time.created ? daysSince(time.created) : 0;
-  const lastModified = time.modified ? daysSince(time.modified) : createdAt;
+  // When the scored release was published (time.modified also moves on metadata-only edits).
+  const lastModified = time[latestVersion]
+    ? daysSince(time[latestVersion])
+    : time.modified ? daysSince(time.modified) : createdAt;
 
   // Maintainers
   const maintainers = Array.isArray(doc.maintainers)
@@ -84,6 +105,11 @@ export async function enrichFromNpm(packageName: string): Promise<NpmEnrichment>
   // Dependencies
   const deps = (versionDoc.dependencies ?? {}) as Record<string, unknown>;
   const depCount = Object.keys(deps).length;
+  const dependencies = Object.entries(deps).map(([n, r]) => `${n}@${String(r)}`).sort();
+  const contactEmails = Array.isArray(doc.maintainers)
+    ? (doc.maintainers as Array<Record<string, string>>).map((m) => (m.email ?? '').toLowerCase()).filter(Boolean)
+    : [];
+  const dist = (versionDoc.dist ?? {}) as { integrity?: string; shasum?: string };
 
   // Repository
   const repo = versionDoc.repository;
@@ -132,5 +158,9 @@ export async function enrichFromNpm(packageName: string): Promise<NpmEnrichment>
     hasReadme: typeof doc.readme === 'string' && doc.readme.length > 0,
     hasKeywords: keywords.length > 0,
     keywords,
+    ecosystem: 'npm',
+    dependencies,
+    contactEmails,
+    integrity: dist.integrity ?? (dist.shasum ? `sha1-${dist.shasum}` : undefined),
   };
 }

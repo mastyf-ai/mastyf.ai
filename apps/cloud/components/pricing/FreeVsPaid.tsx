@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { FREE_FEATURES, PAID_FEATURES, type TierFeature } from '@/lib/tier-features';
+import { Ambient } from '@/components/site/Ambient';
 
 function FeatureName({ feature }: { feature: TierFeature }) {
   if (!feature.href) return <>{feature.name}</>;
@@ -34,7 +35,8 @@ export function FreeVsPaid({ headingLevel = 2 }: { headingLevel?: 2 | 3 }) {
   const Title = headingLevel === 2 ? 'h2' : 'h3';
   const Head = headingLevel === 2 ? 'h3' : 'h4';
   return (
-    <section className="section fvp" id="free-vs-paid" aria-labelledby="fvp-title">
+    <section className="section fvp s-amb" id="free-vs-paid" aria-labelledby="fvp-title">
+      <Ambient media="amb-racks" strength="soft" />
       <Title id="fvp-title" className="section__title">
         What&rsquo;s free and what&rsquo;s paid
       </Title>

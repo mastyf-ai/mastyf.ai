@@ -89,6 +89,15 @@ export const PolicySchema = z
         unicode_strict: z.boolean().optional(),
         opa: z.boolean().optional(),
         require_certification: z.enum(['bronze', 'silver', 'gold', 'platinum']).optional(),
+        trust_gate: z
+          .object({
+            min_score: z.number().min(0).max(100).optional(),
+            on_unscored: z.enum(['block', 'allow']).optional(),
+            block_on_critical_live_findings: z.boolean().optional(),
+            require_scored_version: z.boolean().optional(),
+          })
+          .strict()
+          .optional(),
         default_sandbox_tier: z.enum(['shadow', 'redact', 'allow']).optional(),
         entropy: EntropyPolicySchema.optional(),
         tribunal: TribunalPolicySchema.optional(),

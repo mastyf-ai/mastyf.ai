@@ -1,8 +1,10 @@
 import { GUARANTEES_AND_LIMITATIONS } from './stats';
+import { Ambient } from '@/components/site/Ambient';
 
 export function GuaranteesLimitationsSection() {
   return (
-    <section className="lp-section" id="limitations" aria-label="Security Guarantees and Limitations">
+    <section className="lp-section s-amb" id="limitations" aria-label="Security Guarantees and Limitations">
+      <Ambient media="amb-racks" strength="soft" />
       <div className="lp-section-header">
         <span className="lp-pill lp-pill-gold">Rigorous Engineering Trust</span>
         <h2>What Mastyf Guarantees — and Does Not Guarantee</h2>

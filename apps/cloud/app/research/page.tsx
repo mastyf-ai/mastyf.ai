@@ -73,7 +73,8 @@ export default async function ResearchPage() {
           </div>
         </section>
 
-        <header className="page-head" id="paper">
+        <header className="page-head s-amb" id="paper">
+          <Ambient media="amb-docs" strength="soft" />
           <p className="eyebrow">Preprint, {PAPER_VERSION}</p>
           <h2 className="page-head__title page-head__title--long">{PAPER_TITLE}</h2>
           <p className="page-head__lead">{PAPER_SUBTITLE}</p>
@@ -118,7 +119,8 @@ export default async function ResearchPage() {
           </div>
         </header>
 
-        <section className="section section--flush-top research-reader" aria-label="Read the paper">
+        <section className="section section--flush-top research-reader s-amb" aria-label="Read the paper">
+          <Ambient media="amb-ink" strength="soft" />
           <PaperReader />
           <p className="research-reader__more">
             <Link href="/docs/security-model#paper" className="link-icon">
@@ -128,7 +130,8 @@ export default async function ResearchPage() {
           </p>
         </section>
 
-        <section className="section research-papers" aria-labelledby="research-papers-title">
+        <section className="section research-papers s-amb" aria-labelledby="research-papers-title">
+          <Ambient media="amb-typing" strength="soft" />
           <h2 id="research-papers-title">Papers</h2>
           <ul className="research-papers__list">
             {PAPERS.map((p) => (

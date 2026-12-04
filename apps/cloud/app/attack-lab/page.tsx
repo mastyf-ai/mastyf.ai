@@ -4,6 +4,7 @@ import { AttackSim, HowItWorksSim } from './GateSim';
 import { Playground, ThenAndNow } from './Playground';
 import './attack-lab.css';
 import { MediaBanner } from '@/components/site/MediaBanner';
+import { Ambient } from '@/components/site/Ambient';
 
 export const metadata: Metadata = {
   title: 'Attack Lab — Mastyf',
@@ -32,7 +33,8 @@ export default function AttackLabPage() {
   return (
     <main id="main" className="docs__main alab">
       <MediaBanner media="page-attacklab" label="Attack Lab · recorded attacks, real verdicts" />
-      <header id="top" className="docs__intro alab-intro">
+      <header id="top" className="docs__intro alab-intro s-amb">
+        <Ambient media="amb-darkweb" strength="soft" />
         <p className="label alab-eyebrow">Attack Lab</p>
         <h1>Watch Protocol X stop attacks it has never seen</h1>
         <p>
@@ -69,7 +71,8 @@ export default function AttackLabPage() {
         </dl>
       </header>
 
-      <section id="how-it-works" className="doc-section">
+      <section id="how-it-works" className="doc-section s-amb">
+        <Ambient media="amb-matrix" strength="soft" />
         <h2>How Protocol X works</h2>
         <p>
           Mastyf sits between your agent and its tools. Every call goes through it on the way out, and every result on
@@ -82,7 +85,8 @@ export default function AttackLabPage() {
         </div>
       </section>
 
-      <section id="try" className="doc-section">
+      <section id="try" className="doc-section s-amb">
+        <Ambient media="amb-masked" strength="soft" />
         <h2>Try an attack</h2>
         <p>
           Play the attacker. Pick what you want the agent to do and how to hide it, then send it through Protocol X.
@@ -94,7 +98,8 @@ export default function AttackLabPage() {
         </div>
       </section>
 
-      <section id="then-and-now" className="doc-section">
+      <section id="then-and-now" className="doc-section s-amb">
+        <Ambient media="amb-code" strength="soft" />
         <h2>Then and now</h2>
         <p>
           Our red team invents disguises the model has never seen. We scored the previous release against the same
@@ -104,7 +109,8 @@ export default function AttackLabPage() {
         <ThenAndNow />
       </section>
 
-      <section id="novel" className="doc-section">
+      <section id="novel" className="doc-section s-amb">
+        <Ambient media="amb-ink" strength="soft" />
         <h2>Novel attacks</h2>
         <p>
           Our red team invents new ways to smuggle an instruction past a guard, in structures the model was never
@@ -116,7 +122,8 @@ export default function AttackLabPage() {
         ))}
       </section>
 
-      <section id="common" className="doc-section">
+      <section id="common" className="doc-section s-amb">
+        <Ambient media="amb-darkweb" strength="soft" />
         <h2>Common attacks</h2>
         <p>
           The attack classes every MCP agent faces. Each simulation replays a real block from Mastyf&apos;s vetted attack
@@ -127,7 +134,8 @@ export default function AttackLabPage() {
         ))}
       </section>
 
-      <section id="method" className="doc-section">
+      <section id="method" className="doc-section s-amb">
+        <Ambient media="amb-matrix" strength="soft" />
         <h2>Method and limits</h2>
         <ul className="doc-bullets">
           <li>

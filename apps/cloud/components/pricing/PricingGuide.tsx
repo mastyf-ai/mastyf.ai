@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { ArrowRight, Check, Minus } from 'lucide-react';
 import { formatPlanPrice } from '@/lib/billing/plans';
+import { Ambient } from '@/components/site/Ambient';
 
 /** "Which plan is right for me?" — three plain-language starting points, above the plan cards. */
 export function PlanChooser() {
@@ -10,7 +11,8 @@ export function PlanChooser() {
     { who: 'We run agents in production', what: 'Foresight-L, Authority, private deployment or regulated data. Start without risk.', plan: 'Audit or free pilot', price: 'see below', href: '#foresight-access' },
   ];
   return (
-    <section className="pr-choose s-wrap" aria-labelledby="pr-choose-title">
+    <section className="pr-choose s-wrap s-amb" aria-labelledby="pr-choose-title">
+      <Ambient media="amb-gold" strength="soft" />
       <h2 id="pr-choose-title" className="pr-h2">Which plan is right for me?</h2>
       <div className="pr-choose__grid">
         {paths.map((p) => (
@@ -43,7 +45,8 @@ export function ProductMatrix() {
   const cols = ['Community', 'Developer Pro', 'Team', 'Enterprise'];
   const show = (c: Cell) => c === true ? <Check size={17} strokeWidth={2} aria-label="Included" /> : c === false ? <Minus size={15} strokeWidth={1.5} aria-label="Not included" className="pr-no" /> : <span className="pr-note">{c}</span>;
   return (
-    <section className="s-wrap pr-matrix" id="whats-included" aria-labelledby="pr-matrix-title">
+    <section className="s-wrap pr-matrix s-amb" id="whats-included" aria-labelledby="pr-matrix-title">
+      <Ambient media="amb-office" strength="soft" />
       <h2 id="pr-matrix-title" className="pr-h2">What&rsquo;s in each plan</h2>
       <div className="pr-matrix__scroll">
         <table>
@@ -82,7 +85,8 @@ export function ForesightOffers() {
     },
   ];
   return (
-    <section className="s-wrap pr-offers" id="foresight-access" aria-labelledby="pr-offers-title">
+    <section className="s-wrap pr-offers s-amb" id="foresight-access" aria-labelledby="pr-offers-title">
+      <Ambient media="amb-goldp" strength="soft" />
       <header className="pr-offers__head">
         <p className="kicker">Foresight-L and Authority</p>
         <h2 id="pr-offers-title" className="pr-h2">How to get Foresight-L and Authority</h2>
@@ -115,7 +119,8 @@ const FAQ = [
 
 export function PricingFaq() {
   return (
-    <section className="s-wrap pr-faq" aria-labelledby="pr-faq-title">
+    <section className="s-wrap pr-faq s-amb" aria-labelledby="pr-faq-title">
+      <Ambient media="amb-gold" strength="soft" />
       <h2 id="pr-faq-title" className="pr-h2">Questions about pricing</h2>
       {FAQ.map(([q, a]) => (
         <details key={q}><summary>{q}</summary><p>{a}</p></details>

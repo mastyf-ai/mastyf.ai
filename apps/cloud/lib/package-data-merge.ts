@@ -25,12 +25,40 @@ export type CveSummary = {
   maxCvss: number;
 };
 
+/** One finding from the scan of the published package code. */
+export type CodeScanFinding = {
+  category: string;
+  severity: string;
+  title: string;
+  file?: string;
+  line?: number;
+  plainEnglish?: string;
+  key?: string;
+  triage?: { status: string; reason: string } | null;
+};
+
+/**
+ * What the code scan actually measured: the npm tarball of the scored version is downloaded and
+ * its source is scanned (nothing is executed). Every number here comes from that scan.
+ */
 export type AttackProbe = {
-  error?: string;
-  rejected?: number;
-  attempted?: number;
-  reflected?: number;
-  secretLeaks?: number;
+  ran: boolean;
+  /** Why the scan could not run, when it could not. */
+  reason?: string;
+  filesScanned: number;
+  durationMs?: number;
+  /** Findings by severity, over all findings (not only the ones listed). */
+  counts: { critical: number; high: number; medium: number; low: number };
+  /** Findings listed in the report (the scan stores at most 20). */
+  findings: CodeScanFinding[];
+};
+
+export const CODE_SCAN_CATEGORIES: Record<string, string> = {
+  'secret-leak': 'Hard-coded credentials',
+  'dangerous-exec': 'Dangerous code execution',
+  'suspicious-egress': 'Suspicious network destinations',
+  'install-script': 'Install scripts that fetch or run code',
+  obfuscation: 'Obfuscated code',
 };
 
 /** Unified, fully-populated insight bundle for a package. */
@@ -66,24 +94,18 @@ export type MergedPackageData = {
 const CATEGORY_PLAIN: Record<string, string> = {
   cvePosture: 'Known vulnerabilities and critical CVEs in the package and its dependency tree.',
   supplyChainIntegrity: 'Publisher identity, repository presence, and dependency count.',
-  authStrength: 'Authentication mechanisms the server exposes to clients.',
-  transportSecurity: 'TLS / HTTPS / mTLS enforcement for the network transport.',
   observedAttackHistory: 'Historical CVEs and prior attack/advisory records for the package.',
-  responseHygiene: 'How the server handles malformed input, secrets in output, and DLP.',
+  responseHygiene: 'Package documentation and metadata: README, keywords, homepage, repository, maintainers.',
   configurationFreshness: 'How recently the package was published and whether it is actively maintained.',
-  abilityRiskSurface: 'How dangerous the exposed MCP tools are (filesystem, shell, network, secrets).',
+  abilityRiskSurface: 'Share of exposed MCP tools that Socket.dev classifies as high or medium risk.',
   licenseRisk: 'License type and the legal/supply-chain risk it introduces.',
   downloadHealth: 'Community adoption signal from npm weekly downloads.',
   'Publisher Integrity': 'Publisher identity, maintainer history, and trusted-scope verification.',
   'Dependency Hygiene': 'Dependency count, lockfile verification, and known-vulnerable dependencies.',
   'Malware & Egress': 'Behavioral scan for malicious post-install scripts and outbound data egress.',
-  'Authentication': 'Authentication mechanisms the server exposes to clients.',
-  'Transport Security': 'TLS / HTTPS / mTLS enforcement for the network transport.',
   'Tool Capability': 'How dangerous the exposed MCP tools are (filesystem, shell, network, secrets).',
   'Attack History': 'Historical CVEs and prior attack/advisory records for the package.',
-  'Response Hygiene': 'How the server handles malformed input, secrets in output, and DLP.',
-  'Live Health': 'Whether the live server boots, handshakes, and responds under probe.',
-  'Protection Layer': 'Whether a filtering proxy / DLP layer guards the server.',
+  'Response Hygiene': 'Package documentation and metadata: README, keywords, homepage, repository, maintainers.',
   'Freshness': 'How recently the package was published and whether it is actively maintained.',
 };
 
@@ -142,8 +164,11 @@ export function extractInsightsFromChecks(checks: unknown[]): MergedPackageData 
     switch (id) {
       case 'npm-metadata':
         license = str(c.license) ?? license;
+        // npm's convention for a non-SPDX license is the literal "SEE LICENSE IN <file>".
+        if (license && /^SEE LICENSE IN /i.test(license)) license = `Custom (${license.slice(15)})`;
         description = str(c.description) ?? description;
-        downloads = num(c.downloads) ?? downloads;
+        // Weekly downloads as npm reports them; `downloads` in this check is the 30-day total.
+        downloads = num(c.downloads7d) ?? downloads;
         break;
       case 'cve-scan':
         cves.total = num(c.total) ?? cves.total;
@@ -174,59 +199,37 @@ export function extractInsightsFromChecks(checks: unknown[]): MergedPackageData 
         cveFree = bool(c.passed) ?? cveFree;
         break;
       case 'behavioral-probe': {
-        const status = str(c.status);
-        const findings = Array.isArray(c.findings) ? c.findings : [];
-        if (status === 'ok') {
-          const reflected = findings.filter(
-            (f: Record<string, unknown>) => str(f.category) === 'suspicious-egress' || str(f.category) === 'dangerous-exec',
-          ).length;
-          const secretLeaks = findings.filter(
-            (f: Record<string, unknown>) => str(f.category) === 'secret-leak',
-          ).length;
-          probe = {
-            attempted: num(c.filesScanned) ?? 0,
-            rejected: Math.max(0, (num(c.filesScanned) ?? 0) - reflected - secretLeaks),
-            reflected,
-            secretLeaks,
+        const counts = asRecord(c.counts);
+        const findings = (Array.isArray(c.findings) ? c.findings : []).map((raw: unknown) => {
+          const f = asRecord(raw) ?? {};
+          return {
+            category: str(f.category) ?? 'unknown',
+            severity: str(f.severity) ?? 'unknown',
+            title: str(f.title) ?? 'Finding',
+            file: str(f.file),
+            line: num(f.line),
+            plainEnglish: str(f.plainEnglish),
+            key: str(f.key),
+            triage: (asRecord(f.triage) as { status: string; reason: string } | undefined) ?? null,
           };
-        } else if (findings.length > 0) {
-          // Probe failed but had partial findings before failure
-          const reflected = findings.filter(
-            (f: Record<string, unknown>) => str(f.category) === 'suspicious-egress' || str(f.category) === 'dangerous-exec',
-          ).length;
-          const secretLeaks = findings.filter(
-            (f: Record<string, unknown>) => str(f.category) === 'secret-leak',
-          ).length;
-          probe = {
-            error: str(c.reason) ?? 'Partial probe completed',
-            attempted: num(c.filesScanned) ?? 0,
-            rejected: 0,
-            reflected,
-            secretLeaks,
-          };
-        } else {
-          probe = {
-            error: str(c.reason) ?? 'Probe could not run',
-            attempted: 0,
-            rejected: 0,
-            reflected: 0,
-            secretLeaks: 0,
-          };
-        }
+        });
+        probe = {
+          ran: str(c.status) === 'ok',
+          reason: str(c.reason),
+          filesScanned: num(c.filesScanned) ?? 0,
+          durationMs: num(c.durationMs),
+          counts: {
+            critical: num(counts?.critical) ?? 0,
+            high: num(counts?.high) ?? 0,
+            medium: num(counts?.medium) ?? 0,
+            low: num(counts?.low) ?? 0,
+          },
+          findings,
+        };
         break;
       }
       case 'mastyf-ai-score-report': {
         report = c as unknown as PublishableScoreReport;
-        if (c.probe) {
-          const p = asRecord(c.probe);
-          probe = {
-            error: str(p.error),
-            rejected: num(p.rejected),
-            attempted: num(p.attempted),
-            reflected: num(p.reflected),
-            secretLeaks: num(p.secretLeaks),
-          };
-        }
         const cvs = asRecord(c.cves);
         if (cvs && num(cvs.total) !== undefined) {
           cves.total = num(cvs.total) ?? cves.total;
@@ -336,21 +339,17 @@ export function evidenceForCategory(name: string, data: MergedPackageData): stri
   }
 
   if (lower.includes('response') || lower.includes('malware') || lower.includes('egress') || lower.includes('live')) {
-    if (data.probe) {
-      if (data.probe.error) findings.push(`Live probe handshake failed: ${data.probe.error}`);
-      if (data.probe.attempted !== undefined) {
-        findings.push(
-          `${data.probe.rejected ?? 0} of ${data.probe.attempted} malicious payload(s) blocked during live probe`,
-        );
-      }
-      if (data.probe.reflected !== undefined && data.probe.reflected > 0) {
-        findings.push(`${data.probe.reflected} malicious payload(s) reflected back unfiltered`);
-      }
-      if (data.probe.secretLeaks !== undefined && data.probe.secretLeaks > 0) {
-        findings.push(`${data.probe.secretLeaks} environment variable(s) leaked via tool output`);
-      }
+    const p = data.probe;
+    if (p && !p.ran) findings.push(`Code scan could not run${p.reason ? `: ${p.reason}` : ''}`);
+    if (p && p.ran) {
+      const total = p.counts.critical + p.counts.high + p.counts.medium + p.counts.low;
+      findings.push(
+        total === 0
+          ? `Code scan of ${p.filesScanned} published file(s) found nothing suspicious`
+          : `Code scan of ${p.filesScanned} published file(s): ${total} finding(s) (${p.counts.critical} critical, ${p.counts.high} high)`,
+      );
     }
-    if (findings.length === 0) findings.push('No live behavioral probe data recorded for this package');
+    if (findings.length === 0) findings.push('No code scan recorded for this package');
   }
 
   if (lower.includes('auth') || lower.includes('transport') || lower.includes('tool') || lower.includes('ability') || lower.includes('protect')) {
@@ -495,7 +494,7 @@ export function checksFromMerged(data: MergedPackageData): Array<{
       id: 'cve-scan',
       name: 'CVE scan',
       passed: false,
-      details: `${data.cves.total} known CVE(s): ${data.cves.critical} critical, ${data.cves.high} high, ${data.cves.medium} medium, ${data.cves.low} low (max CVSS ${data.cves.maxCvss || 0}).`,
+      details: `${data.cves.total} known CVE(s): ${data.cves.critical} critical, ${data.cves.high} high, ${data.cves.medium} medium, ${data.cves.low} low${data.cves.maxCvss > 0 ? ` (highest CVSS ${data.cves.maxCvss.toFixed(1)})` : ''}.`,
     });
   } else if (data.cves.maxCvss !== undefined) {
     checks.push({

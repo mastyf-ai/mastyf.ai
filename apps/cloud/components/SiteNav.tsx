@@ -20,14 +20,14 @@ const PRIMARY = [
   { href: '/authority', label: 'Authority' },
   { href: '/research', label: 'Research' },
   { href: '/pricing', label: 'Pricing' },
-  { href: '/docs', label: 'Docs' },
+  { href: '/certified', label: 'Certified MCPs' },
 ];
 const MORE = [
-  { href: '/certified', label: 'Certified MCPs', note: 'Trust scores for MCP packages' },
+  { href: '/docs', label: 'Docs', note: 'Guides and API reference' },
   { href: '/attack-lab', label: 'Attack Lab', note: 'Try to break an agent' },
   { href: '/trust', label: 'Trust center', note: 'Security and compliance' },
   { href: '/funding', label: 'Funding', note: 'Grants and support' },
-  { href: '/pilot', label: 'Pilot', note: '30-day guided pilot' },
+  { href: '/pilot', label: 'Pilot', note: 'Free for 2 weeks' },
 ];
 
 function isActive(pathname: string, href: string) {

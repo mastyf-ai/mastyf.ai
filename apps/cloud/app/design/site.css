@@ -58,7 +58,7 @@ h3 { font-weight: 500; }
 .snav.is-overlay:not(.is-solid) .brand-mark { filter: brightness(0) invert(1); }
 .snav__links { display: flex; align-items: center; gap: 2px; margin-left: 12px; }
 .snav__link {
-  display: inline-flex; align-items: center; gap: 4px; height: 38px; padding: 0 12px; border-radius: 999px;
+  display: inline-flex; align-items: center; gap: 4px; height: 38px; padding: 0 11px; border-radius: 999px; white-space: nowrap;
   color: inherit; opacity: 0.8; text-decoration: none; font: 500 0.92rem/1 var(--font); background: none; border: 0; cursor: pointer;
   transition: opacity var(--t), background var(--t);
 }
@@ -77,7 +77,7 @@ h3 { font-weight: 500; }
 .snav__actions { margin-left: auto; display: flex; align-items: center; gap: 4px; }
 .snav__theme { display: inline-flex; }
 .snav__cta {
-  display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 18px; margin-left: 8px; border-radius: 999px;
+  display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 18px; margin-left: 8px; border-radius: 999px; white-space: nowrap;
   background: var(--ink-strong); color: var(--bg); text-decoration: none; font: 500 0.9rem/1 var(--font); transition: background var(--t), color var(--t);
 }
 .snav__cta:hover { background: var(--accent); color: var(--accent-ink); }
@@ -94,6 +94,9 @@ h3 { font-weight: 500; }
 .snav.is-open { background: var(--bg); color: var(--ink); }
 html.snav-locked { overflow: hidden; }
 @keyframes snav-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+/* Labels never wrap; the GitHub link gives way first when the bar gets tight. */
+.snav__actions a, .snav__actions button { white-space: nowrap; }
+@media (max-width: 1320px) { .snav__inner { gap: 18px; } .snav__gh { display: none; } }
 @media (max-width: 1180px) { .snav__gh, .snav__account { display: none; } }
 @media (max-width: 1020px) {
   .snav__links, .snav__theme { display: none; }
@@ -351,14 +354,25 @@ html { scroll-behavior: smooth; scroll-padding-top: calc(var(--s-nav-h) + 16px);
 /* ambient footage behind content sections */
 .s-amb { position: relative; isolation: isolate; overflow: hidden; }
 .s-amb__bg { position: absolute; inset: 0; z-index: -1; pointer-events: none; background: var(--bg); }
-.s-amb__video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.55; }
-.s-amb__bg--soft .s-amb__video { opacity: 0.38; }
-.s-amb__bg--strong .s-amb__video { opacity: 0.7; }
+/* The footage is one screen tall and sticks while the section scrolls past, so a long section never
+   stretches a clip to thousands of pixels (which blurs it into a dark smear). */
+.s-amb__video { position: sticky; top: 0; display: block; width: 100%; height: 100vh; height: 100lvh; max-height: 100%; object-fit: cover; opacity: 0.72; }
+.s-amb__bg--soft .s-amb__video { opacity: 0.55; }
+.s-amb__bg--strong .s-amb__video { opacity: 0.85; }
 .s-amb__shade {
   position: absolute; inset: 0;
   background:
     linear-gradient(180deg, var(--bg) 0, var(--bg) 1px, transparent var(--s-fade), transparent calc(100% - var(--s-fade)), var(--bg) calc(100% - 1px), var(--bg) 100%),
-    linear-gradient(90deg, rgba(10,10,11,0.82) 0%, rgba(10,10,11,0.55) 55%, rgba(10,10,11,0.35) 100%);
+    linear-gradient(90deg, rgba(10,10,11,0.72) 0%, rgba(10,10,11,0.45) 55%, rgba(10,10,11,0.25) 100%);
+}
+/* Long text over footage keeps a soft shadow so it stays readable on bright frames. */
+:root:not([data-theme='light']) .s-amb :is(p, li, h2, h3, h4, dd, dt, td, th, span) { text-shadow: 0 1px 2px rgba(0,0,0,0.55); }
+/* Light theme: a light wash, so dark text stays readable over the footage. */
+:root[data-theme='light'] .s-amb__video { opacity: 0.5; }
+:root[data-theme='light'] .s-amb__shade {
+  background:
+    linear-gradient(180deg, var(--bg) 0, var(--bg) 1px, transparent var(--s-fade), transparent calc(100% - var(--s-fade)), var(--bg) calc(100% - 1px), var(--bg) 100%),
+    linear-gradient(90deg, rgba(247,242,236,0.86) 0%, rgba(247,242,236,0.66) 55%, rgba(247,242,236,0.5) 100%);
 }
 /* No divider between footage sections: a transparent border still leaves a 1px strip the footage does not cover. */
 .s-amb.s-section--line { border-top-width: 0; }

@@ -376,3 +376,19 @@ export function resetRateLimitClientsForTests(): void {
   layaDayLimiter = undefined;
   rateLimitUnavailableLogged = false;
 }
+
+let certifiedWriteLimiter: Ratelimit | null | undefined;
+
+function getCertifiedWriteLimiter(): Ratelimit | null {
+  if (certifiedWriteLimiter !== undefined) return certifiedWriteLimiter;
+  const redis = getRedis();
+  certifiedWriteLimiter = redis
+    ? new Ratelimit({ redis, limiter: Ratelimit.slidingWindow(10, '1 h'), prefix: 'mastyf-ai:cloud:certified-write' })
+    : null;
+  return certifiedWriteLimiter;
+}
+
+/** Alert sign-ups and finding disputes, per client IP, so the forms cannot flood inboxes or the review queue. */
+export function checkCertifiedWriteRateLimit(request: NextRequest, kind: 'subscribe' | 'dispute'): Promise<RateLimitResult> {
+  return limitWith(getCertifiedWriteLimiter(), `${kind}:ip:${clientIpFromRequest(request)}`);
+}
