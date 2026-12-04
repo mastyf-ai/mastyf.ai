@@ -1,10 +1,9 @@
-import { after, NextRequest, NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 import { getDb } from '@/lib/db';
 import { recentScoresQueries } from '@/lib/recent-scores';
 import type { PublishableScoreReport } from '@/lib/score-report';
 import { computeTrustGrade } from '@/lib/trust-badge-grade';
-import { getLatestVersions, isCurrentVersion } from '@/lib/npm-latest';
-import { rescoreOutdatedPackages } from '@/lib/package-score-resolver';
+import { ensureCertifiedSchema } from '@/lib/certified-schema';
 
 type CacheRow = {
   package_name: string;
@@ -17,6 +16,7 @@ type CacheRow = {
   checks: unknown[];
   computed_at: string;
   expires_at: string;
+  registry_latest?: string | null;
 };
 
 export async function GET(req: NextRequest) {
@@ -32,7 +32,10 @@ export async function GET(req: NextRequest) {
     const db = getDb();
 
     // Every package ever scored, once each at its newest score; the card shows how old it is.
+    // The registry's latest version comes from the nightly check (no registry calls per page view).
+    const withRegistry = await ensureCertifiedSchema();
     const { list, count } = recentScoresQueries({
+      withRegistry,
       limit,
       offset,
       search: search || undefined,
@@ -46,18 +49,12 @@ export async function GET(req: NextRequest) {
     const totalRow = ((await db.execute(count)) as unknown as { cnt: string }[])[0];
     const total = parseInt(totalRow?.cnt || '0', 10);
 
-    // A score is only shown for the release npm serves today. Packages whose newest score is
-    // for an older release are listed without that score and re-scored in the background.
-    const latest = await getLatestVersions(rows.map((r) => r.package_name));
-    const outdated = rows
-      .filter((r) => !isCurrentVersion(r.version, latest.get(r.package_name) ?? null))
-      .map((r) => r.package_name);
-    if (outdated.length) after(() => rescoreOutdatedPackages(outdated));
-
     return NextResponse.json({
       packages: rows.map((r) => {
-        const current = latest.get(r.package_name) ?? null;
-        if (!isCurrentVersion(r.version, current)) {
+        // Superseded: the nightly check saw a newer release than the one scored. It is scored that
+        // night (or when someone opens the page); until then the old score is not shown as current.
+        const current = r.registry_latest ?? null;
+        if (current && current !== r.version) {
           return {
             id: `${r.package_name}@${current}`,
             packageName: r.package_name,

@@ -98,19 +98,33 @@ async function fetchJson(url) {
 }
 
 async function downloadBuffer(url, maxBytes, headers) {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  // Streamed with a hard size cap; the timeout covers the whole download, not just the headers.
+  // cache: 'no-store' keeps multi-megabyte artifacts out of Next's fetch cache.
+  const signal = AbortSignal.timeout(TIMEOUT_MS * 2);
   try {
-    const res = await fetch(url, { signal: controller.signal, headers });
-    if (!res.ok) return null;
+    const res = await fetch(url, { signal, headers, cache: 'no-store' });
+    if (!res.ok || !res.body) return null;
     const len = Number(res.headers.get('content-length') || 0);
-    if (len > maxBytes) return null;
-    const buf = Buffer.from(await res.arrayBuffer());
-    return buf.length > maxBytes ? null : buf;
+    if (len > maxBytes) {
+      await res.body.cancel().catch(() => {});
+      return null;
+    }
+    const chunks = [];
+    let total = 0;
+    const reader = res.body.getReader();
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > maxBytes) {
+        await reader.cancel().catch(() => {});
+        return null;
+      }
+      chunks.push(Buffer.from(value.buffer, value.byteOffset, value.byteLength));
+    }
+    return Buffer.concat(chunks, total);
   } catch {
     return null;
-  } finally {
-    clearTimeout(timer);
   }
 }
 
