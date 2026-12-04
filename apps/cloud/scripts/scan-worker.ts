@@ -19,7 +19,7 @@ import { liveProbe } from '../lib/probe/live-probe.mjs';
 import { saveLiveProbe } from '../lib/certified-store';
 import { getLatestVersion } from '../lib/npm-latest';
 import { parsePackageId } from '../lib/package-ref';
-import { resolvePackageScore } from '../lib/package-score-resolver';
+import { InvalidPackageNameError, PackageNotFoundError, resolvePackageScore } from '../lib/package-score-resolver';
 
 const drain = process.argv.includes('--drain');
 const budgetMs = Number(process.env.SCAN_WORKER_BUDGET_MS ?? 50 * 60 * 1000);
@@ -60,7 +60,16 @@ async function run(job: Job) {
     const scored = await resolvePackageScore(ref.id, { forceRefresh: true });
     return { probe: result.status, reason: result.reason ?? null, tools: result.tools?.length ?? 0, findings: result.behaviour?.findings?.length ?? 0, score: scored.score, version };
   }
-  const scored = await resolvePackageScore(ref.id, { forceRefresh: true });
+  let scored;
+  try {
+    scored = await resolvePackageScore(ref.id, { forceRefresh: true });
+  } catch (err) {
+    // A discovered name that is not a real package: stop watching it.
+    if (err instanceof PackageNotFoundError || err instanceof InvalidPackageNameError) {
+      await getDb().execute(sql`DELETE FROM certified_watch WHERE package_name = ${ref.id} AND NOT scored`);
+    }
+    throw err;
+  }
   return { ok: true, packageName: scored.packageName, version: scored.version, score: scored.score, scanTier: scored.scanTier, computedAt: scored.computedAt };
 }
 

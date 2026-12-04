@@ -9,11 +9,13 @@ import { getDb } from '@/lib/db';
 import { emailConfigured, sendEmail } from '@/lib/email';
 import { diffReleases, type ReleaseDiff } from '@/lib/release-diff';
 import { resolveSiteUrl } from '@/lib/site-url';
+import { ensureCertifiedSchema } from '@/lib/certified-schema';
 
 type Row = Record<string, unknown>;
 
 async function rows<T = Row>(q: ReturnType<typeof sql>): Promise<T[]> {
   try {
+    await ensureCertifiedSchema();
     return (await getDb().execute(q)) as unknown as T[];
   } catch {
     return [];
@@ -22,6 +24,7 @@ async function rows<T = Row>(q: ReturnType<typeof sql>): Promise<T[]> {
 
 async function exec(q: ReturnType<typeof sql>): Promise<boolean> {
   try {
+    await ensureCertifiedSchema();
     await getDb().execute(q);
     return true;
   } catch {
@@ -186,11 +189,14 @@ export async function latestReleaseEvent(pkg: string, toVersion: string): Promis
  */
 export async function onReleaseScored(pkg: string, version: string, score: number, checks: unknown[]): Promise<void> {
   await exec(sql`
-    INSERT INTO certified_watch (package_name, latest_version, checked_at, changed_at)
-    VALUES (${pkg}, ${version}, NOW(), NOW())
+    INSERT INTO certified_watch (package_name, latest_version, checked_at, changed_at, registry_latest, registry_checked_at, scored)
+    VALUES (${pkg}, ${version}, NOW(), NOW(), ${version}, NOW(), TRUE)
     ON CONFLICT (package_name) DO UPDATE SET
       changed_at = CASE WHEN certified_watch.latest_version = EXCLUDED.latest_version THEN certified_watch.changed_at ELSE NOW() END,
       latest_version = EXCLUDED.latest_version,
+      registry_latest = EXCLUDED.registry_latest,
+      registry_checked_at = NOW(),
+      scored = TRUE,
       checked_at = NOW()
   `);
   const live = await getLiveProbe(pkg, version);
@@ -288,22 +294,4 @@ async function notifySubscribers(pkg: string, diff: ReleaseDiff, score: number):
 }
 
 // ── Nightly watch ───────────────────────────────────────────────────────────
-
-/** Packages least recently checked for a new release. */
-export async function packagesToCheck(limit: number): Promise<Array<{ pkg: string; latest: string }>> {
-  // Every scored package is watched, including ones scored before the watch list existed.
-  await exec(sql`
-    INSERT INTO certified_watch (package_name, latest_version, checked_at, changed_at)
-    SELECT DISTINCT ON (package_name) package_name, version, TIMESTAMPTZ 'epoch', computed_at
-    FROM package_score_cache ORDER BY package_name, computed_at DESC
-    ON CONFLICT (package_name) DO NOTHING
-  `);
-  const r = await rows<{ package_name: string; latest_version: string }>(sql`
-    SELECT package_name, latest_version FROM certified_watch ORDER BY checked_at ASC LIMIT ${limit}
-  `);
-  return r.map((x) => ({ pkg: x.package_name, latest: x.latest_version }));
-}
-
-export async function markChecked(pkg: string): Promise<void> {
-  await exec(sql`UPDATE certified_watch SET checked_at = NOW() WHERE package_name = ${pkg}`);
-}
+// The nightly job itself lives in lib/certified-nightly.ts.

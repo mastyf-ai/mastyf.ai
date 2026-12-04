@@ -17,6 +17,11 @@ export type ListFilters = {
   /** The scored release has been run in the live sandbox. */
   liveProbed?: boolean;
   sort?: 'recent' | 'score' | 'downloads';
+  /**
+   * Join the latest version each registry reported in the nightly check (certified_watch), so the
+   * list can tell superseded scores apart without asking registries per page view.
+   */
+  withRegistry?: boolean;
 };
 
 export function recentScoresQueries(opts: ListFilters): { list: SQL; count: SQL } {
@@ -44,8 +49,11 @@ export function recentScoresQueries(opts: ListFilters): { list: SQL; count: SQL 
     : opts.sort === 'downloads' ? sql`ORDER BY ${downloads} DESC NULLS LAST, computed_at DESC`
     : sql`ORDER BY computed_at DESC`;
 
+  const registry = opts.withRegistry
+    ? sql`, (SELECT w.registry_latest FROM certified_watch w WHERE w.package_name = newest.package_name) AS registry_latest`
+    : sql``;
   const list = sql`
-    SELECT * FROM (${newest}) newest
+    SELECT newest.*${registry} FROM (${newest}) newest
     ${filter}
     ${order}
     LIMIT ${opts.limit} OFFSET ${opts.offset}

@@ -359,27 +359,6 @@ export async function resolvePackageScore(
   }
 }
 
-const rescoring = new Set<string>();
-
-/**
- * Score npm's latest release of packages whose newest stored score is for an older release.
- * Runs after the list response is sent; a few packages per request, one at a time, so the
- * whole list catches up over successive visits without a burst of tarball probes.
- */
-export async function rescoreOutdatedPackages(packageNames: string[], max = 3): Promise<void> {
-  const todo = packageNames.filter((n) => !rescoring.has(n)).slice(0, max);
-  for (const name of todo) {
-    rescoring.add(name);
-    try {
-      await resolvePackageScore(name);
-    } catch {
-      /* retried on a later visit */
-    } finally {
-      rescoring.delete(name);
-    }
-  }
-}
-
 export async function listRecentPackageScores(limit = 200): Promise<PackageScoreResult[]> {
   try {
     const db = getDb();
