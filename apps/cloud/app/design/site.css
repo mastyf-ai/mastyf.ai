@@ -58,7 +58,7 @@ h3 { font-weight: 500; }
 .snav.is-overlay:not(.is-solid) .brand-mark { filter: brightness(0) invert(1); }
 .snav__links { display: flex; align-items: center; gap: 2px; margin-left: 12px; }
 .snav__link {
-  display: inline-flex; align-items: center; gap: 4px; height: 38px; padding: 0 12px; border-radius: 999px;
+  display: inline-flex; align-items: center; gap: 4px; height: 38px; padding: 0 11px; border-radius: 999px; white-space: nowrap;
   color: inherit; opacity: 0.8; text-decoration: none; font: 500 0.92rem/1 var(--font); background: none; border: 0; cursor: pointer;
   transition: opacity var(--t), background var(--t);
 }
@@ -77,7 +77,7 @@ h3 { font-weight: 500; }
 .snav__actions { margin-left: auto; display: flex; align-items: center; gap: 4px; }
 .snav__theme { display: inline-flex; }
 .snav__cta {
-  display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 18px; margin-left: 8px; border-radius: 999px;
+  display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 18px; margin-left: 8px; border-radius: 999px; white-space: nowrap;
   background: var(--ink-strong); color: var(--bg); text-decoration: none; font: 500 0.9rem/1 var(--font); transition: background var(--t), color var(--t);
 }
 .snav__cta:hover { background: var(--accent); color: var(--accent-ink); }
@@ -94,6 +94,9 @@ h3 { font-weight: 500; }
 .snav.is-open { background: var(--bg); color: var(--ink); }
 html.snav-locked { overflow: hidden; }
 @keyframes snav-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+/* Labels never wrap; the GitHub link gives way first when the bar gets tight. */
+.snav__actions a, .snav__actions button { white-space: nowrap; }
+@media (max-width: 1320px) { .snav__inner { gap: 18px; } .snav__gh { display: none; } }
 @media (max-width: 1180px) { .snav__gh, .snav__account { display: none; } }
 @media (max-width: 1020px) {
   .snav__links, .snav__theme { display: none; }

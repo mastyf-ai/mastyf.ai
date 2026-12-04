@@ -1,0 +1,42 @@
+export type LiveTarget = { ecosystem: 'npm' | 'pypi' | 'docker'; name: string; version: string; localDir?: string };
+export type LiveFinding = { id: string; severity: 'critical' | 'high' | 'medium' | 'low'; title: string; detail: string };
+export type LiveTool = {
+  name: string;
+  description: string;
+  descriptionHash: string;
+  params: string[];
+  capabilities: string[];
+  risk: 'high' | 'medium' | 'low';
+  poisoning: Array<{ id: string; severity: string; where: string; why: string; excerpt: string }>;
+};
+export type LiveProbe = {
+  status: 'ok' | 'unable' | 'needs-config';
+  reason?: string;
+  target: { ecosystem: string; name: string; version: string };
+  durationMs: number;
+  ranAt?: string;
+  instrumented?: boolean;
+  launchedWith?: string[];
+  serverInfo?: { name: string; version: string };
+  protocolVersion?: string | null;
+  transport?: string;
+  tools?: LiveTool[];
+  attempts?: Array<{ tool: string; kind: string; outcome: string; sentAt?: number; finishedAt?: number }>;
+  behaviour?: {
+    findings: LiveFinding[];
+    egress: Array<{ host: string; attempts: number; atStartup: boolean; carried: string[] }>;
+    processes: Array<{ cmd: string; args: string[]; injected: boolean; duringAttack: boolean }>;
+    files: { read: string[]; written: string[]; deleted: string[] };
+    envRead: string[];
+  };
+  canariesPlanted?: { env: number; files: string[] };
+  stderrTail?: string;
+};
+export function liveProbe(target: LiveTarget): Promise<LiveProbe>;
+export function classifyTool(tool: { name: string; description?: string; inputSchema?: unknown }): { capabilities: string[]; risk: 'high' | 'medium' | 'low' };
+export function scanToolPoisoning(tool: { name: string; description?: string; inputSchema?: unknown }): LiveTool['poisoning'];
+export function liveBehaviourScore(live: unknown): number | null;
+export function toolIntegrityScore(live: unknown): number | null;
+export function toolRiskScore(live: unknown): number | null;
+export function makeCanaries(): unknown;
+export function analyse(events: unknown[], ctx: unknown): NonNullable<LiveProbe['behaviour']>;

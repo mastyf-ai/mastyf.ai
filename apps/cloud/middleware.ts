@@ -8,6 +8,7 @@ const RATE_LIMITED_PREFIXES = [
   '/api/v1/deep-scan/',
   '/api/v1/reports/',
   '/api/v1/certifications',
+  '/api/v1/certified/',
 ] as const;
 
 function isRateLimitedPath(path: string): boolean {
@@ -73,5 +74,6 @@ export const config = {
     '/api/v1/reports/:path*',
     '/api/v1/certifications',
     '/api/v1/certifications/:path*',
+    '/api/v1/certified/:path*',
   ],
 };

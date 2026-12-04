@@ -69,6 +69,7 @@ import { resolveModelId, resolveModelIdForServer } from '../config/llm-config.js
 import { extractDpopProof, validateRequiredDpop } from '../auth/dpop-enforcement.js';
 import { startMemoryMonitor } from '../utils/memory-monitor.js';
 import { hasJsonRpcId } from './json-rpc-utils.js';
+import { prefetchTrust, registerServerPackage } from '../utils/trust-gate.js';
 import {
   checkExpandedPayload,
   checkRawPayloadSize,
@@ -149,6 +150,9 @@ export class McpProxyServer {
     this.maxRestarts = maxRestarts;
     this.spawnCommand = command;
     this.spawnArgs = args || [];
+    // Trust gate: learn which package this server runs and fetch its score before the first call.
+    registerServerPackage(this.serverName, command, this.spawnArgs);
+    void prefetchTrust(this.serverName);
     // Explicit env — do NOT leak parent process secrets to child
     this.spawnEnv = { ...env } as Record<string, string>;
     // Only pass whitelisted system env vars to child processes

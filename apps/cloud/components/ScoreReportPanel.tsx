@@ -1,16 +1,18 @@
 import type { ImprovementAction, PublishableIssue, PublishableScoreReport } from '@/lib/score-report';
-
-type ProbeData = {
-  error?: string;
-  rejected?: number;
-  attempted?: number;
-  reflected?: number;
-  secretLeaks?: number;
-};
+import { CODE_SCAN_CATEGORIES, type AttackProbe } from '@/lib/package-data-merge';
+import { fileUrl, parsePackageId } from '@/lib/package-ref';
 
 type Props = {
   report: PublishableScoreReport;
-  probe?: ProbeData;
+  probe?: AttackProbe;
+  version?: string;
+  packageId?: string;
+};
+
+const TRIAGE_LABEL: Record<string, string> = {
+  'confirmed-pattern': 'scored',
+  'expected-capability': 'not scored: expected capability',
+  'likely-false-positive': 'not scored: likely false positive',
 };
 
 const SEV_CLASS: Record<string, string> = {
@@ -34,7 +36,8 @@ function scoreClass(score: number): string {
   return 'bad';
 }
 
-export function ScoreReportPanel({ report, probe }: Props) {
+export function ScoreReportPanel({ report, probe, version, packageId }: Props) {
+  const ref = packageId ? parsePackageId(packageId) : null;
   const categories = report.categories ?? [];
   const issues = report.issues ?? [];
   const actions = report.improvementActions ?? [];
@@ -75,50 +78,70 @@ export function ScoreReportPanel({ report, probe }: Props) {
       </section>
 
       <section className="score-report-card card-elevated">
-        <h2 className="score-section-title">Attack probe results</h2>
+        <h2 className="score-section-title">Code scan results</h2>
         <p className="score-section-lead">
-          Live behavioral test — the scanner sends malicious payloads to the running server and measures what happened.
+          We download the published {version ? `v${version} ` : ''}package from npm and scan its source for
+          hard-coded credentials, dangerous code execution, suspicious network destinations, install scripts and
+          obfuscation. Nothing is executed.
         </p>
-        {probe ? (
+        {probe && probe.ran ? (
           <div className="score-check-list">
-            <div className={`score-check-item ${probe.error ? 'fail' : 'pass'}`}>
-              <span className="score-check-icon" aria-hidden>{probe.error ? '✗' : '✓'}</span>
+            <div className="score-check-item pass">
+              <span className="score-check-icon" aria-hidden>✓</span>
               <div>
-                <strong>Handshake</strong>
-                <p>{probe.error ?? 'Completed successfully'}</p>
+                <strong>Scan completed</strong>
+                <p>
+                  {probe.filesScanned} file{probe.filesScanned !== 1 ? 's' : ''} scanned
+                  {probe.durationMs ? ` in ${(probe.durationMs / 1000).toFixed(1)}s` : ''}
+                </p>
               </div>
             </div>
-            <div className={`score-check-item ${probe.rejected && probe.rejected > 0 ? 'pass' : 'fail'}`}>
-              <span className="score-check-icon" aria-hidden>{probe.rejected && probe.rejected > 0 ? '✓' : '✗'}</span>
-              <div>
-                <strong>Payloads rejected</strong>
-                <p>{probe.rejected ?? 0} of {probe.attempted ?? 0} malicious probe(s) blocked</p>
-              </div>
-            </div>
-            <div className={`score-check-item ${probe.reflected && probe.reflected > 0 ? 'fail' : 'pass'}`}>
-              <span className="score-check-icon" aria-hidden>{probe.reflected && probe.reflected > 0 ? '✗' : '✓'}</span>
-              <div>
-                <strong>Payloads reflected</strong>
-                <p>{probe.reflected ?? 0} malicious payload(s) reflected back unfiltered</p>
-              </div>
-            </div>
-            <div className={`score-check-item ${probe.secretLeaks && probe.secretLeaks > 0 ? 'fail' : 'pass'}`}>
-              <span className="score-check-icon" aria-hidden>{probe.secretLeaks && probe.secretLeaks > 0 ? '✗' : '✓'}</span>
-              <div>
-                <strong>Secret leaks</strong>
-                <p>{probe.secretLeaks ?? 0} environment variable(s) leaked via tool output</p>
-              </div>
-            </div>
+            {Object.entries(CODE_SCAN_CATEGORIES).map(([cat, label]) => {
+              const hits = probe.findings.filter((f) => f.category === cat);
+              const scored = hits.filter((f) => (f.triage?.status ?? 'confirmed-pattern') === 'confirmed-pattern').length;
+              return (
+                <div key={cat} className={`score-check-item ${scored ? 'fail' : 'pass'}`}>
+                  <span className="score-check-icon" aria-hidden>{scored ? '✗' : '✓'}</span>
+                  <div>
+                    <strong>{label}</strong>
+                    {hits.length ? (
+                      <ul className="score-scan-findings">
+                        {hits.slice(0, 5).map((f, i) => (
+                          <li key={i} id={f.key ? `finding-${f.key}` : undefined}>
+                            <span className={SEV_CLASS[f.severity] ?? ''}>{f.severity}</span> {f.title}
+                            {f.file ? (() => {
+                              const href = ref && version ? fileUrl(ref, version, f.file, f.line) : null;
+                              const label = `${f.file}${f.line ? `:${f.line}` : ''}`;
+                              return href
+                                ? <> <a href={href} rel="noopener noreferrer" target="_blank"><code>{label}</code></a></>
+                                : <code> {label}</code>;
+                            })() : null}
+                            {f.triage ? (
+                              <span className={`triage triage-${f.triage.status}`} title={f.triage.reason}>
+                                {TRIAGE_LABEL[f.triage.status] ?? f.triage.status}
+                              </span>
+                            ) : null}
+                          </li>
+                        ))}
+                        {hits.length > 5 ? <li>and {hits.length - 5} more</li> : null}
+                      </ul>
+                    ) : (
+                      <p>None found</p>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
           </div>
         ) : (
           <div className="score-check-list">
             <div className="score-check-item fail">
               <span className="score-check-icon" aria-hidden>○</span>
               <div>
-                <strong>No live probe data</strong>
+                <strong>Code scan could not run</strong>
                 <p>
-                  This package was scored with a static scan only — no live MCP server was probed.
-                  Run a deep scan to capture live attack probe results.
+                  {probe?.reason ?? 'No code scan is recorded for this score.'} The score is reduced because the
+                  published code could not be checked.
                 </p>
               </div>
             </div>

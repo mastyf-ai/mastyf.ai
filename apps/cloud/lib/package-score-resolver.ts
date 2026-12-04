@@ -5,6 +5,9 @@ import { randomUUID } from 'crypto';
 import { sql } from 'drizzle-orm';
 import { getDb } from '@/lib/db';
 import { getPublicCertificationByPackage } from '@/lib/industry-standard';
+import { getLatestVersion, isCurrentVersion } from '@/lib/npm-latest';
+import { getLiveProbe, onReleaseScored, upheldDisputeKeys } from '@/lib/certified-store';
+import type { LiveProbeResult } from '@/lib/package-scorer';
 import type { PublishableScoreReport } from '@/lib/score-report';
 import { parseScoreReportFromChecks } from '@/lib/score-report';
 import { computeTrustGrade, scoreToLevel } from '@/lib/trust-badge-grade';
@@ -78,17 +81,24 @@ function rowToResult(row: CacheRow, source: PackageScoreSource, id?: string): Pa
     includesLiveData: row.scan_tier === 'live',
     scoreReport: row.score_report,
     checks: Array.isArray(row.checks) ? row.checks : [],
-    computedAt: String(row.computed_at),
-    expiresAt: String(row.expires_at),
+    computedAt: new Date(String(row.computed_at)).toISOString(),
+    expiresAt: new Date(String(row.expires_at)).toISOString(),
   };
+}
+
+/** Restricts cache reads to one version (npm's latest) when it is known. */
+function versionFilter(version?: string | null) {
+  return version ? sql`AND version = ${version}` : sql``;
 }
 
 async function readStaleCache(
   packageName: string,
   tier?: PackageScoreTier,
+  version?: string | null,
 ): Promise<CacheRow | null> {
   try {
     const db = getDb();
+    const v = versionFilter(version);
     const result = tier
       ? await db.execute(sql`
           SELECT package_name, version, scan_tier, score, level, grade,
@@ -96,6 +106,7 @@ async function readStaleCache(
           FROM package_score_cache
           WHERE package_name = ${packageName}
             AND scan_tier = ${tier}
+            ${v}
           ORDER BY computed_at DESC
           LIMIT 1
         `)
@@ -104,6 +115,7 @@ async function readStaleCache(
                  score_report, checks, computed_at, expires_at
           FROM package_score_cache
           WHERE package_name = ${packageName}
+            ${v}
           ORDER BY CASE scan_tier WHEN 'live' THEN 0 ELSE 1 END, computed_at DESC
           LIMIT 1
         `);
@@ -117,9 +129,11 @@ async function readStaleCache(
 export async function resolvePackageScoreWithStale(
   packageName: string,
 ): Promise<{ score: PackageScoreResult; stale: boolean }> {
-  const fresh = await readCache(packageName);
+  // Only scores of the version npm serves today; an older release's score is re-computed.
+  const latest = await getLatestVersion(packageName.trim());
+  const fresh = await readCache(packageName, undefined, latest);
   if (fresh) return { score: rowToResult(fresh, 'computed'), stale: false };
-  const staleRow = await readStaleCache(packageName);
+  const staleRow = await readStaleCache(packageName, undefined, latest);
   if (staleRow) return { score: rowToResult(staleRow, 'computed'), stale: true };
   const score = await resolvePackageScore(packageName);
   return { score, stale: false };
@@ -128,9 +142,11 @@ export async function resolvePackageScoreWithStale(
 async function readCache(
   packageName: string,
   tier?: PackageScoreTier,
+  version?: string | null,
 ): Promise<CacheRow | null> {
   try {
     const db = getDb();
+    const v = versionFilter(version);
     const result = tier
       ? await db.execute(sql`
           SELECT package_name, version, scan_tier, score, level, grade,
@@ -139,6 +155,7 @@ async function readCache(
           WHERE package_name = ${packageName}
             AND scan_tier = ${tier}
             AND expires_at > NOW()
+            ${v}
           ORDER BY computed_at DESC
           LIMIT 1
         `)
@@ -148,6 +165,7 @@ async function readCache(
           FROM package_score_cache
           WHERE package_name = ${packageName}
             AND expires_at > NOW()
+            ${v}
           ORDER BY CASE scan_tier WHEN 'live' THEN 0 ELSE 1 END, computed_at DESC
           LIMIT 1
         `);
@@ -228,10 +246,13 @@ function attestationToResult(
 
 async function loadAttestedScore(
   packageName: string,
+  latest: string | null,
 ): Promise<PackageScoreResult | null> {
   try {
     const attested = await getPublicCertificationByPackage(packageName);
-    return attested ? attestationToResult(attested) : null;
+    const result = attested ? attestationToResult(attested) : null;
+    // A maintainer attestation for an older release does not vouch for the current one.
+    return result && isCurrentVersion(result.version, latest) ? result : null;
   } catch {
     return null;
   }
@@ -271,31 +292,40 @@ export async function resolvePackageScore(
   const requestedTier = opts?.tier;
 
   if (!opts?.forceRefresh) {
-    const liveCached = await readCache(name, 'live');
-    const attested = opts?.skipAttestation ? null : await loadAttestedScore(name);
+    const latest = await getLatestVersion(name);
+    const liveCached = await readCache(name, 'live', latest);
+    const attested = opts?.skipAttestation ? null : await loadAttestedScore(name, latest);
 
     if (!requestedTier) {
       const preferred = pickLiveOrAttested(liveCached, attested);
       if (preferred) return preferred;
-      const cached = await readCache(name, undefined);
+      const cached = await readCache(name, undefined, latest);
       if (cached) return rowToResult(cached, 'computed');
     } else if (requestedTier === 'live') {
       const preferred = pickLiveOrAttested(liveCached, attested);
       if (preferred?.scanTier === 'live') return preferred;
     } else {
-      const staticCached = await readCache(name, 'static');
+      const staticCached = await readCache(name, 'static', latest);
       if (staticCached) return rowToResult(staticCached, 'computed');
     }
   }
 
   try {
+    // Measurements stored for this exact release: the live sandbox probe (from the scan worker)
+    // and code-scan findings overturned by an upheld maintainer dispute.
+    const latest = await getLatestVersion(name);
+    const [live, excludedFindingKeys] = latest
+      ? await Promise.all([getLiveProbe(name, latest), upheldDisputeKeys(name, latest)])
+      : [null, []];
+    const opts = { live: live as LiveProbeResult | null, excludedFindingKeys };
     const scored =
       requestedTier === 'live'
-        ? await scorer.scorePackageLive(name)
-        : await scorer.scorePackageStatic(name);
+        ? await scorer.scorePackageLive(name, opts)
+        : await scorer.scorePackageStatic(name, opts);
 
     try {
       await writeCache(scored, scored.scanTier);
+      await onReleaseScored(scored.packageName, scored.version, scored.score, scored.checks);
     } catch {
       /* cache optional when DATABASE_URL unset */
     }
@@ -326,6 +356,27 @@ export async function resolvePackageScore(
       throw new InvalidPackageNameError();
     }
     throw err;
+  }
+}
+
+const rescoring = new Set<string>();
+
+/**
+ * Score npm's latest release of packages whose newest stored score is for an older release.
+ * Runs after the list response is sent; a few packages per request, one at a time, so the
+ * whole list catches up over successive visits without a burst of tarball probes.
+ */
+export async function rescoreOutdatedPackages(packageNames: string[], max = 3): Promise<void> {
+  const todo = packageNames.filter((n) => !rescoring.has(n)).slice(0, max);
+  for (const name of todo) {
+    rescoring.add(name);
+    try {
+      await resolvePackageScore(name);
+    } catch {
+      /* retried on a later visit */
+    } finally {
+      rescoring.delete(name);
+    }
   }
 }
 

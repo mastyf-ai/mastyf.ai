@@ -83,6 +83,8 @@ export interface PolicyConfig {
     opa?: boolean;
     /** Minimum MCP certification level required for all tool calls (bronze|silver|gold|platinum). */
     require_certification?: 'bronze' | 'silver' | 'gold' | 'platinum';
+    /** Block servers by their public Mastyf Trust score (see utils/trust-gate.ts). */
+    trust_gate?: import('../utils/trust-gate.js').TrustGateConfig;
     /** Default sandbox tier for uncertified servers (shadow|redact|allow). */
     default_sandbox_tier?: 'shadow' | 'redact' | 'allow';
     /** Per-tool entropy tuning for secret/argument scanning (M-004). */

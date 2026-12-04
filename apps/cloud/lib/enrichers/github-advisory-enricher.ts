@@ -23,8 +23,10 @@ export type GitHubAdvisoryEnrichment = {
   highAdvisoryCount: number;
   newestAdvisoryAgeDays: number;
   advisories: GitHubAdvisory[];
-  status: 'ok' | 'degraded' | 'unavailable';
+  status: 'ok' | 'degraded' | 'unavailable' | 'not-applicable';
 };
+
+import { versionInRange } from '../version-range';
 
 const GITHUB_API = 'https://api.github.com';
 const TIMEOUT_MS = 10000;
@@ -37,8 +39,16 @@ function daysSince(dateStr: string): number {
   return Math.max(0, Math.floor((now - then) / (1000 * 60 * 60 * 24)));
 }
 
-export async function enrichGitHubAdvisories(packageName: string): Promise<GitHubAdvisoryEnrichment> {
-  const cacheKey = packageName;
+/**
+ * Advisories that affect `version` (npm's latest, the one being scored). Without a version every
+ * advisory ever filed is returned, including ones fixed releases ago.
+ */
+export async function enrichGitHubAdvisories(
+  packageName: string,
+  version?: string,
+  ecosystem: 'npm' | 'pip' = 'npm',
+): Promise<GitHubAdvisoryEnrichment> {
+  const cacheKey = `${ecosystem}:${packageName}@${version ?? '*'}`;
   const cached = MEMORY_CACHE.get(cacheKey);
   if (cached && Date.now() - cached.ts < CACHE_TTL_MS) return cached.data;
 
@@ -50,8 +60,9 @@ export async function enrichGitHubAdvisories(packageName: string): Promise<GitHu
 
   try {
     const params = new URLSearchParams({
-      ecosystem: 'npm',
-      affects: packageName,
+      ecosystem,
+      // GitHub filters to advisories whose vulnerable range includes this exact version.
+      affects: version ? `${packageName}@${version}` : packageName,
       per_page: '30',
       sort: 'published',
       direction: 'desc',
@@ -87,22 +98,30 @@ export async function enrichGitHubAdvisories(packageName: string): Promise<GitHu
       published_at: string;
       updated_at: string;
       withdrawn_at: string | null;
-      vulnerabilities?: Array<{ package: { ecosystem: string; name?: string }; first_patched_version?: string }>;
+      vulnerabilities?: Array<{
+        package: { ecosystem: string; name?: string };
+        vulnerable_version_range?: string | null;
+        first_patched_version?: string;
+      }>;
     }>;
+
+    const isThisPackage = (v: { package?: { ecosystem?: string; name?: string } }) =>
+      v.package?.ecosystem?.toLowerCase() === ecosystem &&
+      v.package?.name?.toLowerCase() === packageName.toLowerCase();
 
     const advisories: GitHubAdvisory[] = data
       .filter((a) => {
         if (a.withdrawn_at) return false;
-        // Defensively ensure advisory actually applies to this package
-        const matches = (a.vulnerabilities || []).some(
-          (v) =>
-            v.package?.ecosystem?.toLowerCase() === 'npm' &&
-            v.package?.name?.toLowerCase() === packageName.toLowerCase(),
-        );
-        return matches;
+        // Defensively ensure the advisory applies to this package, and to the scored version:
+        // an advisory fixed in an earlier release is not a finding against today's release.
+        return (a.vulnerabilities || []).some((v) => {
+          if (!isThisPackage(v)) return false;
+          if (!version || !v.vulnerable_version_range) return true;
+          return versionInRange(version, v.vulnerable_version_range) !== false;
+        });
       })
       .map((a) => {
-        const patched = a.vulnerabilities?.[0]?.first_patched_version;
+        const patched = (a.vulnerabilities || []).find(isThisPackage)?.first_patched_version;
         const severity = a.severity.toUpperCase();
         const mappedSeverity: GitHubAdvisory['severity'] =
           severity === 'CRITICAL' ? 'CRITICAL' :
@@ -117,7 +136,7 @@ export async function enrichGitHubAdvisories(packageName: string): Promise<GitHu
           updatedAt: a.updated_at,
           withdrawnAt: a.withdrawn_at,
           fixedVersion: typeof patched === 'string' ? patched : null,
-          ecosystem: 'npm',
+          ecosystem,
         };
       });
 

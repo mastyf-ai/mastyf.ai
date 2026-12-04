@@ -1036,3 +1036,177 @@
     padding-top: 1.25rem;
   }
 }
+
+/* Code scan findings, listed under each category */
+.score-scan-findings {
+  margin: 0.25rem 0 0;
+  padding-left: 1rem;
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+.score-scan-findings code {
+  font-size: 0.8rem;
+  opacity: 0.8;
+  overflow-wrap: anywhere;
+}
+.score-scan-findings span {
+  text-transform: uppercase;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+/* A package with a newer release than its last score: no stale score is shown */
+.certified-package-card-pending {
+  border-style: dashed;
+}
+
+/* ── Certified v2 ─────────────────────────────────────────────────────────── */
+
+/* Live sandbox probe */
+.live-verdict {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  margin: 0.75rem 0 1rem;
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  border: 1px solid var(--line-strong, var(--border));
+}
+.live-verdict-good { border-color: color-mix(in srgb, var(--ok) 45%, transparent); background: color-mix(in srgb, var(--ok) 8%, transparent); }
+.live-verdict-bad { border-color: color-mix(in srgb, var(--critical) 45%, transparent); background: color-mix(in srgb, var(--critical) 8%, transparent); }
+.live-verdict span { font-size: 0.9rem; color: var(--text-secondary, var(--ink-3)); }
+.live-findings { list-style: none; margin: 0 0 1rem; padding: 0; display: grid; gap: 0.5rem; }
+.live-findings li { display: flex; gap: 0.75rem; align-items: flex-start; }
+.live-findings p { margin: 0.15rem 0 0; font-size: 0.9rem; color: var(--text-secondary, var(--ink-3)); }
+.live-sev {
+  flex: none;
+  min-width: 4.5rem;
+  text-align: center;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 0.15rem 0.4rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--accent);
+}
+.live-sev-critical, .live-sev-high { background: color-mix(in srgb, var(--critical) 12%, transparent); color: var(--critical); }
+.live-tools code { font-size: 0.85rem; }
+.live-tool-desc {
+  margin: 0.2rem 0 0;
+  font-size: 0.8rem;
+  color: var(--text-secondary, var(--ink-3));
+  max-width: 52ch;
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.live-poison {
+  display: inline-block;
+  margin: 0 0.25rem 0.25rem 0;
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  background: color-mix(in srgb, var(--critical) 12%, transparent);
+  color: var(--critical);
+}
+.live-attacks { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.4rem; }
+.live-attacks li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.25rem 1rem; font-size: 0.9rem; }
+.live-out-bad { color: var(--critical); font-weight: 600; }
+.live-behaviour { display: grid; grid-template-columns: max-content 1fr; gap: 0.35rem 1rem; margin: 0; font-size: 0.9rem; }
+.live-behaviour dt { color: var(--text-secondary, var(--ink-3)); }
+.live-behaviour dd { margin: 0; overflow-wrap: anywhere; }
+
+/* Code-scan triage labels */
+.triage {
+  margin-left: 0.4rem;
+  font-size: 0.72rem;
+  padding: 0.05rem 0.4rem;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong, var(--border));
+  color: var(--text-secondary, var(--ink-3));
+  white-space: nowrap;
+}
+.triage-confirmed-pattern { border-color: color-mix(in srgb, var(--critical) 45%, transparent); color: var(--critical); }
+
+/* Release history */
+.history-chart { width: 100%; height: auto; max-height: 220px; margin: 0.25rem 0 0.5rem; }
+.history-grid { stroke: var(--line-strong, var(--border)); stroke-width: 1; opacity: 0.6; }
+.history-axis { fill: var(--text-secondary, var(--ink-3)); font-size: 11px; }
+.history-line { fill: none; stroke: var(--accent-gold, var(--accent)); stroke-width: 2; stroke-linejoin: round; }
+.history-dot { fill: var(--accent-gold, var(--accent)); stroke: var(--surface-card, var(--surface)); stroke-width: 2; }
+.history-hit { fill: transparent; cursor: default; }
+.history-point:hover .history-dot { r: 6; }
+.release-diff { margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid var(--line-strong, var(--border)); }
+.release-diff-worse .score-report-subtitle { color: var(--critical); }
+.release-delta { margin-left: 0.5rem; font-size: 0.85rem; padding: 0.05rem 0.45rem; border-radius: 999px; background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.release-delta.neg { color: var(--critical); background: color-mix(in srgb, var(--critical) 12%, transparent); }
+.release-delta.pos { color: var(--ok); background: color-mix(in srgb, var(--ok) 12%, transparent); }
+.release-reasons { margin: 0 0 0.75rem; padding-left: 1.1rem; }
+
+/* Sources */
+.sources-list { list-style: none; margin: 0 0 1rem; padding: 0; display: grid; gap: 0.4rem; }
+.sources-list li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.2rem 1rem; font-size: 0.9rem; }
+.sources-list li span { color: var(--text-secondary, var(--ink-3)); }
+
+/* Disputes and forms */
+.disputes-list { list-style: none; margin: 0 0 1rem; padding: 0; display: grid; gap: 0.75rem; }
+.dispute { padding: 0.75rem 1rem; border-radius: 8px; border: 1px solid var(--line-strong, var(--border)); }
+.dispute-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.25rem 1rem; }
+.dispute-head span { font-size: 0.8rem; color: var(--text-secondary, var(--ink-3)); }
+.dispute-upheld { border-color: color-mix(in srgb, var(--ok) 45%, transparent); }
+.dispute p { margin: 0.35rem 0 0; }
+.dispute-form, .subscribe-form { display: grid; gap: 0.5rem; max-width: 640px; }
+.subscribe-form { grid-template-columns: 1fr auto; }
+.dispute-form textarea { resize: vertical; font: inherit; }
+.policy-actions { display: flex; align-items: center; gap: 1rem; margin-bottom: 0.5rem; }
+.policy-yaml { max-height: 320px; overflow: auto; font-size: 0.78rem; white-space: pre; overflow-wrap: normal; word-break: normal; }
+
+/* List: filters and compare */
+.certified-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; margin: 0 0 1rem; }
+.certified-seg { display: inline-flex; border: 1px solid var(--line-strong, var(--border)); border-radius: 999px; padding: 2px; }
+.certified-seg button {
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary, var(--ink-3));
+  font: inherit;
+  font-size: 0.85rem;
+  padding: 0.3rem 0.8rem;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.certified-seg button.is-on { background: var(--surface-elevated, var(--surface)); color: var(--text, var(--ink-strong)); }
+.certified-check, .certified-sort { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.85rem; }
+.certified-sort select { font: inherit; font-size: 0.85rem; background: transparent; color: inherit; border: 1px solid var(--line-strong, var(--border)); border-radius: 6px; padding: 0.2rem 0.4rem; }
+.certified-compare-bar {
+  position: sticky;
+  top: 72px;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin-bottom: 1rem;
+  padding: 0.6rem 1rem;
+  border-radius: 10px;
+  background: var(--surface-elevated, var(--surface));
+  border: 1px solid var(--line-strong, var(--border));
+}
+.certified-compare-bar span { font-size: 0.85rem; overflow-wrap: anywhere; }
+.certified-compare-bar a[aria-disabled='true'] { pointer-events: none; opacity: 0.5; }
+.certified-card-wrap { position: relative; display: flex; flex-direction: column; }
+.certified-card-wrap > a { flex: 1; }
+.certified-compare-toggle { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.8rem; padding: 0.35rem 0.25rem 0; color: var(--text-secondary, var(--ink-3)); }
+.compare-table th[scope='col'] { vertical-align: top; }
+.compare-table th[scope='col'] a { display: block; margin-bottom: 0.35rem; overflow-wrap: anywhere; }
+.compare-table th[scope='row'] { font-weight: 500; white-space: nowrap; }
+.compare-best { font-weight: 700; color: var(--ok); }
+
+@media (max-width: 640px) {
+  .subscribe-form { grid-template-columns: 1fr; }
+  .live-behaviour { grid-template-columns: 1fr; }
+  .compare-table th[scope='row'] { white-space: normal; }
+}

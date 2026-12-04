@@ -52,6 +52,7 @@ describe('policy-engine strategies', () => {
       'semantic-guards',
       'session-flow',
       'require-certification',
+      'trust-gate',
       'behavioral-biometrics',
       'zero-trust-score',
       'threat-intel',

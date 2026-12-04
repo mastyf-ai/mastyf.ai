@@ -11,9 +11,10 @@ import { MediaBanner } from '@/components/site/MediaBanner';
 export const dynamic = 'force-dynamic';
 
 const STEPS = [
-  { title: 'Look up', body: 'Type an npm package name. Static analysis runs right away.' },
-  { title: 'Deep scan', body: 'Optionally probe the live MCP server for runtime signals and a richer score.' },
-  { title: 'Embed', body: 'Copy the badge markdown from the score page into your README.' },
+  { title: 'Look up', body: 'Any npm, PyPI or Docker Hub MCP server. Its latest release is scored right away.' },
+  { title: 'Watch it run', body: 'Each release is run overnight in a sandbox with planted fake credentials and attacked through its own tools.' },
+  { title: 'Get told', body: 'Nightly checks for new releases. An email when one gets worse, including a tool whose definition silently changed.' },
+  { title: 'Enforce', body: 'Copy a Shield policy generated from what the server actually exposed, or gate servers by score in Shield.' },
 ] as const;
 
 export default function CertifiedDirectoryPage() {
@@ -26,8 +27,9 @@ export default function CertifiedDirectoryPage() {
         <div>
           <h1 className="page-head__title">Check an MCP server before your agent installs it</h1>
           <p className="page-head__lead">
-            Mastyf Trust scores npm MCP packages on known vulnerabilities, supply-chain signals, and how the server
-            behaves when probed. Free and public.
+            Mastyf Trust scores the release people install today, from what can be checked: vulnerability databases,
+            build provenance, a scan of the published code, and what the server actually does when it runs. Anything
+            not measured is left out of the score, never guessed. Free and public.
           </p>
           <Link href="/tutorials/site-walkthrough" className="link-icon">
             Watch the walkthrough

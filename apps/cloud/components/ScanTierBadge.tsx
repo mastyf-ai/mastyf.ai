@@ -8,15 +8,15 @@ export function ScanTierBadge({ tier, source }: Props) {
     source === 'attested'
       ? 'Verified by maintainer'
       : tier === 'live'
-        ? 'Live scan'
-        : 'Static analysis';
+        ? 'Live sandbox probe'
+        : 'Automatic scan';
 
   const detail =
     source === 'attested'
       ? 'Score published with signed attestation from a maintainer proxy scan.'
       : tier === 'live'
-        ? 'MCP server was started and probed for tools and auth signals.'
-        : 'Score from npm registry metadata, CVE/OSV feeds, and supply-chain heuristics.';
+        ? 'The server was run in a sandbox with planted credentials and attacked; every other check is included too.'
+        : 'Registry metadata, vulnerability databases, provenance and a scan of the published code. The live sandbox probe has not run for this release yet.';
 
   return (
     <span className="scan-tier-badge" title={detail}>

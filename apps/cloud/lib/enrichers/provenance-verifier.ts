@@ -9,7 +9,7 @@ export type ProvenanceResult = {
   provenanceVerified: boolean;
   provenanceAvailable: boolean;
   slsaLevel: number; // 0 = none, 1 = build provenance, 2 = build + deploy, 3 = full
-  source: 'npm_registry' | 'unavailable';
+  source: 'npm_registry' | 'pypi_integrity' | 'unavailable';
 };
 
 const REGISTRY_BASE = 'https://registry.npmjs.org';

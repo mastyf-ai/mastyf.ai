@@ -32,7 +32,7 @@ export function BadgeLookupWidget({ variant = 'compact' }: Props) {
   return (
     <div className={`socket-search ${variant === 'hero' ? 'socket-search-hero' : ''}`}>
       <label htmlFor="badge-pkg" className="socket-search-label">
-        Look up an MCP server package
+        Look up an MCP server (npm, PyPI or Docker Hub)
       </label>
       <div className="socket-search-row">
         <span className="socket-search-field">
@@ -42,7 +42,7 @@ export function BadgeLookupWidget({ variant = 'compact' }: Props) {
             className="socket-search-input"
             value={pkg}
             onChange={(e) => setPkg(e.target.value)}
-            placeholder="@scope/mcp-server"
+            placeholder="@scope/mcp-server, pypi:mcp-server-fetch or docker:mcp/fetch"
             autoComplete="off"
             spellCheck={false}
           />

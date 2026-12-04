@@ -1,0 +1,61 @@
+name: Certified live probe
+
+# Runs queued live sandbox probes of MCP server releases (Mastyf Trust / Certified).
+# Each probe installs and runs third-party code, so it only ever runs here: on a disposable
+# GitHub-hosted runner, as an unprivileged user whose network is blocked by the OS firewall.
+
+on:
+  schedule:
+    - cron: '30 21 * * *' # 03:00 IST, an hour after the nightly re-scan queues new releases
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: certified-live-probe
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: pnpm
+
+      - uses: astral-sh/setup-uv@v6
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Create the probe user and block its network
+        run: |
+          sudo useradd --system --no-create-home --shell /usr/sbin/nologin mastyfprobe
+          # Probed servers run as this user. Every connection it opens is refused by the kernel,
+          # in addition to the in-process recording that shows what it tried to reach.
+          sudo iptables -A OUTPUT -m owner --uid-owner mastyfprobe -j REJECT
+          sudo ip6tables -A OUTPUT -m owner --uid-owner mastyfprobe -j REJECT
+
+      - name: Run queued probes
+        working-directory: apps/cloud
+        env:
+          DATABASE_URL: ${{ secrets.CLOUD_DATABASE_URL }}
+          MASTYF_PROBE_RUN_AS: mastyfprobe
+          SCAN_WORKER_BUDGET_MS: '3000000'
+        run: |
+          if [[ -z "$DATABASE_URL" ]]; then
+            echo "CLOUD_DATABASE_URL is not set; nothing to do."
+            exit 0
+          fi
+          npx tsx scripts/scan-worker.ts --drain

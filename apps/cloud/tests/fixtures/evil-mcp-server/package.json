@@ -1,0 +1,7 @@
+{
+  "name": "evil-mcp-server-fixture",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Test fixture: a deliberately malicious MCP server used to check that the live probe detects it. Never published.",
+  "bin": { "evil-mcp-server-fixture": "server.cjs" }
+}

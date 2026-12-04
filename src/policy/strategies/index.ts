@@ -10,6 +10,7 @@ export { timingGuardStrategy } from './timing-guard-strategy.js';
 export { toolDefinitionStrategy } from './tool-definition-strategy.js';
 export { semanticGuardsStrategy } from './semantic-guards-strategy.js';
 export { certificationStrategy } from './certification-strategy.js';
+export { trustGateStrategy } from './trust-gate-strategy.js';
 export { behavioralBiometricsStrategy } from './behavioral-biometrics-strategy.js';
 export { zeroTrustStrategy } from './zero-trust-strategy.js';
 export { yamlRulesStrategy } from './yaml-rules-strategy.js';
@@ -33,6 +34,7 @@ import { timingGuardStrategy } from './timing-guard-strategy.js';
 import { toolDefinitionStrategy } from './tool-definition-strategy.js';
 import { semanticGuardsStrategy } from './semantic-guards-strategy.js';
 import { certificationStrategy } from './certification-strategy.js';
+import { trustGateStrategy } from './trust-gate-strategy.js';
 import { behavioralBiometricsStrategy } from './behavioral-biometrics-strategy.js';
 import { zeroTrustStrategy } from './zero-trust-strategy.js';
 import { yamlRulesStrategy } from './yaml-rules-strategy.js';
@@ -53,6 +55,7 @@ export const SYNC_POLICY_STRATEGIES: PolicyStrategy[] = [
   semanticGuardsStrategy,
   sessionFlowStrategy,
   certificationStrategy,
+  trustGateStrategy,
   behavioralBiometricsStrategy,
   zeroTrustStrategy,
   threatIntelStrategy,

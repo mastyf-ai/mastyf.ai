@@ -24,6 +24,41 @@ type Package = {
   expiresAt: string;
 };
 
+/** A package whose stored score is for an older release; npm's latest is being scored. */
+type PendingPackage = {
+  id: string;
+  packageName: string;
+  version: string;
+  outdated: true;
+  scoredVersion: string;
+};
+
+type ListedPackage = Package | PendingPackage;
+
+function PendingCard({ pkg }: { pkg: PendingPackage }) {
+  return (
+    <Link
+      href={`/certified/${encodeURIComponent(pkg.packageName)}`}
+      className="certified-package-card card-elevated certified-package-card-pending"
+      title={`Earlier score was for v${pkg.scoredVersion}. Open to score v${pkg.version} now.`}
+    >
+      <div className="certified-card-header">
+        <span className="certified-package-name">{pkg.packageName}</span>
+        <span className="certified-card-version">v{pkg.version}</span>
+      </div>
+      <p className="certified-card-description">
+        New release since the last score (v{pkg.scoredVersion}). Open it to see the score for
+        v{pkg.version}.
+      </p>
+      <div className="certified-package-footer">
+        <span className="certified-card-meta">
+          <span className="certified-freshness moderate">Score pending →</span>
+        </span>
+      </div>
+    </Link>
+  );
+}
+
 function daysSince(dateStr: string): number {
   const then = new Date(dateStr).getTime();
   const now = Date.now();
@@ -43,18 +78,23 @@ function getPillarScores(scoreReport: {
   const cats = scoreReport.categories ?? [];
   const find = (names: string[]) => {
     const found = cats.find((c) => names.some((n) => c.name.toLowerCase().includes(n.toLowerCase())));
-    return found?.score ?? 50;
+    return found?.score ?? null; // no category, no number: never a default
   };
 
   return {
-    supplyChain: find(['supply chain', 'provenance', 'integrity', 'cve', 'dependency hygiene']),
-    interfaceSecurity: find(['auth', 'transport', 'tool capability']),
-    runtimeBehavior: find(['attack', 'malware', 'egress', 'response', 'live health']),
+    supplyChain: find(['supply chain', 'cve posture']),
+    interfaceSecurity: find(['tool capability']),
+    runtimeBehavior: find(['behavioral integrity']),
     operationalTrust: find(['freshness', 'hygiene', 'license', 'download']),
   };
 }
 
-function pillarColor(score: number): string {
+function pillarTitle(name: string, score: number | null): string {
+  return score === null ? `${name}: not measured` : `${name}: ${score}/100`;
+}
+
+function pillarColor(score: number | null): string {
+  if (score === null) return 'var(--muted, #888)';
   if (score >= 80) return 'var(--ok)';
   if (score >= 60) return 'var(--info)';
   if (score >= 40) return 'var(--accent)';
@@ -68,39 +108,29 @@ function riskLabel(score: number): { label: string; color: string } {
   return { label: 'Critical Risk', color: 'var(--critical)' };
 }
 
-function confidenceMark(checks: unknown[]): 'verified' | 'estimated' {
-  let enrichedSources = 0;
+/**
+ * Which data sources actually answered for this score, read from the stored checks.
+ * Shown as a count instead of an invented confidence percentage.
+ */
+function sourcesAnswered(checks: unknown[]): { answered: number; total: number; missing: string[] } {
+  const by = new Map<string, Record<string, unknown>>();
   for (const check of checks) {
-    if (typeof check !== 'object' || check === null) continue;
-    const c = check as Record<string, unknown>;
-    if (c.id === 'npm-metadata' && typeof c.downloads === 'number' && c.downloads > 0) enrichedSources++;
-    if (c.id === 'cve-scan' && typeof c.total === 'number') enrichedSources++;
-    if (c.id === 'supply-chain' && typeof c.depCount === 'number') enrichedSources++;
-    if (c.id === 'provenance' && c.verified === true) enrichedSources++;
-    if (c.id === 'github-advisories' && typeof c.count === 'number') enrichedSources++;
-    if (c.id === 'freshness' && typeof c.lastPublishedDays === 'number') enrichedSources++;
-    if (c.id === 'license' && typeof c.value === 'string' && c.value !== 'unknown') enrichedSources++;
-    if (c.id === 'mastyf-ai-score-report' && typeof c.overallScore === 'number') enrichedSources += 2;
-    if (c.id === 'supply-chain' && c.source === 'socket_api') enrichedSources += 3;
+    if (typeof check === 'object' && check !== null && typeof (check as { id?: unknown }).id === 'string') {
+      by.set((check as { id: string }).id, check as Record<string, unknown>);
+    }
   }
-  return enrichedSources >= 3 ? 'verified' : 'estimated';
-}
-
-function confidencePercent(checks: unknown[]): number {
-  let sources = 0;
-  for (const check of checks) {
-    if (typeof check !== 'object' || check === null) continue;
-    const c = check as Record<string, unknown>;
-    if (c.id === 'npm-metadata' && typeof c.downloads === 'number' && c.downloads > 0) sources++;
-    if (c.id === 'cve-scan' && typeof c.total === 'number') sources++;
-    if (c.id === 'supply-chain' && typeof c.depCount === 'number') sources++;
-    if (c.id === 'provenance' && c.verified === true) sources++;
-    if (c.id === 'freshness' && typeof c.lastPublishedDays === 'number') sources++;
-    if (c.id === 'license' && typeof c.value === 'string' && c.value !== 'unknown') sources++;
-    if (c.id === 'mastyf-ai-score-report' && typeof c.overallScore === 'number') sources += 2;
-    if (c.id === 'supply-chain' && c.source === 'socket_api') sources += 3;
-  }
-  return Math.min(100, 30 + sources * 10);
+  const sources: Array<[string, boolean]> = [
+    ['npm registry', by.has('npm-metadata')],
+    ['vulnerability databases', by.has('cve-scan') && by.get('cve-scan')!.status !== 'unavailable'],
+    ['Socket supply chain', by.get('supply-chain')?.source === 'socket_api'],
+    ['code scan', by.get('behavioral-probe')?.status === 'ok'],
+    ['live sandbox probe', by.get('live-probe')?.status === 'ok'],
+  ];
+  return {
+    answered: sources.filter(([, ok]) => ok).length,
+    total: sources.length,
+    missing: sources.filter(([, ok]) => !ok).map(([n]) => n),
+  };
 }
 
 function formatMaxCvss(cves: { maxCvss?: number }): string {
@@ -118,8 +148,7 @@ function PackageCard({ pkg }: { pkg: Package }) {
     pkg.version,
   );
   const pillars = getPillarScores(pkg.scoreReport);
-  const conf = confidenceMark(pkg.checks);
-  const confPct = confidencePercent(pkg.checks);
+  const sources = sourcesAnswered(pkg.checks);
   const freshness = daysSince(pkg.computedAt);
   const risk = riskLabel(pkg.score);
   const maxCvss = formatMaxCvss(data.cves);
@@ -131,7 +160,7 @@ function PackageCard({ pkg }: { pkg: Package }) {
     >
       <div className="certified-card-header">
         <span className="certified-package-name">{pkg.packageName}</span>
-        <span className="certified-card-version">v{pkg.version}</span>
+        <span className="certified-card-version" title={pkg.version}>{pkg.version.startsWith('sha256:') ? pkg.version.slice(7, 19) : `v${pkg.version}`}</span>
       </div>
 
       <div className="certified-card-risk-label" style={{ color: risk.color }}>
@@ -191,19 +220,19 @@ function PackageCard({ pkg }: { pkg: Package }) {
       </div>
 
       <div className="certified-card-pillars">
-        <span className="certified-pillar" title={`Supply Chain: ${pillars.supplyChain}/100`}>
+        <span className="certified-pillar" title={pillarTitle('Supply Chain', pillars.supplyChain)}>
           <span className="certified-pillar-dot" style={{ background: pillarColor(pillars.supplyChain) }} />
           SC
         </span>
-        <span className="certified-pillar" title={`Interface Security: ${pillars.interfaceSecurity}/100`}>
+        <span className="certified-pillar" title={pillarTitle('Interface Security', pillars.interfaceSecurity)}>
           <span className="certified-pillar-dot" style={{ background: pillarColor(pillars.interfaceSecurity) }} />
           IS
         </span>
-        <span className="certified-pillar" title={`Runtime Behavior: ${pillars.runtimeBehavior}/100`}>
+        <span className="certified-pillar" title={pillarTitle('Runtime Behavior', pillars.runtimeBehavior)}>
           <span className="certified-pillar-dot" style={{ background: pillarColor(pillars.runtimeBehavior) }} />
           RB
         </span>
-        <span className="certified-pillar" title={`Operational Trust: ${pillars.operationalTrust}/100`}>
+        <span className="certified-pillar" title={pillarTitle('Operational Trust', pillars.operationalTrust)}>
           <span className="certified-pillar-dot" style={{ background: pillarColor(pillars.operationalTrust) }} />
           OT
         </span>
@@ -249,8 +278,11 @@ function PackageCard({ pkg }: { pkg: Package }) {
       </div>
 
       <div className="certified-card-confidence">
-        <span className={`certified-confidence-badge certified-confidence-${conf}`}>
-          {conf === 'verified' ? '✓ Verified' : '○ Estimated'} · {confPct}%
+        <span
+          className={`certified-confidence-badge certified-confidence-${sources.answered === sources.total ? 'verified' : 'estimated'}`}
+          title={sources.missing.length ? `No data from: ${sources.missing.join(', ')}` : 'Every data source answered'}
+        >
+          Data from {sources.answered} of {sources.total} sources
         </span>
       </div>
     </Link>
@@ -270,22 +302,37 @@ function pageNumbers(current: number, totalPages: number): number[] {
 }
 
 export function PackageGrid() {
-  const [packages, setPackages] = useState<Package[]>([]);
+  const [packages, setPackages] = useState<ListedPackage[]>([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [page, setPage] = useState(1);
+  const [ecosystem, setEcosystem] = useState<'' | 'npm' | 'pypi' | 'docker'>('');
+  const [noCves, setNoCves] = useState(false);
+  const [provenance, setProvenance] = useState(false);
+  const [liveOnly, setLiveOnly] = useState(false);
+  const [sort, setSort] = useState<'recent' | 'score' | 'downloads'>('recent');
+  const [compare, setCompare] = useState<string[]>([]);
+  const filterKey = `${ecosystem}|${noCves}|${provenance}|${liveOnly}|${sort}`;
+  const toggleCompare = (id: string) =>
+    setCompare((c) => (c.includes(id) ? c.filter((x) => x !== id) : c.length >= 3 ? c : [...c, id]));
 
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
-  const fetchPackages = useCallback(async (p: number, q: string) => {
+  const fetchPackages = useCallback(async (p: number, q: string, f: string) => {
     try {
       setLoading(true);
       setError(null);
       const params = new URLSearchParams({ offset: String((p - 1) * PAGE_SIZE), limit: String(PAGE_SIZE) });
       if (q) params.set('q', q);
+      const [eco, nc, pv, lv, so] = f.split('|');
+      if (eco) params.set('ecosystem', eco);
+      if (nc === 'true') params.set('nocves', '1');
+      if (pv === 'true') params.set('provenance', '1');
+      if (lv === 'true') params.set('live', '1');
+      if (so && so !== 'recent') params.set('sort', so);
       const res = await fetch(`/api/v1/scores/recent?${params}`);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
@@ -300,11 +347,11 @@ export function PackageGrid() {
 
   useEffect(() => {
     setPage(1);
-  }, [debouncedSearch]);
+  }, [debouncedSearch, filterKey]);
 
   useEffect(() => {
-    fetchPackages(page, debouncedSearch);
-  }, [page, debouncedSearch, fetchPackages]);
+    fetchPackages(page, debouncedSearch, filterKey);
+  }, [page, debouncedSearch, filterKey, fetchPackages]);
 
   useEffect(() => {
     const t = setTimeout(() => setDebouncedSearch(search), 300);
@@ -340,6 +387,37 @@ export function PackageGrid() {
         />
       </div>
 
+      <div className="certified-filters" role="group" aria-label="Filter and sort">
+        <div className="certified-seg" role="tablist" aria-label="Registry">
+          {([['', 'All'], ['npm', 'npm'], ['pypi', 'PyPI'], ['docker', 'Docker']] as const).map(([v, label]) => (
+            <button key={v || 'all'} type="button" role="tab" aria-selected={ecosystem === v} className={ecosystem === v ? 'is-on' : ''} onClick={() => setEcosystem(v)}>
+              {label}
+            </button>
+          ))}
+        </div>
+        <label className="certified-check"><input type="checkbox" checked={noCves} onChange={(e) => setNoCves(e.target.checked)} /> No known CVEs</label>
+        <label className="certified-check"><input type="checkbox" checked={provenance} onChange={(e) => setProvenance(e.target.checked)} /> Provenance verified</label>
+        <label className="certified-check"><input type="checkbox" checked={liveOnly} onChange={(e) => setLiveOnly(e.target.checked)} /> Live-probed</label>
+        <label className="certified-sort">
+          Sort
+          <select value={sort} onChange={(e) => setSort(e.target.value as typeof sort)}>
+            <option value="recent">Recently scored</option>
+            <option value="score">Highest score</option>
+            <option value="downloads">Most downloaded</option>
+          </select>
+        </label>
+      </div>
+
+      {compare.length ? (
+        <div className="certified-compare-bar" role="status">
+          <span>{compare.length} selected: {compare.join(', ')}</span>
+          <a className="socket-search-btn" href={`/certified/compare?${compare.map((c) => `p=${encodeURIComponent(c)}`).join('&')}`} aria-disabled={compare.length < 2}>
+            Compare {compare.length < 2 ? '(pick 2–3)' : ''}
+          </a>
+          <button type="button" className="link-icon" onClick={() => setCompare([])}>Clear</button>
+        </div>
+      ) : null}
+
       {error ? (
         <p role="alert" className="certified-error card-elevated" style={{ padding: '1.25rem' }}>
           {error}
@@ -357,7 +435,20 @@ export function PackageGrid() {
         <>
           <div className="certified-package-grid">
             {packages.map((pkg) => (
-              <PackageCard key={pkg.id} pkg={pkg} />
+              <div key={pkg.id} className="certified-card-wrap">
+                {'outdated' in pkg ? <PendingCard pkg={pkg} /> : <PackageCard pkg={pkg} />}
+                {'outdated' in pkg ? null : (
+                  <label className="certified-compare-toggle">
+                    <input
+                      type="checkbox"
+                      checked={compare.includes(pkg.packageName)}
+                      disabled={!compare.includes(pkg.packageName) && compare.length >= 3}
+                      onChange={() => toggleCompare(pkg.packageName)}
+                    />
+                    Compare
+                  </label>
+                )}
+              </div>
             ))}
           </div>
           {totalPages > 1 && (
