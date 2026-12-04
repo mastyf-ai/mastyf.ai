@@ -7,6 +7,7 @@ import './certified.css';
 import './socket-certified.css';
 import './enhanced-card.css';
 import { MediaBanner } from '@/components/site/MediaBanner';
+import { Ambient } from '@/components/site/Ambient';
 
 export const dynamic = 'force-dynamic';
 
@@ -23,7 +24,8 @@ export default function CertifiedDirectoryPage() {
   return (
     <main className="page-main">
       <MediaBanner media="page-certified" label="Mastyf Trust · MCP package scores" />
-      <header className="page-head certified-head">
+      <header className="page-head certified-head s-amb">
+        <Ambient media="amb-code" strength="soft" />
         <div>
           <h1 className="page-head__title">Check an MCP server before your agent installs it</h1>
           <p className="page-head__lead">
@@ -41,7 +43,8 @@ export default function CertifiedDirectoryPage() {
         </div>
       </header>
 
-      <section className="section section--flush-top certified-body" aria-label="Scored packages">
+      <section className="section section--flush-top certified-body s-amb" aria-label="Scored packages">
+        <Ambient media="amb-racks" strength="soft" />
         <ol className="step-row certified-steps">
           {STEPS.map((step, i) => (
             <li key={step.title}>

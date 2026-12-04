@@ -13,6 +13,7 @@ import { PxDisguises } from './PxDisguises';
 import { PxGauntlet } from './PxGauntlet';
 import './protocol-x.css';
 import './protocol-x-more.css';
+import { Ambient } from '@/components/site/Ambient';
 
 export const metadata: Metadata = {
   title: 'Protocol X — Mastyf',
@@ -40,19 +41,22 @@ export default async function ProtocolXPage() {
         <Link href="/pricing" className="sbtn sbtn--ghost"><Lock size={15} strokeWidth={2} aria-hidden="true" />Shield from {price}/month</Link>
       </PageHero>
       <main className="page-main px-page" id="main">
-        <header className="px-arena-head" id="arena">
+        <header className="px-arena-head s-amb" id="arena">
+          <Ambient media="amb-matrix" strength="soft" />
           <p className="kicker">Try it</p>
           <h2>Pick an attack and a disguise. Watch the recorded verdict.</h2>
         </header>
 
-        <section className="px-arena" aria-label="Try Protocol X on recorded attacks">
+        <section className="px-arena s-amb" aria-label="Try Protocol X on recorded attacks">
+          <Ambient media="amb-darkweb" strength="soft" />
           <PxArena />
           <p className="px-arena__note">
             Recorded runs, attacks it never saw. <Link href="/docs/protocol-x#how-measured">How we measured</Link>
           </p>
         </section>
 
-        <section className="px-block" aria-labelledby="px-gauntlet-title">
+        <section className="px-block s-amb" aria-labelledby="px-gauntlet-title">
+          <Ambient media="amb-masked" strength="soft" />
           <h2 id="px-gauntlet-title" className="px-block__title">
             Now throw everything at once
           </h2>
@@ -60,7 +64,8 @@ export default async function ProtocolXPage() {
           <PxGauntlet />
         </section>
 
-        <section className="px-block" aria-labelledby="px-disguise-title">
+        <section className="px-block s-amb" aria-labelledby="px-disguise-title">
+          <Ambient media="amb-code" strength="soft" />
           <h2 id="px-disguise-title" className="px-block__title">
             Disguises it learned to see through
           </h2>
@@ -84,7 +89,8 @@ export default async function ProtocolXPage() {
           />
         </section>
 
-        <section className="px-block" aria-labelledby="px-pipe-title">
+        <section className="px-block s-amb" aria-labelledby="px-pipe-title">
+          <Ambient media="amb-ink" strength="soft" />
           <h2 id="px-pipe-title" className="px-block__title">
             Where it sits
           </h2>
@@ -122,7 +128,8 @@ export default async function ProtocolXPage() {
           </div>
         </section>
 
-        <section className="px-block px-tier" aria-labelledby="px-tier-title">
+        <section className="px-block px-tier s-amb" aria-labelledby="px-tier-title">
+          <Ambient media="amb-matrix" strength="soft" />
           <div className="px-tier__copy">
             <h2 id="px-tier-title" className="px-block__title">
               Protocol X is part of Mastyf Shield

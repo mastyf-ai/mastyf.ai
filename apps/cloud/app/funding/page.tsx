@@ -5,6 +5,7 @@ import { SiteFooter } from '@/components/SiteFooter';
 import { IIT_KGP } from '@/lib/iit-kharagpur';
 import { safeAuth } from '@/lib/safe-auth';
 import './funding.css';
+import { Ambient } from '@/components/site/Ambient';
 
 export const metadata: Metadata = {
   title: 'Funding and support — Mastyf',
@@ -20,7 +21,8 @@ export default async function FundingPage() {
       <PageHero media="page-funding" size="compact" kicker="Mastyf Labs" title="Funding and support" lead="The institutions and programmes that back Mastyf’s work." />
       <main className="page-main">
 
-        <section className="section section--flush-top funding-backer" id="iit-kharagpur" aria-labelledby="iit-kharagpur-title">
+        <section className="section section--flush-top funding-backer s-amb" id="iit-kharagpur" aria-labelledby="iit-kharagpur-title">
+          <Ambient media="amb-earth" strength="soft" />
           <div className="funding-backer__head">
             <div className="funding-backer__text">
               <p className="eyebrow">Seed fund</p>

@@ -8,6 +8,7 @@ import { Flip } from '@/components/ui/Flip';
 import type { DeveloperOffer } from '@/lib/billing/fulfillment';
 import { DEVELOPER_OFFER_PLACES, formatPlanPrice, isPaidPlanId, type BillingPeriod } from '@/lib/billing/plans';
 import { PRICING_TIERS } from './stats';
+import { Ambient } from '@/components/site/Ambient';
 
 const PERIODS: { id: BillingPeriod; label: string; per: string }[] = [
   { id: 'monthly', label: 'Monthly', per: 'per month' },
@@ -36,7 +37,8 @@ export function PricingSection({
   const places = offer?.open && offer.placesLeft > 0 ? offer.placesLeft : null;
 
   return (
-    <section className="section section--flush-top" id="pricing" aria-label="Plans">
+    <section className="section section--flush-top s-amb" id="pricing" aria-label="Plans">
+      <Ambient media="amb-goldp" strength="soft" />
       <div className="billing-switch">
         <div className="tablist tablist--boxed" role="group" aria-label="Billing period">
           {PERIODS.map((p) => (
