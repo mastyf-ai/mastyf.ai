@@ -18,7 +18,18 @@ export default function PrivacyPage() {
           </p>
           <p>
             Policy YAML and API key metadata are stored in our database to provide the control
-            plane. You may request deletion by contacting{' '}
+            plane.
+          </p>
+          <p>
+            Mastyf AI (Ask Mastyf and the Policy Copilot in the paid Shield app) sends your question
+            and the matching facts from your PC to our server: tool, server and agent names, block
+            reasons, totals and policy rules. Call arguments are never sent. We pass them to Claude
+            on Amazon Bedrock to write the answer, and neither we nor Bedrock store the question or
+            the facts. We keep only a usage count per license key, for the monthly limit. You can
+            turn Mastyf AI off in Shield, or use your own AI key instead.
+          </p>
+          <p>
+            You may request deletion by contacting{' '}
             <a href={SUPPORT_MAILTO}>{SUPPORT_EMAIL}</a>.
           </p>
         </div>
