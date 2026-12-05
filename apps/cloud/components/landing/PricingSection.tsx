@@ -15,26 +15,20 @@ const PERIODS: { id: BillingPeriod; label: string; per: string }[] = [
   { id: 'yearly', label: 'Yearly', per: 'per year' },
 ];
 
-function placesText(places: number | null): string {
-  if (places === null) return `First ${DEVELOPER_OFFER_PLACES} customers.`;
-  return `First ${DEVELOPER_OFFER_PLACES} customers, ${places} ${places === 1 ? 'place' : 'places'} left.`;
-}
-
 /**
- * The plans at a glance. Full feature lists live in the docs (#plans). `offer` comes from real
- * payments; null means it couldn't be read, so the count is left out rather than guessed.
+ * The plans at a glance. Full feature lists live in the docs (#plans). `offer` comes from real payments and only
+ * decides whether the launch price is still shown; the number of places left is deliberately not displayed.
  */
 export function PricingSection({
   signedIn = false,
   offer = null,
 }: {
   signedIn?: boolean;
-  offer?: Pick<DeveloperOffer, 'open' | 'placesLeft'> | null;
+  offer?: Pick<DeveloperOffer, 'open'> | null;
 }) {
   const [period, setPeriod] = useState<BillingPeriod>('monthly');
   const per = PERIODS.find((p) => p.id === period)!.per;
   const offerOpen = offer?.open ?? true;
-  const places = offer?.open && offer.placesLeft > 0 ? offer.placesLeft : null;
 
   return (
     <section className="section section--flush-top s-amb" id="pricing" aria-label="Plans">
@@ -81,7 +75,7 @@ export function PricingSection({
               </p>
               {showOffer ? (
                 <p className="tier__offer">
-                  {placesText(places)} Then {formatPlanPrice('developer', period)} {per}.
+                  First {DEVELOPER_OFFER_PLACES} customers. Then {formatPlanPrice('developer', period)} {per}.
                 </p>
               ) : null}
               <p className="tier__desc">{tier.audience}</p>
