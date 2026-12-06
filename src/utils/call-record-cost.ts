@@ -7,6 +7,8 @@ import { broadcastDashboardEvent, emitFlowStep } from './dashboard-events.js';
 import { enqueueAuditWrite, initAuditWriteQueue } from '../database/audit-write-queue.js';
 import { commitSpend, releaseReservedSpend } from '../services/unified-spend-pool.js';
 import { recordActivity } from '../telemetry/activity-uploader.js';
+import { buildReceipt, pruneReceipts, receiptsEnabled } from '../audit/receipt-builder.js';
+import { resolveRetentionDays } from '../database/history-db.js';
 
 const MAX_BLOCK_REASON_CHARS = parseInt(process.env.MASTYF_AI_AUDIT_MAX_BLOCK_REASON_CHARS || '4096', 10);
 
@@ -80,6 +82,31 @@ export async function enrichCallRecord(
   };
 }
 
+let receiptsPruned = false;
+
+/** A signed, chained receipt for this decision (see src/audit/receipt-builder.ts). Never affects the call. */
+function signDecision(record: ProxyCallRecord, msg: unknown): void {
+  if (!receiptsEnabled()) return;
+  try {
+    if (!receiptsPruned) {
+      receiptsPruned = true;
+      pruneReceipts(resolveRetentionDays());
+    }
+    const id = (msg as { id?: unknown } | undefined)?.id;
+    buildReceipt({
+      action: record.blocked ? 'block' : 'pass',
+      toolName: record.toolName,
+      serverName: record.serverName,
+      rule: (record.blocked ? record.blockRule : record.flagRule) ?? '',
+      reason: (record.blocked ? record.blockReason : record.flagReason) ?? '',
+      timestamp: record.timestamp || new Date().toISOString(),
+      requestId: id === undefined || id === null ? '' : String(id),
+    });
+  } catch {
+    /* a receipt failure never fails the call */
+  }
+}
+
 export async function persistCallRecord(
   db: IDatabase,
   record: ProxyCallRecord,
@@ -103,6 +130,7 @@ export async function persistCallRecord(
 
   enqueueAuditWrite({ record: enriched, costRecord: costJob });
   recordActivity(enriched, msg);
+  signDecision(enriched, msg);
   if (enriched.costUsd && enriched.costUsd > 0) {
     void commitSpendFromRecord(enriched);
   }

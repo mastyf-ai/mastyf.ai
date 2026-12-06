@@ -13,11 +13,8 @@ import { CAPABILITY_ORDER, CAPABILITY_TEXT, headline, type DamageMap } from './d
 import type { ShadowStatus } from './shadow.js';
 import type { FrameworkResult } from './compliance/frameworks.js';
 
-/** The Mastyf mark as data URIs (dark lines for light pages, light lines for dark), from the package's assets. */
-export interface BrandMarks {
-  dark: string;
-  light: string;
-}
+import type { BrandMarks } from './compliance/types.js';
+export type { BrandMarks };
 
 export function loadBrandMarks(dir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'assets', 'brand')): BrandMarks | null {
   try {

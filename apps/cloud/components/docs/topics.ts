@@ -71,6 +71,18 @@ export const DOC_TOPICS: DocTopic[] = [
     ],
   },
   {
+    slug: 'compliance',
+    title: 'Compliance evidence',
+    summary: 'The EU AI Act, India’s DPDP Act, RBI FREE-AI and CERT-In, provision by provision, against what Mastyf records.',
+    sections: [
+      { id: 'what', label: 'What the pack is' },
+      { id: 'provisions', label: 'Provisions covered' },
+      { id: 'evidence', label: 'What counts as evidence' },
+      { id: 'run', label: 'Get a pack' },
+      { id: 'limits', label: 'Limits' },
+    ],
+  },
+  {
     slug: 'performance',
     title: 'Performance and benchmarks',
     summary: 'Latency and cost against cloud guardrails, adversarial benchmark results, and how Mastyf compares.',

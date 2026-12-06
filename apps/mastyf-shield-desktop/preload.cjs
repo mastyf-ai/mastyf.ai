@@ -28,5 +28,6 @@ contextBridge.exposeInMainWorld('mastyfShield', {
   foresightSetMode: (mode) => ipcRenderer.invoke('shield:foresight-set-mode', mode),
   foresightClear: () => ipcRenderer.invoke('shield:foresight-clear'),
   openForesight: () => ipcRenderer.invoke('shield:open-foresight'),
+  compliancePack: () => ipcRenderer.invoke('shield:compliance-pack'),
   cliHandoff: () => ipcRenderer.invoke('shield:cli-handoff'),
 });

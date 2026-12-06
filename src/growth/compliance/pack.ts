@@ -4,8 +4,7 @@
  * what this deployment records, with a SHA-256 of the evidence so a copy can be checked later.
  */
 import { createHash } from 'node:crypto';
-import type { BrandMarks } from '../weekly-report.js';
-import type { ComplianceEvidence } from './evidence.js';
+import type { BrandMarks, ComplianceEvidence } from './types.js';
 import type { FrameworkResult, Status } from './frameworks.js';
 
 const esc = (s: unknown) =>
@@ -35,7 +34,16 @@ export function renderCompliancePack(input: {
   const { evidence: e, results } = input;
   const site = input.site.replace(/\/+$/, '');
   const digest = evidenceDigest(e);
-  const signed = e.receipts.shieldLedger.present || (e.receipts.cliChain.present && e.receipts.cliChain.valid);
+  const signed = (e.receipts.signed.present && e.receipts.signed.valid) || (e.receipts.shield.present && e.receipts.shield.valid);
+  const tampered = (e.receipts.signed.present && !e.receipts.signed.valid) || (e.receipts.shield.present && !e.receipts.shield.valid);
+  const scopeLine = e.scope.kind === 'machine' ? `machine ${e.scope.label}` : `workspace ${e.scope.label}, ${e.scope.machines} machine${e.scope.machines === 1 ? '' : 's'}`;
+  const receiptLine = [
+    e.receipts.signed.present ? `${e.receipts.signed.receipts.toLocaleString('en-US')} signed receipts from ${e.receipts.signed.source}: ${e.receipts.signed.valid ? 'verified' : `FAILED (${e.receipts.signed.error ?? 'not verified'})`}` : null,
+    e.receipts.shield.present ? `Shield ledger, ${e.receipts.shield.entries.toLocaleString('en-US')} receipts: ${e.receipts.shield.valid ? 'chain verified' : `FAILED (${e.receipts.shield.error ?? 'not verified'})`}` : null,
+  ].filter(Boolean).join('; ') || 'none yet';
+  const clockLine = e.clock
+    ? e.clock.checked ? `${Math.abs(e.clock.offsetMs ?? 0)} ms from ${e.clock.answered.join(', ')}` : 'NIC/NPL time servers not reachable from here'
+    : 'measured per machine (run mastyf-ai compliance on each)';
 
   const summary = results
     .map(
@@ -98,14 +106,15 @@ footer{color:var(--dim);font-size:.8rem;margin-top:24px;word-break:break-all}
   ${input.logo ? `<picture><source srcset="${input.logo.light}" media="(prefers-color-scheme: dark)"><img src="${input.logo.dark}" width="44" height="48" alt="Mastyf"></picture>` : ''}
   <div>
   <h1>Compliance evidence for AI agents</h1>
-  <p>${esc(e.generatedAt.replace('T', ' ').slice(0, 16))} UTC · ${esc(input.hostname)} · Mastyf AI ${esc(input.version)}</p>
+  <p>${esc(e.generatedAt.replace('T', ' ').slice(0, 16))} UTC · ${esc(scopeLine)} · Mastyf AI ${esc(input.version)}</p>
   </div>
 </header>
 <p class="note">An evidence map for your auditor or counsel, not legal advice. Whether each provision applies depends on your organisation and use case. "Your process" marks duties no tool can evidence.</p>
 <section>
   <h2>Summary</h2>
   <table><thead><tr><th>Framework</th><th class="num">Evidenced</th><th class="num">Partly</th><th class="num">Gaps</th><th class="num">Your process</th></tr></thead><tbody>${summary}</tbody></table>
-  <p class="dim">Decision log: ${e.log.total.toLocaleString('en-US')} calls${e.log.oldest ? ` since ${esc(e.log.oldest.slice(0, 10))}` : ''}, kept ${e.retentionDays} days. Signed receipts: ${signed ? 'yes' : 'no'}. MCP servers: ${e.inventory.servers} (${e.inventory.protected} behind Mastyf).</p>
+  <p class="dim">Decision log: ${e.log.total.toLocaleString('en-US')} calls${e.log.oldest ? ` since ${esc(e.log.oldest.slice(0, 10))}` : ''}, kept ${e.retentionDays} days, on ${esc(e.location.storedAt)} (${esc(e.location.basis)}). Receipts: ${esc(receiptLine)}. Clock: ${esc(clockLine)}. MCP servers: ${e.inventory.servers}${e.scope.kind === 'machine' ? ` (${e.inventory.protected} behind Mastyf)` : ''}.</p>
+  ${tampered ? '<p class="note" style="border-color:var(--gap);color:var(--gap)"><b>Receipt verification failed.</b> Some records may have been altered or removed; see the provisions marked as gaps.</p>' : ''}
 </section>
 ${sections}
 <section>
@@ -113,11 +122,13 @@ ${sections}
   ${triage}
 </section>
 ${
-  signed
+  signed || tampered
     ? ''
-    : `<section class="dim"><h2>Make the record tamper-evident</h2><p>This log is complete but not signed. Mastyf Shield records every decision as a signed, hash-chained receipt that an auditor can verify, and keeps the evidence for every machine in one place. <a href="${esc(site)}/pricing">See the plans →</a></p></section>`
+    : e.scope.kind === 'machine'
+      ? `<section class="dim"><h2>Make the record tamper-evident</h2><p>Update the Mastyf CLI or Shield and every decision gets a signed, hash-chained receipt this pack verifies. For one pack covering every machine, use Compliance in the mastyf.ai dashboard (Team and Enterprise). <a href="${esc(site)}/pricing">See the plans →</a></p></section>`
+      : `<section class="dim"><h2>Make the record tamper-evident</h2><p>Turn on Foresight-L (a signed receipt for every decision) or run Shield on your machines (a hash-chained ledger), and this pack verifies them.</p></section>`
 }
-<footer>Evidence SHA-256: ${digest}<br>Generated on this machine by <code>mastyf-ai compliance</code>; not uploaded anywhere. <code>mastyf-ai compliance --json</code> writes the exact evidence this digest covers.</footer>
+<footer>Evidence SHA-256: ${digest}<br>${e.scope.kind === 'machine' ? 'Generated on this machine by <code>mastyf-ai compliance</code>; not uploaded anywhere. <code>mastyf-ai compliance --json</code> writes the exact evidence this digest covers.' : 'Generated by mastyf.ai for this workspace. The JSON download holds the exact evidence this digest covers.'}</footer>
 </main>
 </body>
 </html>

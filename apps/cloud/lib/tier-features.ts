@@ -39,6 +39,12 @@ export const FREE_FEATURES: TierFeature[] = [
     status: 'available',
   },
   {
+    name: 'Compliance evidence pack, one machine',
+    what: '`mastyf-ai compliance`: the same provisions for the machine it runs on, with its clock and signed receipts verified.',
+    status: 'available',
+    href: '/docs/compliance',
+  },
+  {
     name: 'MCP pull request check',
     what: 'A GitHub Action that comments on every pull request adding or changing an MCP server: Certified grade, known vulnerabilities, what it lets agents do.',
     status: 'available',
@@ -62,6 +68,12 @@ export const PAID_FEATURES: TierFeature[] = [
     name: 'Automatic protection for Claude Code, Cursor and VS Code',
     what: 'Shield connects to these agents itself and checks every tool call they make.',
     status: 'available',
+  },
+  {
+    name: 'Workspace compliance evidence pack',
+    what: 'EU AI Act, India’s DPDP Act, RBI FREE-AI and CERT-In, provision by provision, for every machine in the workspace (Team and Enterprise).',
+    status: 'available',
+    href: '/docs/compliance',
   },
   {
     name: 'Protocol X model checks',
