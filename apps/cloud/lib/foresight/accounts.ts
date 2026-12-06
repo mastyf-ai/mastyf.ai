@@ -14,8 +14,8 @@ import { recordFunnel } from '@/lib/growth/funnel';
 export type ForesightPlan = 'starter' | 'team' | 'business' | 'enterprise';
 
 /**
- * Workspace tier → Foresight-L API plan. Developer Pro gets "starter": 5,000 decisions a month in shadow
- * mode only (verdicts, never blocking; the API enforces it). Team and up can block. Free: none.
+ * Workspace tier → Foresight-L API plan. Developer Pro gets "starter": 5,000 decisions a month; Team
+ * 1,000,000; Enterprise unlimited. Every paid plan can block (enforce mode). Free: none.
  */
 export function foresightPlanFor(tier: string | null | undefined): ForesightPlan | null {
   switch ((tier ?? '').toLowerCase()) {
@@ -32,8 +32,8 @@ export function foresightPlanFor(tier: string | null | undefined): ForesightPlan
   }
 }
 
-/** Plans whose decisions are verdicts only: the API never enforces them. */
-export const SHADOW_ONLY_PLANS: ReadonlySet<string> = new Set(['starter']);
+/** Plans whose decisions are verdicts only (the API never enforces them). None today: every paid plan may block. */
+export const SHADOW_ONLY_PLANS: ReadonlySet<string> = new Set();
 
 export const PLAN_QUOTA: Record<ForesightPlan | 'trial', number> = {
   trial: 10_000,

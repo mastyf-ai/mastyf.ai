@@ -12,7 +12,7 @@ describe('Foresight-L plans and keys', () => {
     expect(foresightPlanFor('enterprise')).toBe('enterprise');
     expect(foresightPlanFor('free')).toBeNull();
     expect(PLAN_QUOTA.starter).toBe(5_000);
-    expect(SHADOW_ONLY_PLANS.has('starter')).toBe(true);
+    expect(SHADOW_ONLY_PLANS.has('starter')).toBe(false); // Developer Pro can block
     expect(SHADOW_ONLY_PLANS.has('team')).toBe(false);
     expect(PLAN_QUOTA.team).toBe(1_000_000);
   });

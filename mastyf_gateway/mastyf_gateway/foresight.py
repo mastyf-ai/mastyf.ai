@@ -67,6 +67,7 @@ class Outcome:
     reason: str = ""
     decision: Optional[Dict[str, Any]] = None
     failed: bool = False
+    quota_exhausted: bool = False
 
 
 def _get(env: Dict[str, str], name: str, default: str) -> str:
@@ -105,6 +106,19 @@ class ForesightGate:
         except OSError:
             pass
 
+    def _note_usage(self, used: int, quota: int, exhausted: bool) -> None:
+        """~/.mastyf-ai/foresight-usage.json, shared with the Node engine, so the CLI and Shield can warn."""
+        if not (exhausted or (quota and used / quota >= 0.8) or used % 250 == 0):
+            return
+        try:
+            p = self.home / ".mastyf-ai" / "foresight-usage.json"
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_text(json.dumps({"used": used, "quota": quota, "exhausted": exhausted,
+                                     "at": datetime.now(timezone.utc).isoformat()}) + "\n", "utf-8")
+            os.chmod(p, 0o600)
+        except OSError:
+            pass
+
     def _post(self, url: str, key: str, body: Dict[str, Any], timeout: float) -> Dict[str, Any]:
         req = urllib.request.Request(f"{url}/v1/judge", data=json.dumps(body).encode("utf-8"), method="POST",
                                      headers={"authorization": f"Bearer {key}", "content-type": "application/json",
@@ -135,6 +149,26 @@ class ForesightGate:
             d = self._post(url, key, body, timeout)
             if not isinstance(d, dict) or d.get("verdict") not in ("allow", "review", "block"):
                 raise ValueError("unexpected reply")
+        except urllib.error.HTTPError as e:
+            # The month's allowance is used up: never block on that, even when failing closed.
+            detail = ""
+            try:
+                detail = str(json.loads(e.read().decode("utf-8")).get("detail", ""))
+            except (ValueError, OSError, AttributeError):
+                pass
+            if e.code == 429 and "quota" in detail.lower():
+                m = re.search(r"\((\d+)/(\d+)\)", detail)
+                if m:
+                    self._note_usage(int(m.group(1)), int(m.group(2)), True)
+                self._log(server, tool, None, True)
+                self._remember(session, action)
+                return Outcome(checked=True, failed=True, quota_exhausted=True)
+            self._log(server, tool, None, True)
+            if fail_closed:
+                return Outcome(checked=True, block=True, failed=True, rule="foresight-l:unavailable",
+                               reason="Foresight-L could not be reached and is set to fail closed")
+            self._remember(session, action)
+            return Outcome(checked=True, failed=True)
         except (OSError, ValueError, urllib.error.URLError):
             self._log(server, tool, None, True)
             if fail_closed:
@@ -143,6 +177,9 @@ class ForesightGate:
             self._remember(session, action)
             return Outcome(checked=True, failed=True)
         self._log(server, tool, d, False)
+        u = d.get("usage") or {}
+        if isinstance(u.get("used"), int) and isinstance(u.get("quota"), int):
+            self._note_usage(u["used"], u["quota"], False)
         enforce = d.get("enforce")
         if enforce == "block" or (enforce == "review" and review_blocks):
             why = "; ".join(d.get("reasons") or []) or "likely harmful consequences"

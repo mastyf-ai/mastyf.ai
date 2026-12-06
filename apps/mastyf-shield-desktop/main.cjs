@@ -1525,9 +1525,7 @@ function registerForesightIpc() {
       device: currentMachineId(),
     });
     if (!r.ok) return r;
-    // Developer Pro keys are shadow-only (the API never enforces them), so don't pretend otherwise.
-    const mode = r.plan === 'starter' ? 'shadow' : opts && opts.mode;
-    foresightSettings.write(userData(), safeStorage, { key: r.key, url: r.url, plan: r.plan, source: 'plan', mode });
+    foresightSettings.write(userData(), safeStorage, { key: r.key, url: r.url, plan: r.plan, source: 'plan', mode: opts && opts.mode });
     restartEngineForForesight();
     return { ok: true };
   });

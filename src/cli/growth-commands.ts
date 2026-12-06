@@ -300,7 +300,7 @@ export function registerGrowthCommands(program: Command, version: string): void 
         const r = await cloudFetch<{ key: string; url: string; plan: string; monthlyDecisions: number | null; shadowOnly?: boolean }>(cloudLink(), '/api/v1/foresight/key', { auth: true, timeoutMs: 20_000 });
         if (!r.ok) {
           console.error(chalk.red(`Could not get the key: ${r.error}`));
-          if (r.status === 402) console.error(chalk.dim(`Foresight-L comes with Developer Pro (shadow mode) and Team (blocking): ${site()}/pricing`));
+          if (r.status === 402) console.error(chalk.dim(`Foresight-L comes with Developer Pro and Team: ${site()}/pricing`));
           process.exit(1);
         }
         ({ key, url, plan } = r.body);
@@ -332,9 +332,6 @@ export function registerGrowthCommands(program: Command, version: string): void 
         console.error(chalk.red('Mode is shadow or enforce.'));
         process.exit(1);
       }
-      if (mode === 'enforce' && saved.plan === 'starter') {
-        console.error(chalk.yellow(`Your plan (Developer Pro) runs Foresight-L in shadow mode only; the API will not block. Blocking comes with Team: ${site()}/pricing`));
-      }
       saveForesight({ ...saved, mode });
       console.error(chalk.green(`Foresight-L mode: ${mode}. Restart your agents to apply.`));
     });
@@ -364,7 +361,12 @@ export function registerGrowthCommands(program: Command, version: string): void 
           return;
         }
         const u = (await res.json()) as { month: string; used: number; quota: number; plan: string; last_30_days?: Record<string, number> };
-        console.log(`${u.plan} plan: ${u.used.toLocaleString('en-US')} of ${u.quota >= 1e12 ? 'unlimited' : u.quota.toLocaleString('en-US')} decisions used in ${u.month}.`);
+        console.log(`${u.plan === 'starter' ? 'Developer Pro' : u.plan} plan: ${u.used.toLocaleString('en-US')} of ${u.quota >= 1e12 ? 'unlimited' : u.quota.toLocaleString('en-US')} decisions used in ${u.month}.`);
+        if (u.quota < 1e12 && u.used >= u.quota) {
+          console.log(chalk.red(`This month's decisions are used up: calls continue with Mastyf's local checks only until next month. More with Team: ${site()}/pricing`));
+        } else if (u.quota < 1e12 && u.used >= u.quota * 0.8) {
+          console.log(chalk.yellow(`${Math.round((u.used / u.quota) * 100)}% used. When they run out, calls continue with Mastyf's local checks only.`));
+        }
         if (u.last_30_days) console.log(chalk.dim(`Last 30 days: ${Object.entries(u.last_30_days).map(([k, v]) => `${v} ${k}`).join(', ') || 'no decisions'}`));
       } catch {
         console.log(chalk.yellow('Could not reach the Foresight-L API just now.'));
