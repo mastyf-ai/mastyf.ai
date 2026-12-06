@@ -376,7 +376,7 @@ export function registerGrowthCommands(program: Command, version: string): void 
 
   program
     .command('compliance')
-    .description('Evidence pack: EU AI Act, India DPDP, RBI FREE-AI and CERT-In provisions mapped to what this deployment records')
+    .description('Evidence pack: EU AI Act, India DPDP, RBI FREE-AI, CERT-In and SOC 2 provisions mapped to what this deployment records')
     .option('--framework <ids>', `Comma-separated: ${FRAMEWORKS.map((f) => f.id).join(', ')} or all`, 'all')
     .option('--policy <path>', 'Policy YAML the proxy enforces (default MASTYF_AI_POLICY_PATH)')
     .option('--output <file>', 'HTML file (default ~/.mastyf-ai/reports/compliance-<date>.html)')

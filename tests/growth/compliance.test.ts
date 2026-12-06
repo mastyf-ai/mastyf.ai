@@ -207,6 +207,23 @@ describe('RBI FREE-AI', () => {
   });
 });
 
+describe('SOC 2', () => {
+  it('maps the Trust Services Criteria agents touch, and leaves organisation-wide criteria to your process', () => {
+    const soc = FRAMEWORKS.find((f) => f.id === 'soc2')!;
+    expect(soc.provisions.map((p) => p.citation)).toEqual(['CC6.1', 'CC6.6', 'CC6.7', 'CC6.8', 'CC7.2', 'CC7.3', 'CC7.4', 'CC4.1', 'CC9.2', 'C1.2', 'CC8.1', 'CC1–CC3, CC5']);
+    expect(soc.scope).toContain('CPA');
+    expect(find(base(), 'soc2', 'cc8-1').status).toBe('organisational');
+    expect(find(base(), 'soc2', 'cc1').status).toBe('organisational');
+    expect(frameworksFor(['soc2']).map((f) => f.id)).toEqual(['soc2']);
+  });
+
+  it('CC6.7 is evidenced only with your own blocking rules, and CC4.1 needs a 12-month record', () => {
+    expect(find(base({ policy: { ...base().policy, blockingRules: 0 } }), 'soc2', 'cc6-7').status).toBe('partial');
+    expect(find(base({ policy: { ...base().policy, blockingRules: 3 } }), 'soc2', 'cc6-7').status).toBe('evidenced');
+    expect(find(base({ retentionDays: 30 }), 'soc2', 'cc4-1')).toMatchObject({ status: 'gap', action: expect.stringContaining('=365') });
+  });
+});
+
 describe('the proxy signs its decisions', () => {
   it('persistCallRecord writes a verified receipt for an allowed and a blocked call, and nothing when switched off', async () => {
     vi.stubEnv('MASTYF_AI_HOME', path.join(home, 'proxy-home'));

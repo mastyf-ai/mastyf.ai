@@ -6,7 +6,7 @@
  */
 import type { ComplianceEvidence } from './types.js';
 
-export type FrameworkId = 'eu-ai-act' | 'dpdp' | 'rbi-free-ai' | 'cert-in';
+export type FrameworkId = 'eu-ai-act' | 'dpdp' | 'rbi-free-ai' | 'cert-in' | 'soc2';
 export type Status = 'evidenced' | 'partial' | 'gap' | 'organisational';
 
 export interface Assessment {
@@ -191,6 +191,19 @@ function logsInIndia(e: ComplianceEvidence): Assessment {
   return { ...r, finding: `${r.finding} ${where}` };
 }
 
+/** SOC 2 CC6.7: what leaves through agent tool calls is checked, and secrets are kept out of the records. */
+function transmission(e: ComplianceEvidence): Assessment {
+  if (!e.log.available) return { status: 'gap', finding: 'No checked tool calls yet.', action: 'Run your agents through Mastyf (mastyf-ai connect, or Shield).' };
+  const rules = e.policy.blockingRules;
+  return {
+    status: rules > 0 ? 'evidenced' : 'partial',
+    finding:
+      `Every outgoing tool call is checked before it runs (${e.log.blocked.toLocaleString('en-US')} blocked so far)` +
+      `${rules ? `, against ${rules} blocking rules` : ' against the built-in checks only'}; secret-looking values are redacted from the records.`,
+    action: rules ? undefined : 'Add blocking rules for where data may go (allowed hosts, recipients, paths) so the restriction is your own, written down.',
+  };
+}
+
 export const FRAMEWORKS: Framework[] = [
   {
     id: 'eu-ai-act',
@@ -247,6 +260,28 @@ export const FRAMEWORKS: Framework[] = [
       { id: 'logs', citation: 'Direction (iv)', title: 'Logs for 180 days, in India', obligation: 'Maintain logs of all ICT systems for a rolling 180 days, within Indian jurisdiction.', assess: logsInIndia },
       { id: 'report', citation: 'Direction (ii)', title: 'Report incidents within 6 hours', obligation: 'Report listed cyber incidents to CERT-In within 6 hours of noticing them.', assess: (e) => incidents(e, '6-hour') },
       { id: 'clock', citation: 'Direction (i)', title: 'Clock synchronisation', obligation: 'Synchronise ICT system clocks to the NTP servers of NIC or NPL.', assess: clockSync },
+    ],
+  },
+  {
+    id: 'soc2',
+    name: 'SOC 2',
+    instrument:
+      'AICPA 2017 Trust Services Criteria for Security, Availability, Processing Integrity, Confidentiality, and Privacy (Revised Points of Focus, 2022)',
+    scope:
+      'Service organisations whose customers ask for a SOC 2 report. The report itself is an attestation by a licensed CPA firm; this maps the criteria that AI agents acting through tools touch to the evidence Mastyf holds for it.',
+    provisions: [
+      { id: 'cc6-1', citation: 'CC6.1', title: 'Logical access security', obligation: 'Restrict logical access to information assets to authorised users, processes and actions.', assess: preExecution },
+      { id: 'cc6-6', citation: 'CC6.6', title: 'Threats from outside the system boundary', obligation: 'Protect against threats from sources outside the system, such as manipulated inputs reaching an agent.', assess: preExecution },
+      { id: 'cc6-7', citation: 'CC6.7', title: 'Restricting transmission of information', obligation: 'Restrict the transmission, movement and removal of information to authorised parties and processes.', assess: transmission },
+      { id: 'cc6-8', citation: 'CC6.8', title: 'Unauthorised or malicious software', obligation: 'Prevent or detect the introduction of unauthorised or malicious software.', assess: inventory },
+      { id: 'cc7-2', citation: 'CC7.2', title: 'Monitoring for anomalies', obligation: 'Monitor system components for anomalies that indicate malicious acts or errors, and analyse them.', assess: decisionLog },
+      { id: 'cc7-3', citation: 'CC7.3', title: 'Evaluating security events', obligation: 'Evaluate security events to decide whether they are incidents, and act on them.', assess: (e) => incidents(e, 'incident-response') },
+      { id: 'cc7-4', citation: 'CC7.4', title: 'Responding to incidents', obligation: 'Respond to identified incidents with a defined programme to contain and remediate them.', assess: fallback },
+      { id: 'cc4-1', citation: 'CC4.1', title: 'Controls operating over the period', obligation: 'Evaluate whether controls are present and functioning; a Type II report tests them across an observation period, commonly 6 to 12 months.', assess: (e) => retention(e, 365, 'a 12-month Type II period') },
+      { id: 'cc9-2', citation: 'CC9.2', title: 'Vendor and business partner risk', obligation: 'Assess and manage risks from vendors and business partners, including third-party tools agents connect to.', assess: inventory },
+      { id: 'c1-2', citation: 'C1.2', title: 'Disposal of confidential information', obligation: 'Dispose of confidential information when it is no longer needed.', assess: minimisation },
+      { id: 'cc8-1', citation: 'CC8.1', title: 'Change management', obligation: 'Authorise, test, approve and document changes to infrastructure, software and procedures.', assess: () => org('Change management is your process. Policy changes in Mastyf are versioned, but approving and testing them is not evidenced here.') },
+      { id: 'cc1', citation: 'CC1–CC3, CC5', title: 'Control environment, communication, risk assessment', obligation: 'Integrity and ethics, board oversight, roles, risk assessment and control activities across the organisation.', assess: () => org('Organisation-wide criteria are your process and your auditor\'s to test; Mastyf does not evidence them.') },
     ],
   },
 ];

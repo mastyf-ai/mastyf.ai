@@ -7,12 +7,12 @@ import { FRAMEWORKS } from '@/lib/compliance/frameworks';
 export const metadata: Metadata = {
   title: 'Compliance evidence — Mastyf docs',
   description:
-    'A compliance evidence pack for AI agents: the EU AI Act, India’s DPDP Act and Rules, the RBI FREE-AI framework and the CERT-In Directions, provision by provision, against what Mastyf records.',
+    'A compliance evidence pack for AI agents: the EU AI Act, India’s DPDP Act and Rules, the RBI FREE-AI framework, the CERT-In Directions and SOC 2, provision by provision, against what Mastyf records.',
 };
 
 const CLI = `mastyf-ai compliance --open                    # this machine: HTML pack, opens in your browser
 mastyf-ai compliance --data-location IN --open  # say where this machine is (CERT-In Direction (iv))
-mastyf-ai compliance --framework cert-in,dpdp   # only some frameworks
+mastyf-ai compliance --framework soc2            # only some frameworks (soc2, eu-ai-act, dpdp, rbi-free-ai, cert-in)
 mastyf-ai compliance --json > evidence.json     # the raw evidence and every assessment`;
 
 export default function ComplianceDocs() {
@@ -25,7 +25,7 @@ export default function ComplianceDocs() {
           against manipulation, an inventory, incident reporting on a clock, and logs kept long enough, in the right place.
         </p>
         <p>
-          The compliance pack takes each provision of four sets of rules and shows, with numbers, what your Mastyf deployment
+          The compliance pack takes each provision of five frameworks and shows, with numbers, what your Mastyf deployment
           already evidences, what is missing and how to close it. It is one page you can print to PDF and hand to an auditor or
           counsel. It is an evidence map, not legal advice: whether a provision applies depends on your organisation and use case.
         </p>
@@ -111,6 +111,12 @@ export default function ComplianceDocs() {
           </li>
           <li>A workspace pack cannot measure each machine&apos;s clock; run the CLI or Shield&apos;s Compliance item on each machine for that.</li>
           <li>Whether an event must be reported, and reporting it, stays with your incident-response team.</li>
+          <li>
+            SOC 2 is a report a licensed CPA firm issues after testing your controls. The pack maps the Trust Services Criteria that
+            agents acting through tools touch (CC6, CC7, CC4.1, CC9.2, C1.2) to evidence your auditor can sample; it is not the report,
+            and organisation-wide criteria (CC1–CC3, CC5, CC8) stay with your process. For a Type II period, keep the log at least as
+            long as the period: 365 days by default covers a 12-month window.
+          </li>
         </ul>
       </DocSection>
     </DocPage>

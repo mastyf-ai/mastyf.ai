@@ -62,6 +62,8 @@ export async function disableShadow(ownerId: string): Promise<void> {
   const db = getDb();
   await db.execute(sql`DELETE FROM shadow_settings WHERE owner_id = ${ownerId}`);
   await db.execute(sql`DELETE FROM shadow_verdicts WHERE owner_id = ${ownerId}`);
+  // Foresight-L's verdicts too (the table exists once Foresight shadow has run).
+  await db.execute(sql`DELETE FROM shadow_foresight WHERE owner_id = ${ownerId}`).catch(() => undefined);
 }
 
 async function usedThisMonth(ownerId: string, month: string): Promise<number> {

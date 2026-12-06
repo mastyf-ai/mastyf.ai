@@ -71,7 +71,7 @@ export const PAID_FEATURES: TierFeature[] = [
   },
   {
     name: 'Workspace compliance evidence pack',
-    what: 'EU AI Act, India’s DPDP Act, RBI FREE-AI and CERT-In, provision by provision, for every machine in the workspace (Team and Enterprise).',
+    what: 'EU AI Act, India’s DPDP Act, RBI FREE-AI, CERT-In and SOC 2, provision by provision, for every machine in the workspace (Team and Enterprise).',
     status: 'available',
     href: '/docs/compliance',
   },

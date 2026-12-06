@@ -1,6 +1,6 @@
 /**
  * `mastyf-ai compliance`: the evidence pack. One self-contained HTML page (print to PDF) mapping the
- * provisions of the EU AI Act, India's DPDP Act and Rules, RBI FREE-AI and the CERT-In Directions to
+ * provisions of the EU AI Act, India's DPDP Act and Rules, RBI FREE-AI, the CERT-In Directions and SOC 2 to
  * what this deployment records, with a SHA-256 of the evidence so a copy can be checked later.
  */
 import { createHash } from 'node:crypto';

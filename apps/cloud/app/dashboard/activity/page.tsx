@@ -9,6 +9,8 @@ import { workspaceTier } from '@/lib/billing/workspace-tier';
 import { judgePending, shadowSummary, shadowVerdictsFor, type ShadowSummary } from '@/lib/growth/shadow';
 import { userCanOperateOrg } from '@/lib/org-rbac';
 import { ShadowPanel } from '@/components/dashboard/ShadowPanel';
+import { ForesightShadowPanel } from '@/components/dashboard/ForesightShadowPanel';
+import { foresightShadowSummary, judgeForesightPending, type ForesightShadowSummary } from '@/lib/growth/foresight-shadow';
 
 export const dynamic = 'force-dynamic';
 
@@ -45,6 +47,12 @@ export default async function ActivityPage() {
     shadow = await shadowSummary(owner);
   } catch {
     shadow = null;
+  }
+  // Foresight-L on free workspaces (paid plans run it for real): one bounded batch, then summarise.
+  let foresight: ForesightShadowSummary | null = null;
+  if (shadow?.enabled && owner.tier === 'free') {
+    await judgeForesightPending(owner, { max: 16 }).catch(() => null);
+    foresight = await foresightShadowSummary(owner).catch(() => null);
   }
   const shadowById = shadow?.enabled && events ? await shadowVerdictsFor(orgId, events.map((e) => e.id)).catch(() => null) : null;
 
@@ -145,6 +153,7 @@ export default async function ActivityPage() {
         </section>
 
         <ShadowPanel summary={shadow} canOperate={userCanOperateOrg(ctx.membership)} />
+        {foresight ? <ForesightShadowPanel summary={foresight} /> : null}
 
         <section className="panel" aria-labelledby="events">
           <div className="panel__head">

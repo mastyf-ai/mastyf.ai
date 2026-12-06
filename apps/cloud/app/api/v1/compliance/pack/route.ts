@@ -1,5 +1,5 @@
 /**
- * GET /api/v1/compliance/pack?format=html|json&framework=all|eu-ai-act,dpdp,rbi-free-ai,cert-in
+ * GET /api/v1/compliance/pack?format=html|json&framework=all|eu-ai-act,dpdp,rbi-free-ai,cert-in,soc2
  * The workspace compliance evidence pack (Team and Enterprise), for the signed-in workspace.
  */
 import { NextResponse } from 'next/server';
