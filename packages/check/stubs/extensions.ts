@@ -11,6 +11,8 @@ export function recordToolOutput(_o: unknown): void {}
 export function checkToolCall(_c: unknown): null { return null; }
 export function checkDataFlow(_c: unknown): null { return null; }
 export function activeRequestClassifier(): null { return null; }
+export function hasToolCallJudge(): boolean { return false; }
+export async function judgeToolCall(_c: unknown): Promise<null> { return null; }
 
 /** Marks this as the free service's stand-in (checked by the tests). */
 export const __mastyfCheckStub = true;

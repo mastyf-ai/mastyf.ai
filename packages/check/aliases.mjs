@@ -16,6 +16,7 @@ export const STUBBED = {
   [norm(resolve(src, 'extensions/index'))]: stub('extensions.ts'),
   [norm(resolve(src, 'license/license-client'))]: stub('license-client.ts'),
   [norm(resolve(src, 'proxy/semantic-proxy-hooks'))]: stub('semantic-proxy-hooks.ts'),
+  [norm(resolve(src, 'growth/damage-map'))]: stub('damage-map.ts'),
 };
 
 /** Resolves an import (with or without .js/.ts) to its stub, or null. */
