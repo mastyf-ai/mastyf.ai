@@ -55,6 +55,16 @@ export interface RequestVerdict {
   reasoning: string;
 }
 
+/** One tool call every local layer has allowed, for a final (possibly remote) judgement. */
+export interface JudgeCall {
+  sessionKey: string;
+  serverName: string;
+  toolName: string;
+  arguments?: Record<string, unknown>;
+  toolDescription?: string;
+  userRequest?: string;
+}
+
 export interface RequestClassifier {
   /** Whether it should decide calls in place of the LLM. */
   enabled(): boolean;
@@ -76,6 +86,11 @@ export interface ProxyExtension {
   checkDataFlow?(check: FlowCheck): ExtensionBlock | null;
   recordToolOutput?(output: ToolOutput): void;
   requestClassifier?: RequestClassifier;
+  /**
+   * Last check before a call runs, after every local layer allowed it. May be slow (a network call);
+   * it should resolve null rather than throw when it cannot decide.
+   */
+  judgeToolCall?(call: JudgeCall): Promise<ExtensionBlock | null>;
 }
 
 /** What the proxy lends an extension. */
@@ -102,6 +117,11 @@ export async function loadExtensions(program: Command, specs = process.env['MAST
     deobfuscateRecursive,
     defaultControlPlaneUrl,
   };
+  // Built in, switched on by their own settings (not by MASTYF_AI_EXTENSIONS).
+  for (const builtin of await builtinExtensions(host)) {
+    builtin.registerCommands?.(program);
+    extensions.push(builtin);
+  }
   for (const spec of specs.split(',').map((s) => s.trim()).filter(Boolean)) {
     try {
       const mod = (await import(moduleUrl(spec))) as { createExtension: (h: ExtensionHost) => ProxyExtension };
@@ -175,6 +195,31 @@ export function checkToolCall(context: CallContext): ExtensionBlock | null {
 
 export function checkDataFlow(check: FlowCheck): ExtensionBlock | null {
   return firstBlock((e) => e.checkDataFlow?.(check));
+}
+
+async function builtinExtensions(host: ExtensionHost): Promise<ProxyExtension[]> {
+  const out: ProxyExtension[] = [];
+  const { foresightConfigured, createForesightExtension } = await import('./foresight.js');
+  if (foresightConfigured()) out.push(createForesightExtension(host));
+  return out;
+}
+
+/** The first block from any extension's final judgement, in order; a judge that throws is skipped. */
+export async function judgeToolCall(call: JudgeCall): Promise<ExtensionBlock | null> {
+  for (const extension of extensions) {
+    if (!extension.judgeToolCall) continue;
+    try {
+      const block = await extension.judgeToolCall(call);
+      if (block) return block;
+    } catch (err) {
+      Logger.warn(`[extensions] ${extension.name} judgeToolCall failed: ${err instanceof Error ? err.message : String(err)}`);
+    }
+  }
+  return null;
+}
+
+export function hasToolCallJudge(): boolean {
+  return extensions.some((e) => typeof e.judgeToolCall === 'function');
 }
 
 export function activeRequestClassifier(): RequestClassifier | null {

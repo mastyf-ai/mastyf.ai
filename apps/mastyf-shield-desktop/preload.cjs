@@ -22,5 +22,11 @@ contextBridge.exposeInMainWorld('mastyfShield', {
   unprotectAgent: (clientId, options) => ipcRenderer.invoke('shield:unprotect-agent', clientId, options),
   protectAllAgents: (options) => ipcRenderer.invoke('shield:protect-all-agents', options),
   cliHandoffStatus: () => ipcRenderer.invoke('shield:cli-handoff-status'),
+  foresightStatus: () => ipcRenderer.invoke('shield:foresight-status'),
+  foresightUsePlanKey: (opts) => ipcRenderer.invoke('shield:foresight-use-plan-key', opts),
+  foresightSave: (opts) => ipcRenderer.invoke('shield:foresight-save', opts),
+  foresightSetMode: (mode) => ipcRenderer.invoke('shield:foresight-set-mode', mode),
+  foresightClear: () => ipcRenderer.invoke('shield:foresight-clear'),
+  openForesight: () => ipcRenderer.invoke('shield:open-foresight'),
   cliHandoff: () => ipcRenderer.invoke('shield:cli-handoff'),
 });

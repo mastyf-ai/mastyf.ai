@@ -11,7 +11,7 @@
 
 'use strict';
 
-const { app, BrowserWindow, ipcMain, shell, dialog, Menu, session } = require('electron');
+const { app, BrowserWindow, ipcMain, shell, dialog, Menu, session, safeStorage } = require('electron');
 const { spawn } = require('node:child_process');
 const {
   createWriteStream,
@@ -33,6 +33,7 @@ const { resolveStackLayout, evaluatePackagedStack } = require('./resolve-stack.c
 const licenseLocal = require('./license-local.cjs');
 const agentDiscovery = require('./agent-auto-discovery.cjs');
 const cliHandoff = require('./cli-handoff.cjs');
+const foresightSettings = require('./foresight-settings.cjs');
 
 if (app.isPackaged) {
   app.setName('Mastyf Shield');
@@ -211,6 +212,8 @@ function childStackEnv() {
     MASTYF_AI_PACKAGED: app.isPackaged ? 'true' : '',
     MASTYF_AI_FLEET_MODE: process.env.MASTYF_AI_FLEET_MODE || 'false',
     MASTYF_AI_FLEET_CHILD: process.env.MASTYF_AI_FLEET_CHILD || 'true',
+    // Foresight-L: on only with a key saved in Shield (Foresight-L window); see foresight-settings.cjs.
+    ...foresightSettings.envFor(foresightSettings.read(app.getPath('userData'), safeStorage)),
   };
   if (app.isPackaged) {
     env.MASTYF_AI_CI_BYPASS_LICENSE = '';
@@ -1022,6 +1025,12 @@ function buildAppMenu() {
       label: 'Agents',
       submenu: [
         {
+          label: 'Foresight-L…',
+          accelerator: 'CmdOrCtrl+Shift+F',
+          click: () => openForesightWindow(),
+        },
+        { type: 'separator' },
+        {
           label: 'Scan & Auto-Discover Agents',
           accelerator: 'CmdOrCtrl+Shift+A',
           click: async () => {
@@ -1468,6 +1477,85 @@ async function checkCliHandoff() {
   }
 }
 
+// ---- Foresight-L --------------------------------------------------------------------------------
+
+let foresightWindow = null;
+
+function openForesightWindow() {
+  if (foresightWindow && !foresightWindow.isDestroyed()) {
+    foresightWindow.focus();
+    return;
+  }
+  foresightWindow = new BrowserWindow({
+    width: 560,
+    height: 620,
+    title: 'Foresight-L',
+    parent: mainWindow && !mainWindow.isDestroyed() ? mainWindow : undefined,
+    webPreferences: { preload: join(__dirname, 'preload.cjs'), contextIsolation: true, nodeIntegration: false, sandbox: true },
+  });
+  void foresightWindow.loadFile(join(__dirname, 'foresight-settings.html'));
+}
+
+/** The engine reads Foresight-L settings at start, so restart it after a change. */
+function restartEngineForForesight() {
+  if (!bffChild) return;
+  stopChild(bffChild);
+  bffChild = null;
+  setTimeout(() => startBff(), 500);
+}
+
+function foresightStatus() {
+  const s = foresightSettings.read(app.getPath('userData'), safeStorage);
+  return s ? { configured: true, mode: s.mode, keyPrefix: s.key.slice(0, 10), source: s.source, plan: s.plan, url: s.url } : { configured: false };
+}
+
+function registerForesightIpc() {
+  const userData = () => app.getPath('userData');
+  ipcMain.handle('shield:foresight-status', async () => {
+    const st = foresightStatus();
+    if (!st.configured) return st;
+    const s = foresightSettings.read(userData(), safeStorage);
+    return { ...st, usage: await foresightSettings.usage({ key: s.key, url: s.url }) };
+  });
+  ipcMain.handle('shield:foresight-use-plan-key', async (_evt, opts) => {
+    const license = evaluateStoredLicense();
+    const r = await foresightSettings.fetchPlanKey({
+      site: process.env.MASTYF_SHIELD_SITE_URL || 'https://www.mastyf.ai',
+      licenseKey: license.ok ? license.record && license.record.token : null,
+      device: currentMachineId(),
+    });
+    if (!r.ok) return r;
+    foresightSettings.write(userData(), safeStorage, { key: r.key, url: r.url, plan: r.plan, source: 'plan', mode: opts && opts.mode });
+    restartEngineForForesight();
+    return { ok: true };
+  });
+  ipcMain.handle('shield:foresight-save', async (_evt, opts) => {
+    const key = String((opts && opts.key) || '').trim();
+    if (!key.startsWith('fsk_')) return { ok: false, error: 'A Foresight-L key starts with fsk_.' };
+    const check = await foresightSettings.usage({ key });
+    if (!check.ok && check.status === 401) return { ok: false, error: 'That key was not accepted by the Foresight-L API.' };
+    foresightSettings.write(userData(), safeStorage, { key, source: 'manual', mode: opts && opts.mode });
+    restartEngineForForesight();
+    return { ok: true };
+  });
+  ipcMain.handle('shield:foresight-set-mode', async (_evt, mode) => {
+    const s = foresightSettings.read(userData(), safeStorage);
+    if (!s) return { ok: true };
+    foresightSettings.write(userData(), safeStorage, { ...s, mode });
+    restartEngineForForesight();
+    return { ok: true };
+  });
+  ipcMain.handle('shield:open-foresight', async () => {
+    openForesightWindow();
+    return { ok: true };
+  });
+  ipcMain.handle('shield:foresight-clear', async () => {
+    foresightSettings.clear(userData());
+    restartEngineForForesight();
+    return { ok: true };
+  });
+}
+
 function startCliHandoffWatch() {
   void checkCliHandoff();
   // `mastyf-ai shield handoff` while Shield runs: picked up within a few seconds.
@@ -1485,6 +1573,7 @@ app.whenReady().then(async () => {
   refreshRuntimeEndpoints();
   installLocalDashboardAuth();
   registerIpc();
+  registerForesightIpc();
   buildAppMenu();
 
   if (app.isPackaged) {

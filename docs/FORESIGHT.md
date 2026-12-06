@@ -1,0 +1,50 @@
+# Foresight-L consequence checks
+
+Mastyf's local layers (policy, pre-guard, hooks, semantic gates) decide most tool calls on your machine.
+**Foresight-L** adds one more check after all of them have allowed a call. Mastyf's hosted model predicts what the call is likely to do (move money, grant access, delete data, send secrets outside) and whether it should run. It catches harmful actions that look ordinary as text.
+
+Developer Pro includes 50,000 decisions a month and Team 1,000,000; Enterprise has no monthly limit. Your key is on the **Foresight-L** page of the mastyf.ai dashboard as soon as the workspace is on a paid plan.
+
+## Off by default
+
+Nothing is sent until a key is set. When it is on, each checked call sends:
+
+- the tool name and its arguments;
+- the tool description, if known;
+- the earlier allowed calls in the same session.
+
+Mastyf stores decision metadata (time, tool name, verdict), not arguments, unless your plan includes managed adaptation and you opt in. Every decision comes back with a signed, hash-chained receipt. The receipt commits to the input by salted hash only.
+
+## Turn it on
+
+| Where | How |
+|---|---|
+| Mastyf Shield | **Agents → Foresight-L…** → *Use my plan's key*. Start in shadow mode, then switch to enforce. |
+| Open-source CLI | `mastyf-ai login --key <workspace key>`, then `mastyf-ai foresight connect`, then restart your agents. |
+| Anything else | `POST https://api.mastyf.ai/v1/judge` with `Authorization: Bearer fsk_…` before each tool call. |
+
+```bash
+mastyf-ai foresight connect            # shadow mode: logs verdicts, never blocks
+mastyf-ai foresight status             # mode, and this month's usage
+mastyf-ai foresight mode enforce       # stop what Foresight-L blocks
+mastyf-ai foresight off                # remove the key from this machine
+```
+
+The key is saved in `~/.mastyf-ai/foresight.json` (mode 0600). Every Mastyf proxy on the machine reads that file, including the ones Shield puts in front of your agents. Environment variables override it:
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `MASTYF_FORESIGHT_KEY` | (none, so off) | API key |
+| `MASTYF_FORESIGHT_MODE` | `shadow` | `shadow` only logs; `enforce` stops calls Foresight-L blocks |
+| `MASTYF_FORESIGHT_PROFILE` | `mcp` | `mcp`, `api` (REST/SaaS) or `system` (shell, git, identity, storage, mail) |
+| `MASTYF_FORESIGHT_REVIEW` | `block` | What a `review` verdict does under `enforce`: `block` or `allow` |
+| `MASTYF_FORESIGHT_FAIL` | `open` | If the API cannot be reached: `open` lets the call through, `closed` blocks it |
+| `MASTYF_FORESIGHT_TIMEOUT_MS` | `1500` | Per-check timeout |
+| `MASTYF_FORESIGHT_URL` | `https://api.mastyf.ai` | API endpoint (private deployments; https or localhost only) |
+| `MASTYF_FORESIGHT_DISABLE` | unset | `1` turns it off even when a key is saved |
+
+A blocked call never reaches the tool. The agent receives the reason, for example `Foresight-L block (critical): deletes data; runs shell commands. Decision dec_…`, and the block is logged with rule `foresight-l:block`. Decisions (without arguments) are also listed in `~/.mastyf-ai/foresight-decisions.jsonl`.
+
+## Speed
+
+The shared API runs on CPU servers: about 0.4–1 s per decision. That's fine in shadow mode, where nothing waits on it. Enterprise runs on dedicated GPUs at about 20 ms per decision, fast enough to sit inline in front of every call.

@@ -421,6 +421,33 @@
   overflow-wrap: anywhere;
 }
 
+/* Foresight-L page. */
+.fs-key {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.fs-key__value {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  overflow-wrap: anywhere;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--line, rgba(127, 127, 127, 0.3));
+  border-radius: 8px;
+}
+
+.fs-key__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.fs-steps {
+  margin: 0;
+  padding-left: 1.2rem;
+  display: grid;
+  gap: 0.6rem;
+}
+
 /* Protocol X shadow verdicts on the Activity page. */
 .shadow-tag {
   color: var(--warn, #d97706);

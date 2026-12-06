@@ -1,0 +1,240 @@
+/**
+ * Foresight-L for paying workspaces. A workspace on a paid plan (or a Shield buyer) gets a tenant on
+ * the hosted Foresight-L API with a plan matching its own, and an API key. The key is stored
+ * encrypted so the dashboard can show it and the Shield app can fetch it; plan changes and lapses
+ * are pushed to the API. Talks to the API's provisioning endpoints with FORESIGHT_ADMIN_TOKEN.
+ */
+import { createCipheriv, createDecipheriv, createHash, randomBytes } from 'node:crypto';
+import { sql } from 'drizzle-orm';
+import { getDb } from '@/lib/db';
+import { rowsOf } from '@/lib/dashboard-shared';
+import { ensureForesightSchema } from './schema';
+import { recordFunnel } from '@/lib/growth/funnel';
+
+export type ForesightPlan = 'developer' | 'team' | 'business' | 'enterprise';
+
+/** Workspace tier → Foresight-L API plan (monthly decisions: 50k, 1M, 10M, unlimited). Free: none. */
+export function foresightPlanFor(tier: string | null | undefined): ForesightPlan | null {
+  switch ((tier ?? '').toLowerCase()) {
+    case 'pro':
+      return 'developer';
+    case 'team':
+      return 'team';
+    case 'business':
+      return 'business';
+    case 'enterprise':
+      return 'enterprise';
+    default:
+      return null;
+  }
+}
+
+export const PLAN_QUOTA: Record<ForesightPlan | 'trial', number> = {
+  trial: 10_000,
+  developer: 50_000,
+  team: 1_000_000,
+  business: 10_000_000,
+  enterprise: 1_000_000_000_000,
+};
+
+export function foresightApiUrl(env: NodeJS.ProcessEnv = process.env): string {
+  return (env.FORESIGHT_API_URL?.trim() || 'https://api.mastyf.ai').replace(/\/+$/, '');
+}
+
+export function foresightConfigured(env: NodeJS.ProcessEnv = process.env): boolean {
+  return (env.FORESIGHT_ADMIN_TOKEN?.trim().length ?? 0) >= 32 && Boolean(keySecret(env));
+}
+
+// ---- key encryption at rest (AES-256-GCM) ------------------------------------------------------
+
+function keySecret(env: NodeJS.ProcessEnv = process.env): Buffer | null {
+  const s = env.FORESIGHT_KEY_SECRET?.trim() || env.AUTH_SECRET?.trim();
+  return s ? createHash('sha256').update(`foresight-key:${s}`).digest() : null;
+}
+
+export function sealKey(plain: string, env: NodeJS.ProcessEnv = process.env): string {
+  const k = keySecret(env);
+  if (!k) throw new Error('FORESIGHT_KEY_SECRET is not set');
+  const iv = randomBytes(12);
+  const c = createCipheriv('aes-256-gcm', k, iv);
+  const body = Buffer.concat([c.update(plain, 'utf8'), c.final()]);
+  return `v1.${iv.toString('base64url')}.${c.getAuthTag().toString('base64url')}.${body.toString('base64url')}`;
+}
+
+export function openKey(sealed: string, env: NodeJS.ProcessEnv = process.env): string | null {
+  const k = keySecret(env);
+  const [v, iv, tag, body] = sealed.split('.');
+  if (!k || v !== 'v1' || !iv || !tag || !body) return null;
+  try {
+    const d = createDecipheriv('aes-256-gcm', k, Buffer.from(iv, 'base64url'));
+    d.setAuthTag(Buffer.from(tag, 'base64url'));
+    return Buffer.concat([d.update(Buffer.from(body, 'base64url')), d.final()]).toString('utf8');
+  } catch {
+    return null;
+  }
+}
+
+// ---- the API's provisioning endpoints --------------------------------------------------------
+
+type TenantView = { tenant: string; plan: string; quota: number; status: string; expires: number | null; key?: string; usage?: { month: string; used: number; quota: number; last_30_days?: Record<string, number> } };
+
+export type AdminFetch = (path: string, init?: { method?: string; body?: unknown }) => Promise<{ status: number; body: unknown }>;
+
+export function adminFetch(env: NodeJS.ProcessEnv = process.env, fetchImpl: typeof fetch = fetch): AdminFetch {
+  return async (path, init = {}) => {
+    const res = await fetchImpl(`${foresightApiUrl(env)}${path}`, {
+      method: init.method ?? (init.body ? 'POST' : 'GET'),
+      headers: { authorization: `Bearer ${env.FORESIGHT_ADMIN_TOKEN ?? ''}`, 'content-type': 'application/json' },
+      body: init.body ? JSON.stringify(init.body) : undefined,
+      signal: AbortSignal.timeout(10_000),
+    });
+    let body: unknown = null;
+    try {
+      body = await res.json();
+    } catch {
+      body = null;
+    }
+    return { status: res.status, body };
+  };
+}
+
+// ---- accounts -------------------------------------------------------------------------------------
+
+export type ForesightAccount = {
+  ownerId: string;
+  tenantId: string;
+  plan: string;
+  status: 'active' | 'suspended';
+  keyPrefix: string | null;
+  hasKey: boolean;
+  updatedAt: string;
+};
+
+type Row = { owner_id: string; tenant_id: string; plan: string; status: string; key_enc: string | null; key_prefix: string | null; updated_at: string | Date };
+
+const view = (r: Row): ForesightAccount => ({
+  ownerId: r.owner_id,
+  tenantId: r.tenant_id,
+  plan: r.plan,
+  status: r.status === 'suspended' ? 'suspended' : 'active',
+  keyPrefix: r.key_prefix,
+  hasKey: Boolean(r.key_enc),
+  updatedAt: new Date(r.updated_at).toISOString(),
+});
+
+async function row(ownerId: string): Promise<Row | null> {
+  await ensureForesightSchema();
+  const [r] = rowsOf<Row>(await getDb().execute(sql`SELECT * FROM foresight_accounts WHERE owner_id = ${ownerId}`));
+  return r ?? null;
+}
+
+export async function foresightAccount(ownerId: string): Promise<ForesightAccount | null> {
+  const r = await row(ownerId);
+  return r ? view(r) : null;
+}
+
+async function saveKey(ownerId: string, tenantId: string, plan: string, key: string): Promise<void> {
+  await getDb().execute(sql`
+    INSERT INTO foresight_accounts (owner_id, tenant_id, plan, status, key_enc, key_prefix)
+    VALUES (${ownerId}, ${tenantId}, ${plan}, 'active', ${sealKey(key)}, ${key.slice(0, 10)})
+    ON CONFLICT (owner_id) DO UPDATE SET tenant_id = EXCLUDED.tenant_id, plan = EXCLUDED.plan, status = 'active',
+      key_enc = EXCLUDED.key_enc, key_prefix = EXCLUDED.key_prefix, updated_at = NOW()
+  `);
+}
+
+export type EnsureResult =
+  | { ok: true; account: ForesightAccount; created: boolean }
+  | { ok: false; reason: 'not-paid' | 'not-configured' | 'api-error'; detail?: string };
+
+/**
+ * Gives a paying owner its Foresight-L tenant and key, or brings an existing one in line with the
+ * owner's tier (plan change; suspended when the plan lapses). Safe to call on every request.
+ */
+export async function ensureForesight(
+  owner: { ownerId: string; tier: string; name: string },
+  api: AdminFetch = adminFetch(),
+): Promise<EnsureResult> {
+  const plan = foresightPlanFor(owner.tier);
+  const existing = await row(owner.ownerId);
+  if (!foresightConfigured()) return { ok: false, reason: 'not-configured' };
+
+  if (!plan) {
+    if (existing && existing.status !== 'suspended') {
+      const r = await api(`/admin/v1/tenants/${encodeURIComponent(owner.ownerId)}`, { method: 'PATCH', body: { status: 'suspended' } });
+      if (r.status === 200 || r.status === 404) {
+        await getDb().execute(sql`UPDATE foresight_accounts SET status = 'suspended', updated_at = NOW() WHERE owner_id = ${owner.ownerId}`);
+      }
+    }
+    return { ok: false, reason: 'not-paid' };
+  }
+
+  if (existing && existing.key_enc && existing.plan === plan && existing.status === 'active') {
+    return { ok: true, account: view(existing), created: false };
+  }
+
+  if (existing) {
+    const r = await api(`/admin/v1/tenants/${encodeURIComponent(owner.ownerId)}`, { method: 'PATCH', body: { plan, status: 'active' } });
+    if (r.status === 200) {
+      await getDb().execute(sql`UPDATE foresight_accounts SET plan = ${plan}, status = 'active', updated_at = NOW() WHERE owner_id = ${owner.ownerId}`);
+      if (existing.key_enc) return { ok: true, account: view((await row(owner.ownerId))!), created: false };
+      return rotateForesightKey(owner.ownerId, api);
+    }
+    if (r.status !== 404) return { ok: false, reason: 'api-error', detail: `PATCH ${r.status}` };
+  }
+
+  const r = await api('/admin/v1/tenants', { body: { external_id: owner.ownerId, name: owner.name.slice(0, 200) || owner.ownerId, plan } });
+  if (r.status !== 200) return { ok: false, reason: 'api-error', detail: `POST ${r.status}` };
+  const t = r.body as TenantView;
+  if (t.key) {
+    await saveKey(owner.ownerId, t.tenant, plan, t.key);
+  } else {
+    // The API already had this workspace (an earlier attempt that lost its key): issue a fresh key.
+    await getDb().execute(sql`
+      INSERT INTO foresight_accounts (owner_id, tenant_id, plan, status) VALUES (${owner.ownerId}, ${t.tenant}, ${plan}, 'active')
+      ON CONFLICT (owner_id) DO UPDATE SET tenant_id = EXCLUDED.tenant_id, plan = EXCLUDED.plan, status = 'active', updated_at = NOW()
+    `);
+    const rotated = await rotateForesightKey(owner.ownerId, api);
+    if (!rotated.ok) return rotated;
+  }
+  await recordFunnel({ subject: `owner:${owner.ownerId}`, stage: 'foresight_key', ownerId: owner.ownerId });
+  return { ok: true, account: view((await row(owner.ownerId))!), created: true };
+}
+
+/** Revokes the owner's keys on the API and stores the new one. */
+export async function rotateForesightKey(ownerId: string, api: AdminFetch = adminFetch()): Promise<EnsureResult> {
+  const r = await api(`/admin/v1/tenants/${encodeURIComponent(ownerId)}/keys`, { method: 'POST', body: {} });
+  if (r.status !== 200) return { ok: false, reason: 'api-error', detail: `rotate ${r.status}` };
+  const t = r.body as TenantView;
+  if (!t.key) return { ok: false, reason: 'api-error', detail: 'no key returned' };
+  await saveKey(ownerId, t.tenant, t.plan, t.key);
+  return { ok: true, account: view((await row(ownerId))!), created: false };
+}
+
+/** The stored key in clear, for its owner only. */
+export async function revealForesightKey(ownerId: string): Promise<string | null> {
+  const r = await row(ownerId);
+  return r?.key_enc && r.status === 'active' ? openKey(r.key_enc) : null;
+}
+
+export async function foresightUsage(ownerId: string, api: AdminFetch = adminFetch()): Promise<TenantView['usage'] | null> {
+  if (!foresightConfigured()) return null;
+  try {
+    const r = await api(`/admin/v1/tenants/${encodeURIComponent(ownerId)}`);
+    return r.status === 200 ? ((r.body as TenantView).usage ?? null) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** After a payment (or any plan change) for a workspace: bring its Foresight-L tenant in line. Best effort. */
+export async function syncForesightForOrg(orgId: string): Promise<void> {
+  try {
+    const { workspaceTier } = await import('@/lib/billing/workspace-tier');
+    const tier = await workspaceTier(orgId);
+    const [org] = rowsOf<{ name: string }>(await getDb().execute(sql`SELECT name FROM organizations WHERE id = ${orgId}`));
+    const r = await ensureForesight({ ownerId: orgId, tier, name: org?.name ?? orgId });
+    if (!r.ok && r.reason === 'api-error') console.error(`[foresight] could not sync workspace: ${r.detail ?? ''}`);
+  } catch (err) {
+    console.error('[foresight] sync failed', String(err).slice(0, 200));
+  }
+}

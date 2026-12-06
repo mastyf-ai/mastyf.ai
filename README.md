@@ -498,6 +498,7 @@ These commands work on the free engine and show what the hosted layers add, usin
 | `mastyf-ai shadow on` / `status` | What Protocol X would have stopped among calls your rules allowed, judged after the fact; never blocks. Free for 500 calls a month | Nothing new: it judges the redacted activity `connect --key` already uploads |
 | `mastyf-ai weekly-report --open` | One HTML page for the week (print it to PDF): activity, servers, worst case, and what each paid layer adds | Nothing, except the Certified and shadow lookups above |
 | `mastyf-ai compliance --open` | Evidence pack: EU AI Act, India's DPDP Act and Rules, RBI FREE-AI and CERT-In Directions, provision by provision, against what this deployment records, with the gaps and how to close them | Nothing |
+| `mastyf-ai foresight connect` / `status` / `mode enforce` | Foresight-L, the hosted consequence model, as the last check before each call (paid plans; see [docs/FORESIGHT.md](docs/FORESIGHT.md)) | When on: each checked call, after your rules allowed it |
 | `mastyf-ai ci-check --base origin/main` | Pull request comment for MCP configs a change adds or edits; also as a [GitHub Action](.github/actions/mastyf-pr-check) | Package names only |
 | `mastyf-ai shield status` / `handoff` | Whether the Shield app is installed, who protects each server, and handing the CLI's servers to Shield | Nothing |
 
