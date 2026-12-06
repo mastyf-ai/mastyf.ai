@@ -1,9 +1,10 @@
-import { NextResponse } from 'next/server';
+import { after, NextResponse } from 'next/server';
 import { parseEventBatch, retentionDays } from '@/lib/activity/event-batch';
 import { insertEvents, listEvents, pruneEvents } from '@/lib/activity/events-db';
 import { ownerForRequest } from '@/lib/activity/owner';
 import { normalizeEmail } from '@/lib/billing/workspace-seats';
 import { checkEventsRateLimit } from '@/lib/rate-limit';
+import { judgePending } from '@/lib/growth/shadow';
 
 export const dynamic = 'force-dynamic';
 
@@ -44,10 +45,20 @@ export async function POST(request: Request) {
   try {
     const stored = await insertEvents(found.owner, batch.instanceId, batch.events);
     await pruneEvents(found.owner);
+    if (stored > 0) scheduleShadow(found.owner);
     return NextResponse.json({ stored, keptDays: retentionDays(found.owner.tier) }, { headers: NO_STORE });
   } catch {
     console.error('[events] could not store a batch');
     return NextResponse.json({ error: 'Could not store the records. Try again.' }, { status: 503, headers: NO_STORE });
+  }
+}
+
+/** After the response: shadow verdicts for the new calls, when this workspace switched them on. */
+function scheduleShadow(owner: Parameters<typeof judgePending>[0]): void {
+  try {
+    after(() => judgePending(owner, { budgetMs: 20_000, max: 50 }).then(() => undefined, () => undefined));
+  } catch {
+    /* outside a request (tests): the next summary read judges them instead */
   }
 }
 

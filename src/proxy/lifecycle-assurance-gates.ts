@@ -11,6 +11,7 @@ import {
   evaluateToolRegistrationGate,
   registerToolsFromList,
 } from './tool-registration-gate.js';
+import { recordToolList } from '../growth/damage-map.js';
 
 export interface LifecycleGateResult {
   block: boolean;
@@ -77,4 +78,5 @@ export function onToolsListObserved(
 ): void {
   registerToolsFromList(serverName, tools);
   observeToolList(serverName, tools);
+  recordToolList(serverName, tools); // local only: feeds `mastyf-ai damage` and the weekly report
 }

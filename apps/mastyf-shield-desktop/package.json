@@ -37,6 +37,7 @@
       "main.cjs",
       "preload.cjs",
       "agent-auto-discovery.cjs",
+      "cli-handoff.cjs",
       "resolve-appliance-homes.cjs",
       "resolve-appliance-ports.cjs",
       "resolve-stack.cjs",

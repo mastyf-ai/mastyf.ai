@@ -32,6 +32,7 @@ const { resolveAppliancePorts, evaluateForeignStack } = require('./resolve-appli
 const { resolveStackLayout, evaluatePackagedStack } = require('./resolve-stack.cjs');
 const licenseLocal = require('./license-local.cjs');
 const agentDiscovery = require('./agent-auto-discovery.cjs');
+const cliHandoff = require('./cli-handoff.cjs');
 
 if (app.isPackaged) {
   app.setName('Mastyf Shield');
@@ -1398,9 +1399,89 @@ function registerIpc() {
   ipcMain.handle('shield:protect-all-agents', async (_evt, opts) =>
     agentDiscovery.protectAllAgents({ repoRoot: REPO_ROOT, ...(opts || {}) }),
   );
+  ipcMain.handle('shield:cli-handoff-status', async () => ({
+    cliServers: agentDiscovery.findCliWrapped({ home: homedir() }),
+    requested: cliHandoff.handoffRequested(homedir()),
+    decision: cliHandoff.readDecision(app.getPath('userData')),
+  }));
+  ipcMain.handle('shield:cli-handoff', async () => {
+    // The user asked from the UI: same as a request from the CLI, no second question.
+    const home = homedir();
+    agentDiscovery.adoptCliServers({ home, repoRoot: REPO_ROOT });
+    const history = cliHandoff.importCliHistory({ home, shieldHistoryDb: applianceHomes().historyDb });
+    cliHandoff.writeDecision(app.getPath('userData'), 'moved');
+    return { ok: true, history };
+  });
+}
+
+// ---- the open-source CLI on the same machine --------------------------------------------------
+
+let handoffTimer = null;
+let handoffBusy = false;
+
+/** Takes over the servers the CLI protects: at once when asked from the CLI, else after asking once. */
+async function checkCliHandoff() {
+  if (handoffBusy) return;
+  handoffBusy = true;
+  try {
+    const result = await cliHandoff.runHandoff({
+      home: homedir(),
+      userData: app.getPath('userData'),
+      repoRoot: REPO_ROOT,
+      shieldHistoryDb: applianceHomes().historyDb,
+      ask: async ({ count, servers }) => {
+        const win = BrowserWindow.getAllWindows()[0];
+        const opts = {
+          type: 'question',
+          buttons: ['Move to Shield', 'Not now'],
+          defaultId: 0,
+          cancelId: 1,
+          title: 'Mastyf Shield',
+          message: `Move ${count} MCP server${count === 1 ? '' : 's'} to Shield?`,
+          detail:
+            `The open-source Mastyf CLI protects ${servers.slice(0, 6).join(', ')}${servers.length > 6 ? ', …' : ''} on this machine. ` +
+            'Shield can take them over so one app protects every agent. Your CLI key and history come along; restart your agents afterwards.',
+        };
+        const { response } = win ? await dialog.showMessageBox(win, opts) : await dialog.showMessageBox(opts);
+        return response === 0 ? 'move' : 'later';
+      },
+    });
+    if (result.action === 'moved') {
+      const n = result.adopted.length;
+      const win = BrowserWindow.getAllWindows()[0];
+      const opts = {
+        type: 'info',
+        title: 'Mastyf Shield',
+        message: n ? `Shield now protects ${n} server${n === 1 ? '' : 's'} the CLI did` : 'Shield now protects this machine',
+        detail:
+          (result.skipped.length ? `${result.skipped.length} could not be moved and stay with the CLI. ` : '') +
+          (result.history && result.history.imported ? 'Your CLI history was copied into Shield. ' : '') +
+          'Restart your agents so they start through Shield.',
+      };
+      if (win) void dialog.showMessageBox(win, opts);
+      else void dialog.showMessageBox(opts);
+    }
+  } catch (err) {
+    console.error('[shield] CLI handoff failed:', err && err.message ? err.message : err);
+  } finally {
+    handoffBusy = false;
+  }
+}
+
+function startCliHandoffWatch() {
+  void checkCliHandoff();
+  // `mastyf-ai shield handoff` while Shield runs: picked up within a few seconds.
+  handoffTimer = setInterval(() => {
+    if (cliHandoff.handoffRequested(homedir())) void checkCliHandoff();
+  }, 5000);
 }
 
 app.whenReady().then(async () => {
+  cliHandoff.writePresence({
+    home: homedir(),
+    version: app.getVersion(),
+    engineVersion: cliHandoff.engineVersionOf(stackLayout().bffRoot),
+  });
   refreshRuntimeEndpoints();
   installLocalDashboardAuth();
   registerIpc();
@@ -1458,6 +1539,7 @@ app.whenReady().then(async () => {
   }
   await loadApplianceOrGate();
   startHealthMonitor();
+  startCliHandoffWatch();
 });
 
 app.on('window-all-closed', () => {
@@ -1466,6 +1548,11 @@ app.on('window-all-closed', () => {
 
 app.on('before-quit', () => {
   quitting = true;
+  if (handoffTimer) {
+    clearInterval(handoffTimer);
+    handoffTimer = null;
+  }
+  cliHandoff.clearPresence({ home: homedir() });
   if (healthMonitorTimer) {
     clearInterval(healthMonitorTimer);
     healthMonitorTimer = null;

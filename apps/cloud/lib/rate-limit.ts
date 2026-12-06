@@ -392,3 +392,19 @@ function getCertifiedWriteLimiter(): Ratelimit | null {
 export function checkCertifiedWriteRateLimit(request: NextRequest, kind: 'subscribe' | 'dispute'): Promise<RateLimitResult> {
   return limitWith(getCertifiedWriteLimiter(), `${kind}:ip:${clientIpFromRequest(request)}`);
 }
+
+let certifiedLookupLimiter: Ratelimit | null | undefined;
+
+function getCertifiedLookupLimiter(): Ratelimit | null {
+  if (certifiedLookupLimiter !== undefined) return certifiedLookupLimiter;
+  const redis = getRedis();
+  certifiedLookupLimiter = redis
+    ? new Ratelimit({ redis, limiter: Ratelimit.slidingWindow(60, '1 h'), prefix: 'mastyf-ai:cloud:certified-lookup' })
+    : null;
+  return certifiedLookupLimiter;
+}
+
+/** Batch Certified lookups (`mastyf-ai check`, the PR check), per client IP. */
+export function checkCertifiedLookupRateLimit(request: NextRequest): Promise<RateLimitResult> {
+  return limitWith(getCertifiedLookupLimiter(), `ip:${clientIpFromRequest(request)}`);
+}

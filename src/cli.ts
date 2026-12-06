@@ -467,6 +467,7 @@ program
         startProxy: opts.startProxy,
         start: opts.start,
       });
+      if (opts.apply && !opts.start) await (await import('./cli/growth-commands.js')).afterConnect();
     } catch (err: unknown) {
       console.error(chalk.red((err as Error).message));
       process.exit(1);
@@ -599,10 +600,17 @@ program
         return;
       }
       const result = connect({ home, projectRoot, nodeCommand: process.execPath, key: opts.key });
+      if (result.handedOff) {
+        console.error(chalk.yellow('Mastyf Shield protects the agents on this machine now, so connect left them alone.'));
+        console.error(chalk.dim('See who protects what: mastyf-ai shield status'));
+      }
       for (const c of result.connected) console.error(chalk.green(`${c.id}: protected ${c.wrapped.join(', ')}`));
+      for (const v of result.viaShield) console.error(chalk.dim(`${v.id}: ${v.server} is protected by Mastyf Shield`));
       for (const f of result.failed) console.error(chalk.yellow(`${f.id}: skipped, file left unchanged (${f.reason})`));
       for (const n of result.notProtected) console.error(chalk.yellow(`${n.id}: ${n.server} is NOT protected: it can\'t be routed through Mastyf AI yet`));
-      if (result.connected.length === 0 && result.failed.length === 0) {
+      if (result.handedOff) {
+        /* said above */
+      } else if (result.connected.length === 0 && result.failed.length === 0) {
         console.error(chalk.yellow('Nothing new to protect. For other agents, use: connect --print-config <name> --command "<cmd>"'));
       } else {
         console.error(chalk.dim('Restart your agent to apply. Undo any time with: disconnect'));
@@ -612,7 +620,9 @@ program
         const site = process.env.MASTYF_AI_CONTROL_PLANE_URL || 'https://www.mastyf.ai';
         const ok = await announce({ key: state.key, instanceId: state.instanceId, version, baseUrl: site, hostname: os.hostname() });
         if (!ok) console.error(chalk.yellow('Could not reach mastyf.ai; protection is on, the web page will catch up.'));
+        else void (await import('./growth/cloud.js')).reportStage('connected', { home });
       }
+      if (!result.handedOff) await (await import('./cli/growth-commands.js')).afterConnect({ home });
     } catch (err: unknown) {
       console.error(chalk.red((err as Error).message));
       process.exit(1);
@@ -1729,6 +1739,9 @@ program.action(async () => {
   }
   program.outputHelp();
 });
+
+const { registerGrowthCommands } = await import('./cli/growth-commands.js');
+registerGrowthCommands(program, cliVersion());
 
 const { loadExtensions } = await import('./extensions/index.js');
 await loadExtensions(program);

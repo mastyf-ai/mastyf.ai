@@ -21,4 +21,6 @@ contextBridge.exposeInMainWorld('mastyfShield', {
   protectAgent: (clientId, options) => ipcRenderer.invoke('shield:protect-agent', clientId, options),
   unprotectAgent: (clientId, options) => ipcRenderer.invoke('shield:unprotect-agent', clientId, options),
   protectAllAgents: (options) => ipcRenderer.invoke('shield:protect-all-agents', options),
+  cliHandoffStatus: () => ipcRenderer.invoke('shield:cli-handoff-status'),
+  cliHandoff: () => ipcRenderer.invoke('shield:cli-handoff'),
 });

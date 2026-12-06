@@ -33,7 +33,8 @@ export function buildWrappedMcpServerEntry(
 ): WrappedMcpServerEntry {
   const wrapperScript = resolveMastyfAiProxyWrapper(projectRoot);
   const proxyArgs = ['--config', singleConfigPath, '--policy', policyPath];
-  const env = extraEnv && Object.keys(extraEnv).length > 0 ? { env: extraEnv } : {};
+  // Marks the entry as the CLI's, so the Shield app (and the CLI itself) can tell who fronts it.
+  const env = { env: { ...extraEnv, MASTYF_WRAPPED_BY: 'cli' } };
 
   if (nodeCommand) {
     return {
@@ -42,7 +43,7 @@ export function buildWrappedMcpServerEntry(
       transport: 'stdio',
       type: 'stdio',
       // One proxy per server: without this, UI-managed servers get merged in and the start fails.
-      env: { ...extraEnv, MASTYF_AI_FLEET_CHILD: 'true' },
+      env: { ...extraEnv, MASTYF_AI_FLEET_CHILD: 'true', MASTYF_WRAPPED_BY: 'cli' },
     };
   }
 
