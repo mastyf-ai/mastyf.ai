@@ -21,6 +21,7 @@ import { detectShield, engineMismatch, readHandoff, requestHandoff } from '../gr
 import { tip } from '../growth/tips.js';
 import { readSavedForesight, saveForesight, savedConfigPath, foresightUrl, effectiveForesightEnv } from '../extensions/foresight.js';
 import { gatherEvidence } from '../growth/compliance/evidence.js';
+import { checkClock } from '../growth/compliance/host-checks.js';
 import { assess, FRAMEWORKS, frameworksFor, type FrameworkId } from '../growth/compliance/frameworks.js';
 import { evidenceDigest, renderCompliancePack, STATUS_LABEL } from '../growth/compliance/pack.js';
 
@@ -241,7 +242,7 @@ export function registerGrowthCommands(program: Command, version: string): void 
         site: link.baseUrl,
         logo: loadBrandMarks(),
         compliance: assess(evidence, FRAMEWORKS),
-        signedReceipts: evidence.receipts.shieldLedger.present || (evidence.receipts.cliChain.present && evidence.receipts.cliChain.valid),
+        signedReceipts: (evidence.receipts.signed.present && evidence.receipts.signed.valid) || (evidence.receipts.shield.present && evidence.receipts.shield.valid),
       });
       const out = path.resolve(opts.output ?? path.join(home, '.mastyf-ai', 'reports', `weekly-${now.toISOString().slice(0, 10)}.html`));
       fs.mkdirSync(path.dirname(out), { recursive: true });
@@ -381,7 +382,10 @@ export function registerGrowthCommands(program: Command, version: string): void 
     .option('--output <file>', 'HTML file (default ~/.mastyf-ai/reports/compliance-<date>.html)')
     .option('--json', 'Print the evidence and assessment as JSON instead')
     .option('--open', 'Open the HTML in the browser')
-    .action((opts: { framework: string; policy?: string; output?: string; json?: boolean; open?: boolean }) => {
+    .option('--offline', 'Skip the clock check against the NIC/NPL time servers (UDP 123)')
+    .option('--data-location <country>', 'Where this machine (and so its log) is, e.g. IN; used for CERT-In Direction (iv)')
+    .option('--shield-ledger <file>', "Shield's receipt ledger (default ~/.mastyf/receipts.jsonl)")
+    .action(async (opts: { framework: string; policy?: string; output?: string; json?: boolean; open?: boolean; offline?: boolean; dataLocation?: string; shieldLedger?: string }) => {
       const ids = opts.framework === 'all' ? 'all' : (opts.framework.split(',').map((x) => x.trim()) as FrameworkId[]);
       const unknown = ids === 'all' ? [] : ids.filter((id) => !FRAMEWORKS.some((f) => f.id === id));
       if (unknown.length) {
@@ -389,7 +393,15 @@ export function registerGrowthCommands(program: Command, version: string): void 
         process.exit(1);
       }
       const home = os.homedir();
-      const evidence = gatherEvidence({ servers: installedServers(home), policyPath: opts.policy ? path.resolve(opts.policy) : undefined, home });
+      const clock = await checkClock({ offline: Boolean(opts.offline) });
+      const evidence = gatherEvidence({
+        servers: installedServers(home),
+        policyPath: opts.policy ? path.resolve(opts.policy) : undefined,
+        home,
+        clock,
+        dataLocation: opts.dataLocation ?? null,
+        shieldLedger: opts.shieldLedger ? path.resolve(opts.shieldLedger) : undefined,
+      });
       const results = assess(evidence, frameworksFor(ids));
       void reportStage('compliance_pack', { home });
       if (opts.json) {

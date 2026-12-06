@@ -34,6 +34,7 @@ const ROWS: { name: string; what: string; href: string; cells: [Cell, Cell, Cell
   { name: 'Shield desktop app', what: 'Protects local agents with no code changes', href: '/download', cells: [false, true, true, true] },
   { name: 'Protocol X', what: 'Our model that spots hijacked tool calls and poisoned results', href: '/protocol-x', cells: [false, true, true, true] },
   { name: 'Control Plane', what: 'Shared policies, roles, fleet view, signed audit logs', href: '/docs/how-it-works#components', cells: [false, false, true, true] },
+  { name: 'Compliance evidence pack', what: 'EU AI Act, DPDP, RBI FREE-AI and CERT-In, provision by provision, for every machine', href: '/docs/compliance', cells: ['One machine (CLI)', 'One machine (CLI)', 'Whole workspace', 'Whole workspace'] },
   { name: 'Swarm attack tests', what: 'Recorded attacks run against your agents in CI', href: '/docs/how-it-works#components', cells: ['Community fixtures', false, true, true] },
   { name: 'Foresight-L', what: 'Forecasts what an action would do; allow, hold or block in ~20 ms on Enterprise GPUs', href: '/foresight', cells: [false, '5,000 decisions a month', '1,000,000 decisions a month', true] },
   { name: 'Authority', what: 'Caps the damage any compromised account or agent can do', href: '/authority', cells: ['Open source', false, false, true] },

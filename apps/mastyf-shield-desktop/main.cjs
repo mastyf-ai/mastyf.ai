@@ -25,7 +25,7 @@ const {
 } = require('node:fs');
 const { createHash } = require('node:crypto');
 const { homedir, hostname, userInfo } = require('node:os');
-const { join, resolve } = require('node:path');
+const { dirname, join, resolve } = require('node:path');
 const { pipeline } = require('node:stream/promises');
 const { resolveApplianceHomes, resolveAutostart } = require('./resolve-appliance-homes.cjs');
 const { resolveAppliancePorts, evaluateForeignStack } = require('./resolve-appliance-ports.cjs');
@@ -1029,6 +1029,10 @@ function buildAppMenu() {
           accelerator: 'CmdOrCtrl+Shift+F',
           click: () => openForesightWindow(),
         },
+        {
+          label: 'Compliance pack…',
+          click: () => void runCompliancePack(),
+        },
         { type: 'separator' },
         {
           label: 'Scan & Auto-Discover Agents',
@@ -1477,6 +1481,35 @@ async function checkCliHandoff() {
   }
 }
 
+// ---- Compliance pack -------------------------------------------------------------------------------
+
+/** Builds the compliance evidence pack for this machine with the bundled engine, then opens it. */
+async function runCompliancePack() {
+  const layout = stackLayout();
+  const homes = applianceHomes();
+  const out = join(app.getPath('userData'), 'reports', `compliance-${new Date().toISOString().slice(0, 10)}.html`);
+  mkdirSync(dirname(out), { recursive: true });
+  const nodeBin = layout.nodeBin || process.execPath;
+  const args = [layout.bffCli, 'compliance', '--output', out, '--shield-ledger', join(homes.mastyfHome, 'receipts.jsonl')];
+  const env = { ...process.env, ...childStackEnv(), MASTYF_NO_TIPS: '1', ...(layout.nodeBin ? {} : { ELECTRON_RUN_AS_NODE: '1' }) };
+  const code = await new Promise((resolve) => {
+    const child = spawn(nodeBin, args, { env, stdio: ['ignore', 'ignore', 'pipe'] });
+    let err = '';
+    child.stderr.on('data', (d) => { err += String(d); });
+    child.on('error', () => resolve({ ok: false, err: 'could not start the engine' }));
+    child.on('exit', (c) => resolve({ ok: c === 0, err }));
+  });
+  if (!code.ok || !existsSync(out)) {
+    const opts = { type: 'error', title: 'Mastyf Shield', message: 'Could not build the compliance pack', detail: String(code.err || '').slice(-600) };
+    const win = BrowserWindow.getAllWindows()[0];
+    if (win) await dialog.showMessageBox(win, opts);
+    else await dialog.showMessageBox(opts);
+    return { ok: false };
+  }
+  await shell.openPath(out);
+  return { ok: true, path: out };
+}
+
 // ---- Foresight-L --------------------------------------------------------------------------------
 
 let foresightWindow = null;
@@ -1545,6 +1578,7 @@ function registerForesightIpc() {
     restartEngineForForesight();
     return { ok: true };
   });
+  ipcMain.handle('shield:compliance-pack', async () => runCompliancePack());
   ipcMain.handle('shield:open-foresight', async () => {
     openForesightWindow();
     return { ok: true };

@@ -4,14 +4,14 @@
  * are summarised in plain language. This is an evidence map for an auditor's conversation, not legal
  * advice: whether a provision applies (and to whom) depends on the organisation and the use case.
  */
-import type { ComplianceEvidence } from './evidence.js';
+import type { ComplianceEvidence } from './types.js';
 
 export type FrameworkId = 'eu-ai-act' | 'dpdp' | 'rbi-free-ai' | 'cert-in';
 export type Status = 'evidenced' | 'partial' | 'gap' | 'organisational';
 
 export interface Assessment {
   status: Status;
-  /** What the evidence on this machine shows. */
+  /** What the evidence shows (this machine, or the whole workspace). */
   finding: string;
   /** What to do to close the gap, when there is one. */
   action?: string;
@@ -38,9 +38,9 @@ const days = (n: number) => `${n} day${n === 1 ? '' : 's'}`;
 /** Logs kept long enough? `need` in days. */
 function retention(e: ComplianceEvidence, need: number, label: string): Assessment {
   if (!e.log.available) {
-    return { status: 'gap', finding: 'No decision log on this machine yet.', action: 'Protect your agents (mastyf-ai connect) so every tool call is checked and logged.' };
+    return { status: 'gap', finding: `No decision log ${e.scope.kind === 'machine' ? 'on this machine' : 'in this workspace'} yet.`, action: 'Protect your agents (mastyf-ai connect, or Shield) so every tool call is checked and logged.' };
   }
-  const setting = `MASTYF_AI_RETENTION_DAYS=${e.retentionDays}`;
+  const setting = e.scope.kind === 'machine' ? `MASTYF_AI_RETENTION_DAYS=${e.retentionDays}` : 'kept by mastyf.ai on your plan';
   if (e.retentionDays < need) {
     return {
       status: 'gap',
@@ -56,16 +56,22 @@ function retention(e: ComplianceEvidence, need: number, label: string): Assessme
 }
 
 function decisionLog(e: ComplianceEvidence): Assessment {
-  if (!e.log.available) return { status: 'gap', finding: 'No decision log yet.', action: 'Run your agents through Mastyf (mastyf-ai connect).' };
-  const signed = e.receipts.shieldLedger.present || (e.receipts.cliChain.present && e.receipts.cliChain.valid);
+  if (!e.log.available) return { status: 'gap', finding: 'No decision log yet.', action: 'Run your agents through Mastyf (mastyf-ai connect, or Shield).' };
+  const base = `${e.log.total.toLocaleString('en-US')} tool calls logged with server, tool, decision and rule (${e.log.blocked.toLocaleString('en-US')} blocked) since ${e.log.oldest?.slice(0, 10)}.`;
+  const sg = e.receipts.signed;
+  const sh = e.receipts.shield;
+  if ((sg.present && !sg.valid) || (sh.present && !sh.valid)) {
+    const what = sg.present && !sg.valid ? `signed receipts (${sg.error ?? 'verification failed'})` : `Shield ledger (${sh.error ?? 'verification failed'})`;
+    return { status: 'gap', finding: `${base} The ${what} did not verify: records may have been altered or removed.`, action: 'Investigate before relying on these records; keep the files as they are for review.' };
+  }
+  const proofs: string[] = [];
+  if (sg.present) proofs.push(`${sg.receipts.toLocaleString('en-US')} signed, hash-chained receipts from ${sg.source} verified (${sg.chains} chain${sg.chains === 1 ? '' : 's'})`);
+  if (sh.present) proofs.push(`Shield's hash-chained ledger of ${sh.entries.toLocaleString('en-US')} receipts verified`);
+  if (proofs.length) return { status: 'evidenced', finding: `${base} ${proofs.join('; ')}.` };
   return {
-    status: signed ? 'evidenced' : 'partial',
-    finding:
-      `${e.log.total.toLocaleString('en-US')} tool calls logged with server, tool, decision and rule (${e.log.blocked.toLocaleString('en-US')} blocked) since ${e.log.oldest?.slice(0, 10)}.` +
-      (signed
-        ? ` Decisions are also recorded as signed, hash-chained receipts (${e.receipts.shieldLedger.entries || e.receipts.cliChain.length} so far).`
-        : ' The log is not signed, so it does not by itself prove it was not altered.'),
-    action: signed ? undefined : 'Signed, tamper-evident receipts for every decision come with Mastyf Shield.',
+    status: 'partial',
+    finding: `${base} No signed receipts yet, so the log alone does not prove it was not altered.`,
+    action: e.scope.kind === 'machine' ? 'Update the Mastyf CLI: it now signs a receipt for every decision.' : 'Turn on Foresight-L (signed receipt per decision) or run Shield, whose ledger is hash-chained.',
   };
 }
 
@@ -97,12 +103,17 @@ function humanOversight(e: ComplianceEvidence): Assessment {
 }
 
 function minimisation(e: ComplianceEvidence): Assessment {
+  const enc = e.redaction.encryptedAtRest;
   return {
-    status: e.redaction.encryptedAtRest ? 'evidenced' : 'partial',
+    status: enc ? 'evidenced' : 'partial',
     finding:
-      'Secret-looking values and secret-named fields are redacted from logged arguments before storage and before any upload.' +
-      (e.redaction.encryptedAtRest ? ' Logged arguments are encrypted at rest.' : ' Logged arguments are not encrypted at rest.'),
-    action: e.redaction.encryptedAtRest ? undefined : 'Set MASTYF_AI_DB_ENCRYPT_AUDIT_ARGS=true with a field key to encrypt logged arguments.',
+      'Secret-looking values and secret-named fields are redacted from logged arguments before storage and before any upload; old records are deleted after ' +
+      `${days(e.retentionDays)}.` +
+      (enc === true ? ' Logged arguments are encrypted at rest.' : enc === false ? ' Logged arguments are not encrypted at rest.' : ' Encryption at rest is the database provider\'s and is not confirmed here.'),
+    action:
+      enc === true ? undefined
+      : enc === false ? 'Set MASTYF_AI_DB_ENCRYPT_AUDIT_ARGS=true with a field key to encrypt logged arguments.'
+      : 'Confirm encryption at rest with your database provider (or ask Mastyf for the workspace database\'s).',
   };
 }
 
@@ -119,14 +130,66 @@ function incidents(e: ComplianceEvidence, clock: string): Assessment {
 }
 
 function inventory(e: ComplianceEvidence): Assessment {
-  if (e.inventory.servers === 0) return { status: 'gap', finding: 'No MCP servers found in the agents on this machine.', action: 'Run on the machines your agents use.' };
+  const where = e.scope.kind === 'machine' ? 'the agents on this machine' : `${e.scope.machines} connected machine${e.scope.machines === 1 ? '' : 's'}`;
+  if (e.inventory.servers === 0) return { status: 'gap', finding: `No MCP servers found across ${where}.`, action: 'Run on the machines your agents use.' };
   return {
     status: 'evidenced',
-    finding: `${e.inventory.servers} MCP servers listed across the agents on this machine (${e.inventory.published} published packages, scored in Mastyf Certified; see mastyf-ai check).`,
+    finding:
+      e.scope.kind === 'machine'
+        ? `${e.inventory.servers} MCP servers listed across ${where} (${e.inventory.published} published packages, scored in Mastyf Certified; see mastyf-ai check).`
+        : `${e.inventory.servers} MCP servers used across ${where} in the log period, each named in the decision log.`,
   };
 }
 
 const org = (finding: string): Assessment => ({ status: 'organisational', finding });
+
+function fallback(e: ComplianceEvidence): Assessment {
+  const stop = e.policy.blockingRules > 0 || e.log.blocked > 0;
+  return {
+    status: stop ? 'partial' : 'gap',
+    finding: stop
+      ? `AI-driven actions can be stopped or held before they run (${e.policy.blockingRules} blocking and ${e.policy.reviewRules} review rules; ${e.log.blocked.toLocaleString('en-US')} calls stopped so far), and protection can be switched off per agent.`
+      : 'No rule stops or holds an agent action yet.',
+    action: 'Write and periodically test the fallback workflow for when an AI system is stopped (your process); Mastyf supplies the stop and the record.',
+  };
+}
+
+function clockSync(e: ComplianceEvidence): Assessment {
+  const c = e.clock;
+  if (!c) {
+    return {
+      status: 'partial',
+      finding: 'mastyf.ai timestamps come from its servers\' synchronised clocks; each of your machines keeps its own clock.',
+      action: 'Run mastyf-ai compliance on each machine: it measures that machine against the NIC and NPL time servers.',
+    };
+  }
+  const servers = c.configured.length ? `configured time servers: ${c.configured.join(', ')}` : 'no time server found in the usual config files';
+  if (!c.checked) {
+    return { status: 'partial', finding: `The NIC/NPL time servers could not be reached from here (${servers}).`, action: 'Run again with network access to UDP port 123, or check the offset by hand.' };
+  }
+  const off = Math.abs(c.offsetMs ?? 0);
+  const measured = `Measured against ${c.answered.join(', ')}: this clock is ${off} ms ${c.offsetMs! >= 0 ? 'behind' : 'ahead'}`;
+  if (off > 1000) return { status: 'gap', finding: `${measured}; ${servers}.`, action: 'Synchronise the clock to samay1.nic.in, samay2.nic.in or time.nplindia.org.' };
+  if (!c.usesNicNpl) {
+    return { status: 'partial', finding: `${measured}, within a second, but the ${servers} are not NIC or NPL.`, action: 'Point NTP at samay1.nic.in, samay2.nic.in or time.nplindia.org, as the Direction asks.' };
+  }
+  return { status: 'evidenced', finding: `${measured}; the host syncs with ${c.configured.filter((x) => ['samay1.nic.in', 'samay2.nic.in', 'time.nplindia.org'].includes(x)).join(', ')}.` };
+}
+
+function logsInIndia(e: ComplianceEvidence): Assessment {
+  const r = retention(e, 180, 'Direction (iv)');
+  const loc = e.location;
+  const where = `Kept on ${loc.storedAt}; location: ${loc.basis}.`;
+  if (loc.inIndia === false) return { status: 'gap', finding: `${r.finding} ${where} That is outside India.`, action: 'Keep these logs in India (an India region for the workspace database, or machines located in India).' };
+  if (loc.inIndia === null) {
+    return {
+      status: r.status === 'gap' ? 'gap' : 'partial',
+      finding: `${r.finding} ${where}`,
+      action: [r.action, e.scope.kind === 'machine' ? 'If this machine is in India, confirm it: mastyf-ai compliance --data-location IN.' : 'Confirm the workspace database region is in India.'].filter(Boolean).join(' '),
+    };
+  }
+  return { ...r, finding: `${r.finding} ${where}` };
+}
 
 export const FRAMEWORKS: Framework[] = [
   {
@@ -160,15 +223,19 @@ export const FRAMEWORKS: Framework[] = [
   {
     id: 'rbi-free-ai',
     name: 'RBI FREE-AI',
-    instrument: 'RBI Framework for Responsible and Ethical Enablement of AI (FREE-AI), August 2025',
+    instrument:
+      'Report of the RBI Committee on a Framework for Responsible and Ethical Enablement of AI (FREE-AI), 13 August 2025; recommendation numbers as in its Summary of Sutras and Recommendations',
     scope: 'Regulated entities of the Reserve Bank of India using AI.',
     provisions: [
-      { id: 'inventory', citation: 'Governance', title: 'AI inventory', obligation: 'Keep an inventory of AI models, use cases and their dependencies.', assess: inventory },
-      { id: 'security', citation: 'Protection', title: 'AI-specific cybersecurity', obligation: 'Protect AI systems against attacks, including manipulation of inputs and misuse of tools.', assess: preExecution },
-      { id: 'oversight', citation: 'Governance', title: 'Human oversight and fallback', obligation: 'Keep people in control of consequential decisions, with a way to stop the system.', assess: humanOversight },
-      { id: 'audit', citation: 'Assurance', title: 'Monitoring, audit and logs', obligation: 'Monitor AI systems and keep records that support audit.', assess: decisionLog },
-      { id: 'incidents', citation: 'Protection', title: 'AI incident reporting', obligation: 'Detect, record and report AI-related incidents.', assess: (e) => incidents(e, 'reporting') },
-      { id: 'policy', citation: 'Policy', title: 'Board-approved AI policy', obligation: 'Adopt a board-approved AI policy.', assess: () => org('Board policy is an organisational duty; Mastyf does not evidence it.') },
+      { id: 'rec14', citation: 'Rec. 14', title: 'Board Approved AI Policy', obligation: 'Adopt a board-approved AI policy covering governance, accountability, risk appetite, safeguards and auditability.', assess: () => org('Board policy is an organisational duty; Mastyf does not evidence it.') },
+      { id: 'rec16', citation: 'Rec. 16', title: 'AI System Governance Framework', obligation: 'Govern AI systems with human oversight (especially for medium and high-risk uses) and ongoing monitoring.', assess: humanOversight },
+      { id: 'rec19', citation: 'Rec. 19', title: 'Cybersecurity Measures', obligation: 'Identify the security risks that come with using AI and protect against them.', assess: preExecution },
+      { id: 'rec20', citation: 'Rec. 20', title: 'Red Teaming', obligation: 'Run structured red teaming across the AI lifecycle, proportionate to risk.', assess: () => org("Red teaming is your process. Mastyf's Threat Lab and Security Swarm can run attack tests against your agents; their results are not counted here.") },
+      { id: 'rec21', citation: 'Rec. 21', title: 'Business Continuity Plan for AI Systems', obligation: 'Have fallback mechanisms for AI systems and test the fallback workflows periodically.', assess: fallback },
+      { id: 'rec22', citation: 'Rec. 22', title: 'AI Incident Reporting and Sectoral Risk Intelligence Framework', obligation: 'Detect, record and report AI incidents under the regulators\' incident reporting framework.', assess: (e) => incidents(e, 'reporting') },
+      { id: 'rec23', citation: 'Rec. 23', title: 'AI Inventory within REs and Sector-Wide Repository', obligation: 'Keep a comprehensive internal AI inventory of models, use cases and dependencies, updated at least half-yearly.', assess: inventory },
+      { id: 'rec24', citation: 'Rec. 24', title: 'AI Audit Framework', obligation: 'Run a risk-based AI audit framework, with records that support internal and third-party audits.', assess: decisionLog },
+      { id: 'rec25', citation: 'Rec. 25', title: 'Disclosures by REs', obligation: 'Include AI-related disclosures in annual reports and on websites.', assess: () => org('Disclosures are an organisational duty; Mastyf does not evidence them.') },
     ],
   },
   {
@@ -177,12 +244,9 @@ export const FRAMEWORKS: Framework[] = [
     instrument: 'CERT-In Directions No. 20(3)/2022-CERT-In of 28 April 2022, under Sec. 70B(6) of the IT Act, 2000',
     scope: 'Service providers, intermediaries, data centres, body corporates and government organisations in India.',
     provisions: [
-      { id: 'logs', citation: 'Direction (iv)', title: 'Logs for 180 days', obligation: 'Maintain logs of all ICT systems for a rolling 180 days, within Indian jurisdiction.', assess: (e) => {
-        const a = retention(e, 180, 'Direction (iv)');
-        return { ...a, finding: `${a.finding} The log is stored on this machine; keep it within India.` };
-      } },
+      { id: 'logs', citation: 'Direction (iv)', title: 'Logs for 180 days, in India', obligation: 'Maintain logs of all ICT systems for a rolling 180 days, within Indian jurisdiction.', assess: logsInIndia },
       { id: 'report', citation: 'Direction (ii)', title: 'Report incidents within 6 hours', obligation: 'Report listed cyber incidents to CERT-In within 6 hours of noticing them.', assess: (e) => incidents(e, '6-hour') },
-      { id: 'clock', citation: 'Direction (i)', title: 'Clock synchronisation', obligation: 'Synchronise ICT system clocks to the NTP servers of NIC or NPL.', assess: () => org('Set on the host; Mastyf timestamps use the system clock, so they are only as accurate as its synchronisation.') },
+      { id: 'clock', citation: 'Direction (i)', title: 'Clock synchronisation', obligation: 'Synchronise ICT system clocks to the NTP servers of NIC or NPL.', assess: clockSync },
     ],
   },
 ];

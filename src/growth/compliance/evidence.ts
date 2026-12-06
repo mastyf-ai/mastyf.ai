@@ -11,38 +11,13 @@ import Database from 'better-sqlite3';
 import { load } from 'js-yaml';
 import { resolveMastyfAiDbPath } from '../../utils/mastyf-ai-db-path.js';
 import { resolveRetentionDays } from '../../database/history-db.js';
-import { verifyChain } from '../../audit/receipt-builder.js';
+import { verifyReceipts } from '../../audit/receipt-builder.js';
 import type { InstalledServer } from '../inventory.js';
+import type { BlockedAction, ClockEvidence, ComplianceEvidence } from './types.js';
+import { verifyShieldLedger } from './shield-ledger.js';
+import { locationCheck } from './host-checks.js';
 
-export interface BlockedAction {
-  at: string;
-  server: string;
-  tool: string;
-  rule: string | null;
-}
-
-export interface ComplianceEvidence {
-  generatedAt: string;
-  log: {
-    available: boolean;
-    total: number;
-    blocked: number;
-    flagged: number;
-    oldest: string | null;
-    newest: string | null;
-    /** Days between the oldest and newest record. */
-    spanDays: number;
-  };
-  /** MASTYF_AI_RETENTION_DAYS (default 30): how long the decision log is kept. */
-  retentionDays: number;
-  policy: { path: string | null; rules: number; blockingRules: number; reviewRules: number };
-  humanReview: { flagged: number; reviewRulesConfigured: boolean };
-  redaction: { secretsRedacted: true; encryptedAtRest: boolean };
-  receipts: { cliChain: { present: boolean; length: number; valid: boolean }; shieldLedger: { present: boolean; entries: number } };
-  inventory: { servers: number; protected: number; published: number };
-  /** Blocked calls in the last 30 days, newest first: candidates to triage for reportable incidents. */
-  recentBlocks: BlockedAction[];
-}
+export type { BlockedAction, ComplianceEvidence } from './types.js';
 
 const sqlTime = (d: Date) => d.toISOString().replace('T', ' ').slice(0, 19);
 const fromSql = (s: string | null) => (s ? new Date(s.replace(' ', 'T') + 'Z').toISOString() : null);
@@ -112,23 +87,22 @@ function readPolicy(policyPath: string | null): ComplianceEvidence['policy'] {
   }
 }
 
-function shieldLedger(home: string): ComplianceEvidence['receipts']['shieldLedger'] {
-  const file = path.join(home, '.mastyf', 'receipts.jsonl');
-  try {
-    const text = fs.readFileSync(file, 'utf8');
-    return { present: true, entries: text.split('\n').filter((l) => l.trim()).length };
-  } catch {
-    return { present: false, entries: 0 };
-  }
-}
-
 export function gatherEvidence(opts: {
   servers: InstalledServer[];
   policyPath?: string | null;
   dbPath?: string;
   home?: string;
+  /** Where Mastyf's CLI keeps receipts (default $MASTYF_AI_HOME or ~/.mastyf-ai). */
+  mastyfAiHome?: string;
+  /** Shield's ledger (default ~/.mastyf/receipts.jsonl). */
+  shieldLedger?: string;
   env?: NodeJS.ProcessEnv;
   now?: Date;
+  /** From checkClock(); null when not measured. */
+  clock?: ClockEvidence | null;
+  /** --data-location: where the operator says this machine is (ISO country code). */
+  dataLocation?: string | null;
+  timezone?: string;
 }): ComplianceEvidence {
   const env = opts.env ?? process.env;
   const home = opts.home ?? os.homedir();
@@ -136,17 +110,12 @@ export function gatherEvidence(opts: {
   const { log, recentBlocks } = readLog(opts.dbPath ?? resolveMastyfAiDbPath(), now);
   const policyPath = opts.policyPath ?? env.MASTYF_AI_POLICY_PATH ?? null;
   const policy = readPolicy(policyPath);
-  let chain = { present: false, length: 0, valid: false };
-  try {
-    if (fs.existsSync(path.join(home, '.mastyf-ai', 'receipts'))) {
-      const v = verifyChain();
-      chain = { present: v.chainLength > 0, length: v.chainLength, valid: v.valid && !v.tampered };
-    }
-  } catch {
-    /* unreadable chain counts as absent */
-  }
+  const v = verifyReceipts(opts.mastyfAiHome ?? (env.MASTYF_AI_HOME?.trim() || path.join(home, '.mastyf-ai')));
+  const firstBad = v.chains.find((c) => !c.valid);
+  const shield = verifyShieldLedger(opts.shieldLedger ?? path.join(home, '.mastyf', 'receipts.jsonl'));
   return {
     generatedAt: now.toISOString(),
+    scope: { kind: 'machine', label: os.hostname(), machines: 1 },
     log,
     retentionDays: resolveRetentionDays(),
     policy,
@@ -155,12 +124,24 @@ export function gatherEvidence(opts: {
       secretsRedacted: true,
       encryptedAtRest: env.MASTYF_AI_DB_ENCRYPT_AUDIT_ARGS === 'true' || Boolean(env.MASTYF_AI_DB_ENCRYPTION_KEY),
     },
-    receipts: { cliChain: chain, shieldLedger: shieldLedger(home) },
+    receipts: {
+      signed: {
+        source: 'this machine\'s Mastyf proxy',
+        present: v.present,
+        receipts: v.receipts,
+        chains: v.files,
+        valid: v.present ? v.valid : false,
+        error: firstBad ? `${firstBad.file}: ${firstBad.error}` : undefined,
+      },
+      shield: { present: shield.present, entries: shield.entries, valid: shield.valid, error: shield.error },
+    },
     inventory: {
       servers: opts.servers.length,
       protected: opts.servers.filter((s) => s.wrappedBy).length,
       published: opts.servers.filter((s) => s.pkg).length,
     },
     recentBlocks,
+    clock: opts.clock ?? null,
+    location: locationCheck({ storedAt: 'this machine', attested: opts.dataLocation ?? env.MASTYF_AI_DATA_LOCATION ?? null, timezone: opts.timezone }),
   };
 }
