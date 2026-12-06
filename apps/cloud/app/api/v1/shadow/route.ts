@@ -11,6 +11,7 @@ import { NextResponse } from 'next/server';
 import { ownerForRequest, type OwnerLookup } from '@/lib/activity/owner';
 import { disableShadow, enableShadow, judgePending, shadowSummary } from '@/lib/growth/shadow';
 import { recordFunnel } from '@/lib/growth/funnel';
+import { foresightShadowSummary, judgeForesightPending } from '@/lib/growth/foresight-shadow';
 import { PRODUCTION_SITE_URL } from '@/lib/product-links';
 
 export const dynamic = 'force-dynamic';
@@ -64,7 +65,9 @@ export async function GET(request: Request) {
   const { owner, role } = found as Found;
   try {
     const run = await judgePending(owner, { budgetMs: 15_000, max: 60 });
+    const foresightRun = await judgeForesightPending(owner).catch(() => null);
     const summary = await shadowSummary(owner);
+    const foresight = summary.enabled ? await foresightShadowSummary(owner).catch(() => null) : null;
     if (owner.tier === 'paid') await recordFunnel({ subject: `owner:${owner.ownerId}`, stage: 'paid', ownerId: owner.ownerId });
     const keyOnly = role === 'workspace';
     return NextResponse.json(
@@ -73,6 +76,10 @@ export async function GET(request: Request) {
         // A machine key sees which tool and when, not what was sent.
         wouldBlock: summary.wouldBlock.map((c) => (keyOnly ? { ...c, snippet: null } : c)),
         lastRun: run,
+        // Foresight-L on free workspaces: judged on the redacted summaries, never blocking.
+        foresight: foresight
+          ? { ...foresight, catches: foresight.catches.map((c) => (keyOnly ? { ...c, snippet: null } : c)), lastRun: foresightRun }
+          : null,
         detailsUrl: `${PRODUCTION_SITE_URL}/dashboard/activity#shadow`,
       },
       { headers: NO_STORE },

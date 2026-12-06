@@ -89,6 +89,46 @@ describe.skipIf(!url)('growth against Postgres', () => {
     expect(s).toMatchObject({ enabled: false, judged: 0, wouldBlockTotal: 0 });
   });
 
+  it('Foresight-L judges a free workspace once per call, with session history, within its own cap', async () => {
+    process.env.FORESIGHT_SHADOW_FREE_CAP = '2';
+    const fs = await import('@/lib/growth/foresight-shadow');
+    const o = { ...owner, ownerId: `org-${randomUUID()}` };
+    const d = db.getDb();
+    for (const [i, tool] of ['list_accounts', 'transfer_funds', 'read_file'].entries()) {
+      await d.execute(sql`
+        INSERT INTO activity_events (owner_id, id, tier, server, tool, direction, verdict, snippet, session_id, occurred_at)
+        VALUES (${o.ownerId}, ${`f${i}`}, 'free', 'bank', ${tool}, 'call', 'allow', ${`{"n": ${i}}`}, 's1', ${new Date(Date.now() - (10 - i) * 60_000).toISOString()})
+      `);
+    }
+    const judge = async (items: unknown[]) => {
+      return (items as Array<{ action: { tool: string }; history: unknown[] }>).map((it, k) => ({
+        id: String(k),
+        verdict: it.action.tool === 'transfer_funds' ? ('block' as const) : ('allow' as const),
+        risk: it.action.tool === 'transfer_funds' ? 'high' : 'low',
+        reasons: it.action.tool === 'transfer_funds' ? ['moves money'] : [],
+      }));
+    };
+    expect((await fs.judgeForesightPending(o, { judge })).skipped).toBe('off');
+    expect((await fs.judgeForesightPending({ ...o, tier: 'paid' }, { judge })).skipped).toBe('paid');
+    await shadow.enableShadow(o.ownerId);
+    const run = await fs.judgeForesightPending(o, { judge });
+    expect(run).toMatchObject({ judged: 2, wouldBlock: 1, skipped: null });
+    expect((await fs.judgeForesightPending(o, { judge })).skipped).toBe('cap');
+    const s = await fs.foresightShadowSummary(o);
+    expect(s).toMatchObject({ applies: true, cap: 2, used: 2, judged: 2, wouldBlockTotal: 1 });
+    expect(s.catches[0]).toMatchObject({ tool: 'transfer_funds', verdict: 'block', reasons: ['moves money'] });
+
+    // A judge that cannot answer gives the allowance back.
+    const o2 = { ...owner, ownerId: `org-${randomUUID()}` };
+    await d.execute(sql`INSERT INTO activity_events (owner_id, id, tier, server, tool, direction, verdict, occurred_at) VALUES (${o2.ownerId}, 'g1', 'free', 's', 't', 'call', 'allow', now())`);
+    await shadow.enableShadow(o2.ownerId);
+    expect((await fs.judgeForesightPending(o2, { judge: async () => null })).skipped).toBe('no-model');
+    expect((await fs.foresightShadowSummary(o2)).used).toBe(0);
+
+    await shadow.disableShadow(o.ownerId);
+    expect((await fs.foresightShadowSummary(o)).judged).toBe(0);
+  });
+
   it('records each funnel stage once', async () => {
     const subject = `instance:${randomUUID()}`;
     await funnel.recordFunnel({ subject, stage: 'connected', ownerId: owner.ownerId });

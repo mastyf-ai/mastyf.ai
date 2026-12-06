@@ -16,6 +16,7 @@ export const FUNNEL_STAGES = [
   'shadow_enabled',
   'first_shadow_verdict',
   'first_would_block',
+  'first_foresight_would_block',
   'weekly_report',
   'compliance_pack',
   'ci_check',

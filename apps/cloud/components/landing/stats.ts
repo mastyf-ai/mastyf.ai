@@ -348,7 +348,7 @@ export const PRICING_TIERS = [
       'Up to 15 protected agent environments',
       PROTOCOL_X_CHECKS,
       'Foresight-L consequence checks: 1,000,000 decisions a month',
-      'Compliance evidence pack for every machine: EU AI Act, DPDP, RBI FREE-AI, CERT-In',
+      'Compliance evidence pack for every machine: EU AI Act, DPDP, RBI FREE-AI, CERT-In, SOC 2',
       'Cloud Control Plane with team RBAC',
       'Mastyf Swarm CI/CD automated regression runner',
       'Threat Lab mutation review queue',

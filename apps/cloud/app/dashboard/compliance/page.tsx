@@ -19,7 +19,7 @@ export default async function CompliancePage() {
       <div>
         <h1>Compliance</h1>
         <p>
-          The EU AI Act, India&apos;s DPDP Act and Rules, RBI FREE-AI and the CERT-In Directions, provision by provision,
+          The EU AI Act, India&apos;s DPDP Act and Rules, RBI FREE-AI, the CERT-In Directions and SOC 2, provision by provision,
           against what Mastyf records for every machine in this workspace. An evidence map for your auditor, not legal advice.
         </p>
       </div>

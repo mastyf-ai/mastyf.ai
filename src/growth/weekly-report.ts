@@ -152,6 +152,33 @@ export function renderWeeklyReport(r: WeeklyReportInput): string {
         { label: 'Turn it on: mastyf-ai shadow on', href: `${site}/protocol-x` },
       );
 
+  const f = r.shadow?.enabled ? r.shadow.foresight : null;
+  const foresightSection = f?.applies
+    ? `<section>
+  <h2>What Foresight-L would have stopped</h2>
+  <p class="lead">Foresight-L judged ${n(f.judged)} allowed call${f.judged === 1 ? '' : 's'}, each with the calls before it in the same session, and would have blocked <b>${n(f.wouldBlockTotal)}</b> and held ${n(f.wouldReviewTotal)} for review. It ran after the fact on redacted summaries; nothing was blocked.</p>
+  ${
+    f.catches.length
+      ? `<table><thead><tr><th>When</th><th>Call</th><th>Verdict</th><th>Why</th></tr></thead><tbody>${f.catches
+          .slice(0, 10)
+          .map(
+            (c) =>
+              `<tr${c.verdict === 'block' ? ' class="warn"' : ''}><td>${esc(new Date(c.occurredAt).toLocaleString('en-GB'))}</td><td><code>${esc(c.tool)}</code> on ${esc(c.server)}</td><td>${c.verdict === 'block' ? 'Block' : 'Hold'}${c.risk ? `<span class="sub">${esc(c.risk)} risk</span>` : ''}</td><td>${esc(c.reasons.slice(0, 2).join('; '))}</td></tr>`,
+          )
+          .join('')}</tbody></table>`
+      : ''
+  }
+  <p class="dim">Free allowance: ${n(f.used)} of ${n(f.cap)} verdicts this month.</p>
+  ${f.wouldBlockTotal > 0 ? `<p><a href="${esc(site)}/pricing">Block these before they run: Foresight-L is in Developer Pro →</a></p>` : ''}
+</section>`
+    : r.shadow?.plan === 'paid'
+      ? ''
+      : locked(
+          'Consequence prediction',
+          `Foresight-L judges each action by its likely consequences, across the whole session.${a.available ? ` ${n(a.allowed)} allowed call${a.allowed === 1 ? ' was' : 's were'} not judged this week.` : ''} Free workspaces get 200 Foresight-L verdicts a month with shadow verdicts on.`,
+          { label: 'Turn it on: mastyf-ai shadow on', href: `${site}/foresight` },
+        );
+
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -199,11 +226,7 @@ ${locked(
   'Mastyf Authority makes the worst an agent can do a small, known number: computed in advance and enforced where the data and the irreversible actions live.',
   { label: 'Talk to us about an Authority pilot', href: `${site}/pilot?interest=authority#contact` },
 )}
-${locked(
-  'Consequence prediction',
-  `Foresight-L judges each action by its likely consequences, before it runs, across the whole session.${a.available ? ` ${n(a.allowed)} allowed call${a.allowed === 1 ? ' was' : 's were'} not judged this week.` : ''}`,
-  { label: 'Apply for the Foresight-L pilot', href: `${site}/pilot?interest=foresight#contact` },
-)}
+${foresightSection}
 ${
   r.compliance?.length
     ? `<section>

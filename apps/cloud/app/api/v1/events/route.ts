@@ -5,6 +5,7 @@ import { ownerForRequest } from '@/lib/activity/owner';
 import { normalizeEmail } from '@/lib/billing/workspace-seats';
 import { checkEventsRateLimit } from '@/lib/rate-limit';
 import { judgePending } from '@/lib/growth/shadow';
+import { judgeForesightPending } from '@/lib/growth/foresight-shadow';
 
 export const dynamic = 'force-dynamic';
 
@@ -56,7 +57,11 @@ export async function POST(request: Request) {
 /** After the response: shadow verdicts for the new calls, when this workspace switched them on. */
 function scheduleShadow(owner: Parameters<typeof judgePending>[0]): void {
   try {
-    after(() => judgePending(owner, { budgetMs: 20_000, max: 50 }).then(() => undefined, () => undefined));
+    after(() =>
+      judgePending(owner, { budgetMs: 20_000, max: 50 })
+        .then(() => judgeForesightPending(owner))
+        .then(() => undefined, () => undefined),
+    );
   } catch {
     /* outside a request (tests): the next summary read judges them instead */
   }

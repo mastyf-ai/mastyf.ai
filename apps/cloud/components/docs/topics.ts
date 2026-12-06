@@ -73,7 +73,7 @@ export const DOC_TOPICS: DocTopic[] = [
   {
     slug: 'compliance',
     title: 'Compliance evidence',
-    summary: 'The EU AI Act, India’s DPDP Act, RBI FREE-AI and CERT-In, provision by provision, against what Mastyf records.',
+    summary: 'The EU AI Act, India’s DPDP Act, RBI FREE-AI, CERT-In and SOC 2, provision by provision, against what Mastyf records.',
     sections: [
       { id: 'what', label: 'What the pack is' },
       { id: 'provisions', label: 'Provisions covered' },
