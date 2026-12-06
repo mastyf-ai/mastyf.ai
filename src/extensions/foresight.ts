@@ -28,11 +28,13 @@ export interface ForesightDecision {
   enforce: 'allow' | 'review' | 'block';
   latency_ms?: number;
   rules?: string[];
+  /** This month's allowance after this decision. */
+  usage?: { used: number; quota: number };
 }
 
 export type ForesightOutcome =
   | { checked: false }
-  | { checked: true; block: false; decision?: ForesightDecision; failed?: boolean }
+  | { checked: true; block: false; decision?: ForesightDecision; failed?: boolean; quotaExhausted?: boolean }
   | { checked: true; block: true; rule: string; reason: string; decision?: ForesightDecision; failed?: boolean };
 
 type HistoryItem = { tool: string; arguments?: unknown; description?: string };
@@ -101,6 +103,7 @@ export function foresightUrl(env: NodeJS.ProcessEnv = process.env): string {
 
 export function resetForesightHistory(): void {
   history.clear();
+  lastWarned = 0;
 }
 
 function remember(key: string, item: HistoryItem): void {
@@ -115,6 +118,49 @@ function remember(key: string, item: HistoryItem): void {
   }
   h.push(item);
   if (h.length > MAX_HISTORY) h.splice(0, h.length - MAX_HISTORY);
+}
+
+/** This month's allowance as last reported by the API: ~/.mastyf-ai/foresight-usage.json */
+export const usagePath = (home: string = os.homedir()) => path.join(home, '.mastyf-ai', 'foresight-usage.json');
+
+export interface ForesightUsage {
+  used: number;
+  quota: number;
+  exhausted: boolean;
+  at: string;
+}
+
+export function readForesightUsage(home: string = os.homedir()): ForesightUsage | null {
+  try {
+    return JSON.parse(fs.readFileSync(usagePath(home), 'utf8')) as ForesightUsage;
+  } catch {
+    return null;
+  }
+}
+
+let lastWarned = 0;
+
+/** Records usage near or past the allowance (every 250 decisions otherwise), and warns once per level. */
+function noteUsage(used: number, quota: number, exhausted: boolean, home?: string, warn?: (msg: string) => void): void {
+  const ratio = quota > 0 ? used / quota : 0;
+  if (exhausted || ratio >= 0.8 || used % 250 === 0) {
+    try {
+      const file = usagePath(home);
+      fs.mkdirSync(path.dirname(file), { recursive: true, mode: 0o700 });
+      fs.writeFileSync(file, JSON.stringify({ used, quota, exhausted, at: new Date().toISOString() }) + '\n', { mode: 0o600 });
+    } catch {
+      /* never affects the call */
+    }
+  }
+  const level = exhausted ? 2 : ratio >= 0.8 ? 1 : 0;
+  if (level > lastWarned) {
+    lastWarned = level;
+    warn?.(
+      exhausted
+        ? `[foresight-l] this month's ${quota.toLocaleString('en-US')} decisions are used up: calls continue with Mastyf's local checks only until next month (more with Team: https://www.mastyf.ai/pricing)`
+        : `[foresight-l] ${Math.round(ratio * 100)}% of this month's ${quota.toLocaleString('en-US')} decisions used`,
+    );
+  }
 }
 
 /** Decisions without arguments, for the weekly report and Shield: ~/.mastyf-ai/foresight-decisions.jsonl */
@@ -147,7 +193,7 @@ function logDecision(call: JudgeCall, d: ForesightDecision | null, failed: boole
 
 export async function judgeWithForesight(
   call: JudgeCall,
-  opts: { env?: NodeJS.ProcessEnv; fetchImpl?: typeof fetch; home?: string } = {},
+  opts: { env?: NodeJS.ProcessEnv; fetchImpl?: typeof fetch; home?: string; warn?: (msg: string) => void } = {},
 ): Promise<ForesightOutcome> {
   const env = effectiveForesightEnv(opts.env ?? process.env, opts.home);
   const key = env.MASTYF_FORESIGHT_KEY?.trim();
@@ -179,6 +225,17 @@ export async function judgeWithForesight(
       body: JSON.stringify(body),
       signal: AbortSignal.timeout(timeoutMs),
     });
+    if (res.status === 429) {
+      // The month's allowance is used up: never block on that, even when failing closed.
+      const detail = String(((await res.json().catch(() => ({}))) as { detail?: unknown }).detail ?? '');
+      const m = /\((\d+)\/(\d+)\)/.exec(detail);
+      if (/quota/i.test(detail)) {
+        if (m) noteUsage(Number(m[1]), Number(m[2]), true, opts.home, opts.warn);
+        logDecision(call, null, true, opts.home);
+        remember(call.sessionKey, action);
+        return { checked: true, block: false, failed: true, quotaExhausted: true };
+      }
+    }
     if (!res.ok) throw new Error(`Foresight-L API ${res.status}`);
     decision = (await res.json()) as ForesightDecision;
     if (!decision || !['allow', 'review', 'block'].includes(decision.verdict)) throw new Error('unexpected reply');
@@ -192,6 +249,9 @@ export async function judgeWithForesight(
   }
 
   logDecision(call, decision, false, opts.home);
+  if (decision.usage && Number.isFinite(decision.usage.used) && Number.isFinite(decision.usage.quota)) {
+    noteUsage(decision.usage.used, decision.usage.quota, false, opts.home, opts.warn);
+  }
   const stop = decision.enforce === 'block' || (decision.enforce === 'review' && reviewBlocks);
   if (stop) {
     const why = decision.reasons?.length ? decision.reasons.join('; ') : 'likely harmful consequences';
@@ -215,7 +275,7 @@ export function createForesightExtension(host?: Pick<ExtensionHost, 'logger'>): 
       host?.logger.info(`[foresight-l] on: ${foresightUrl(env)} (${setting(env, 'MASTYF_FORESIGHT_MODE', 'shadow')} mode)`);
     },
     async judgeToolCall(call: JudgeCall): Promise<ExtensionBlock | null> {
-      const out = await judgeWithForesight(call);
+      const out = await judgeWithForesight(call, { warn: (m) => host?.logger.warn(m) });
       return out.checked && out.block ? { rule: out.rule, reason: out.reason } : null;
     },
   };

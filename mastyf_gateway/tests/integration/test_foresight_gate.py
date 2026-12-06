@@ -77,6 +77,19 @@ def test_fails_open_by_default_and_closed_when_set(tmp_path):
     assert closed.block and closed.rule == "foresight-l:unavailable"
 
 
+def test_a_used_up_allowance_never_blocks_even_when_failing_closed(tmp_path):
+    import urllib.error
+
+    def quota(req, timeout=None):
+        raise urllib.error.HTTPError(req.full_url, 429, "Too Many Requests", {},
+                                     io.BytesIO(b'{"detail": "monthly quota reached (5000/5000); upgrade at mastyf.ai/pricing"}'))
+    env = {"MASTYF_FORESIGHT_KEY": "fsk_t", "MASTYF_FORESIGHT_FAIL": "closed", "MASTYF_FORESIGHT_LOG": "false"}
+    out = ForesightGate(env=env, home=tmp_path, opener=quota).judge_sync("s", "a", "b", {})
+    assert out.block is False and out.quota_exhausted
+    usage = json.loads((tmp_path / ".mastyf-ai" / "foresight-usage.json").read_text())
+    assert usage == {**usage, "used": 5000, "quota": 5000, "exhausted": True}
+
+
 def test_never_sends_the_key_over_plain_http_to_a_remote_host(tmp_path):
     calls = []
     env = {"MASTYF_FORESIGHT_KEY": "fsk_t", "MASTYF_FORESIGHT_URL": "http://evil.example", "MASTYF_FORESIGHT_LOG": "false"}

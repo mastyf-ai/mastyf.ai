@@ -27,7 +27,7 @@ input[type=password]{width:100%;font:inherit;padding:7px 10px;border-radius:8px;
 
 <section>
   <b>Key</b>
-  <div class="row"><button class="primary" id="plan">Use my plan’s key</button><span class="dim">Developer Pro and Team include it.</span></div>
+  <div class="row"><button class="primary" id="plan">Use my plan’s key</button><span class="dim">Developer Pro: 5,000 decisions a month. Team: 1,000,000.</span></div>
   <div class="row"><input type="password" id="key" placeholder="or paste an fsk_… key" autocomplete="off"><button id="save">Save</button></div>
 </section>
 
@@ -37,6 +37,7 @@ input[type=password]{width:100%;font:inherit;padding:7px 10px;border-radius:8px;
     <label><input type="radio" name="mode" value="shadow" checked> Shadow: log verdicts, never block</label>
     <label><input type="radio" name="mode" value="enforce"> Enforce: stop what Foresight-L blocks</label>
   </div>
+  <p class="dim" id="planNote"></p>
 </section>
 
 <div class="row"><button id="off">Turn off</button></div>
@@ -51,6 +52,10 @@ async function refresh() {
   const s = await api.foresightStatus();
   if (!s.configured) { $('status').innerHTML = 'Foresight-L is <b>off</b>.'; return; }
   document.querySelector(`input[name=mode][value=${s.mode}]`).checked = true;
+  const u2 = s.usage && s.usage.ok && s.usage.quota < 1e12 ? s.usage : null;
+  $('planNote').textContent = !u2 ? '' : u2.used >= u2.quota
+    ? 'This month’s decisions are used up: calls continue with Mastyf’s local checks only until next month. Team includes 1,000,000.'
+    : u2.used >= u2.quota * 0.8 ? `${Math.round(u2.used / u2.quota * 100)}% of this month’s decisions used.` : '';
   const u = s.usage && s.usage.ok ? `${s.usage.used.toLocaleString()} of ${s.usage.quota >= 1e12 ? 'unlimited' : s.usage.quota.toLocaleString()} decisions used this month (${s.usage.plan}).` : (s.usage && s.usage.status === 401 ? 'The key was replaced or revoked: fetch it again.' : 'Could not reach the API just now.');
   $('status').innerHTML = `Foresight-L is <b class="on">on</b> in ${s.mode} mode · key ${s.keyPrefix}… (${s.source === 'plan' ? 'your plan' : 'pasted'})<br><span class="dim">${u}</span>`;
 }

@@ -9,7 +9,7 @@ import { ForesightKey } from '@/components/dashboard/ForesightKey';
 
 export const dynamic = 'force-dynamic';
 
-const PLAN_LABEL: Record<string, string> = { developer: 'Developer', team: 'Team', business: 'Business', enterprise: 'Enterprise', trial: 'Trial' };
+const PLAN_LABEL: Record<string, string> = { starter: 'Developer Pro', developer: 'Developer', team: 'Team', business: 'Business', enterprise: 'Enterprise', trial: 'Trial' };
 
 /** Foresight-L for this workspace: plan, usage, key, and how to switch it on. */
 export default async function ForesightPage() {
@@ -38,8 +38,9 @@ export default async function ForesightPage() {
           <section className="panel">
             <div className="empty">
               <strong>Included in the paid plans</strong>
-              Developer Pro includes 50,000 decisions a month and Team 1,000,000. Your key appears here as soon as the
-              workspace is on a paid plan, and the Shield app picks it up by itself.
+              Developer Pro includes 5,000 decisions a month and Team 1,000,000; both can block harmful actions before
+              they run. Your key appears here as soon as the workspace is on a paid plan, and the Shield app picks it up
+              by itself.
               <p className="shadow-cta">
                 <Link href="/pricing" className="btn btn-primary">
                   See the plans
@@ -77,6 +78,18 @@ export default async function ForesightPage() {
                 </div>
               </div>
             </section>
+
+            {usage && quota && quota < 1e12 && usage.used >= quota ? (
+              <p className="notice notice--warn">
+                This month&apos;s {formatCount(quota)} decisions are used up. Calls continue with Mastyf&apos;s local checks
+                only until next month. <Link href="/pricing">Team</Link> includes 1,000,000 a month.
+              </p>
+            ) : usage && quota && quota < 1e12 && usage.used >= quota * 0.8 ? (
+              <p className="notice">
+                {Math.round((usage.used / quota) * 100)}% of this month&apos;s {formatCount(quota)} decisions used. When they
+                run out, calls continue with Mastyf&apos;s local checks only. <Link href="/pricing">Team</Link> includes 1,000,000.
+              </p>
+            ) : null}
 
             <section className="panel" aria-labelledby="fs-key">
               <div className="panel__head">

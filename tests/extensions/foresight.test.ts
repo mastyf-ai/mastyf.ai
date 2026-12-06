@@ -7,6 +7,7 @@ import {
   decisionLogPath,
   foresightConfigured,
   judgeWithForesight,
+  readForesightUsage,
   resetForesightHistory,
 } from '../../src/extensions/foresight.js';
 import { setExtensionsForTests } from '../../src/extensions/index.js';
@@ -68,6 +69,27 @@ describe('Foresight-L extension', () => {
     const f = reply(decision('allow'));
     await judgeWithForesight(call, { env: { ...env, MASTYF_FORESIGHT_URL: 'http://evil.example' }, fetchImpl: asFetch(f), home });
     expect(f).not.toHaveBeenCalled();
+  });
+
+  it('a used-up allowance never blocks, even when failing closed, and says so once', async () => {
+    const warnings: string[] = [];
+    const quota = vi.fn(async () => new Response(JSON.stringify({ detail: 'monthly quota reached (5000/5000); upgrade at mastyf.ai/pricing' }), { status: 429 }));
+    const env = { MASTYF_FORESIGHT_KEY: 'fsk_t', MASTYF_FORESIGHT_FAIL: 'closed' };
+    for (let i = 0; i < 2; i++) {
+      const out = await judgeWithForesight(call, { env, fetchImpl: asFetch(quota), home, warn: (m) => warnings.push(m) });
+      expect(out).toMatchObject({ checked: true, block: false, quotaExhausted: true });
+    }
+    expect(warnings).toHaveLength(1);
+    expect(warnings[0]).toContain('used up');
+    expect(readForesightUsage(home)).toMatchObject({ used: 5000, quota: 5000, exhausted: true });
+  });
+
+  it('warns at 80% of the allowance', async () => {
+    const warnings: string[] = [];
+    const near = reply({ ...decision('allow'), usage: { used: 4000, quota: 5000 } });
+    await judgeWithForesight(call, { env: { MASTYF_FORESIGHT_KEY: 'fsk_t' }, fetchImpl: asFetch(near), home, warn: (m) => warnings.push(m) });
+    expect(warnings).toEqual([expect.stringContaining('80%')]);
+    expect(readForesightUsage(home)).toMatchObject({ used: 4000, quota: 5000, exhausted: false });
   });
 
   it('sends the session history and the key as a bearer token, and logs decisions without arguments', async () => {

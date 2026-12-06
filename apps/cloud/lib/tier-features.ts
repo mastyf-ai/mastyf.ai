@@ -39,6 +39,11 @@ export const FREE_FEATURES: TierFeature[] = [
     status: 'available',
   },
   {
+    name: 'MCP pull request check',
+    what: 'A GitHub Action that comments on every pull request adding or changing an MCP server: Certified grade, known vulnerabilities, what it lets agents do.',
+    status: 'available',
+  },
+  {
     name: 'GitHub Action',
     what: 'Runs the checks in your CI on every pull request. Coming soon.',
     status: 'coming',
