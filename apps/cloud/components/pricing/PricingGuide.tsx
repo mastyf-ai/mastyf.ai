@@ -35,7 +35,7 @@ const ROWS: { name: string; what: string; href: string; cells: [Cell, Cell, Cell
   { name: 'Protocol X', what: 'Our model that spots hijacked tool calls and poisoned results', href: '/protocol-x', cells: [false, true, true, true] },
   { name: 'Control Plane', what: 'Shared policies, roles, fleet view, signed audit logs', href: '/docs/how-it-works#components', cells: [false, false, true, true] },
   { name: 'Swarm attack tests', what: 'Recorded attacks run against your agents in CI', href: '/docs/how-it-works#components', cells: ['Community fixtures', false, true, true] },
-  { name: 'Foresight-L', what: 'Forecasts what an action would do; allow, hold or block in ~20 ms on Enterprise GPUs', href: '/foresight', cells: [false, '50,000 decisions a month', '1,000,000 decisions a month', true] },
+  { name: 'Foresight-L', what: 'Forecasts what an action would do; allow, hold or block in ~20 ms on Enterprise GPUs', href: '/foresight', cells: [false, '5,000 a month, shadow mode', '1,000,000 a month, blocks', true] },
   { name: 'Authority', what: 'Caps the damage any compromised account or agent can do', href: '/authority', cells: ['Open source', false, false, true] },
   { name: 'Private deployment', what: 'In your own cloud account or on-premises', href: '/pilot?interest=enterprise#contact', cells: [true, false, false, true] },
 ];
@@ -79,8 +79,8 @@ export function ForesightOffers() {
       cta: 'Start a free pilot', href: '/pilot?interest=pilot#contact', featured: true,
     },
     {
-      tag: 'For developers', name: 'Foresight-L API', price: 'Included in paid plans', unit: '50,000 decisions a month on Developer Pro, 1,000,000 on Team',
-      get: ['Your key is in the dashboard as soon as you pay; Shield picks it up by itself', 'One API call before each tool call: verdict, risk level and a short reason', 'Signed, hash-chained receipt for every decision, verifiable offline', 'Shadow mode first, then enforce; works with the open-source proxy, Shield, LiteLLM and Portkey', '0.4–1 s per decision on today’s shared servers; ~20 ms on dedicated GPUs (Enterprise)'],
+      tag: 'For developers', name: 'Foresight-L API', price: 'Included in paid plans', unit: 'Developer Pro: 5,000 decisions a month in shadow mode. Team: 1,000,000, with blocking',
+      get: ['Your key is in the dashboard as soon as you pay; Shield picks it up by itself', 'One API call before each tool call: verdict, risk level and a short reason', 'Signed, hash-chained receipt for every decision, verifiable offline', 'Developer Pro shows what it would block; Team blocks it. Works with the open-source proxy, Shield, LiteLLM and Portkey', '0.4–1 s per decision on today’s shared servers; ~20 ms on dedicated GPUs (Enterprise)'],
       cta: 'Get your key', href: '/dashboard/foresight',
     },
   ];
@@ -109,7 +109,7 @@ export function ForesightOffers() {
 }
 
 const FAQ = [
-  ['Is Foresight-L included in Developer Pro or Team?', 'Yes. Developer Pro includes 50,000 Foresight-L decisions a month and Team 1,000,000; Enterprise has no monthly limit. The key appears under Foresight-L in your dashboard as soon as the payment goes through, and the Shield app can fetch it by itself. You can also try it through an Agent Action Audit or a free pilot.'],
+  ['Is Foresight-L included in Developer Pro or Team?', 'Yes, in two ways. Developer Pro includes 5,000 Foresight-L decisions a month in shadow mode: every verdict is shown, nothing is blocked, so you see what it would have stopped on your own agents. Team includes 1,000,000 decisions a month and blocks harmful actions before they run; Enterprise has no monthly limit. The key appears under Foresight-L in your dashboard as soon as the payment goes through, and the Shield app can fetch it by itself. You can also try it through an Agent Action Audit or a free pilot.'],
   ['What do I get with the free pilot?', 'Two weeks of Foresight-L, Shield and Authority on your own agents in shadow mode, then a written head-to-head report against your current guardrail. Nothing is blocked and there is no charge. If you continue, a paid pilot runs in enforce mode and its fee is credited to your annual contract.'],
   ['Why is the pilot slower than ~20 ms?', 'Pilots and the shared API run Foresight-L on a 2-CPU server, so each decision takes about 0.4–1 s and throughput is low (about 1.3 decisions a second). That is enough to judge the verdicts in shadow mode, where nothing waits on them. Enterprise runs on dedicated GPUs at about 20 ms per decision, fast enough to sit inline in front of every tool call.'],
   ['Does our data leave our control?', 'For an audit, the logs you export are processed offline under NDA. With the API, decisions are logged without the payload unless you opt in, and Enterprise can run in your own cloud account.'],

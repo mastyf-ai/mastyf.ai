@@ -2,16 +2,18 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it, vi, beforeAll } from 'vitest';
-import { foresightPlanFor, openKey, sealKey, PLAN_QUOTA } from '@/lib/foresight/accounts';
+import { foresightPlanFor, openKey, sealKey, PLAN_QUOTA, SHADOW_ONLY_PLANS } from '@/lib/foresight/accounts';
 import { FORESIGHT_MIGRATION } from '@/lib/foresight/schema';
 
 describe('Foresight-L plans and keys', () => {
   it('follows the workspace tier; free gets none', () => {
-    expect(foresightPlanFor('pro')).toBe('developer');
+    expect(foresightPlanFor('pro')).toBe('starter');
     expect(foresightPlanFor('team')).toBe('team');
     expect(foresightPlanFor('enterprise')).toBe('enterprise');
     expect(foresightPlanFor('free')).toBeNull();
-    expect(PLAN_QUOTA.developer).toBe(50_000);
+    expect(PLAN_QUOTA.starter).toBe(5_000);
+    expect(SHADOW_ONLY_PLANS.has('starter')).toBe(true);
+    expect(SHADOW_ONLY_PLANS.has('team')).toBe(false);
     expect(PLAN_QUOTA.team).toBe(1_000_000);
   });
   it('stores keys encrypted and refuses a tampered or foreign one', () => {
@@ -72,7 +74,7 @@ describe.skipIf(!url)('Foresight-L accounts against Postgres', () => {
     const owner = `org-${randomUUID()}`;
     const { api, tenants, calls } = fakeApi();
     const first = await acc.ensureForesight({ ownerId: owner, tier: 'pro', name: 'Acme' }, api);
-    expect(first).toMatchObject({ ok: true, created: true, account: { plan: 'developer', hasKey: true } });
+    expect(first).toMatchObject({ ok: true, created: true, account: { plan: 'starter', hasKey: true } });
     const key = await acc.revealForesightKey(owner);
     expect(key).toBe(tenants.get(owner)!.keys[0]);
     const again = await acc.ensureForesight({ ownerId: owner, tier: 'pro', name: 'Acme' }, api);

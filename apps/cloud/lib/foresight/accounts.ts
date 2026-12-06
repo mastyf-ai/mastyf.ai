@@ -11,13 +11,16 @@ import { rowsOf } from '@/lib/dashboard-shared';
 import { ensureForesightSchema } from './schema';
 import { recordFunnel } from '@/lib/growth/funnel';
 
-export type ForesightPlan = 'developer' | 'team' | 'business' | 'enterprise';
+export type ForesightPlan = 'starter' | 'team' | 'business' | 'enterprise';
 
-/** Workspace tier → Foresight-L API plan (monthly decisions: 50k, 1M, 10M, unlimited). Free: none. */
+/**
+ * Workspace tier → Foresight-L API plan. Developer Pro gets "starter": 5,000 decisions a month in shadow
+ * mode only (verdicts, never blocking; the API enforces it). Team and up can block. Free: none.
+ */
 export function foresightPlanFor(tier: string | null | undefined): ForesightPlan | null {
   switch ((tier ?? '').toLowerCase()) {
     case 'pro':
-      return 'developer';
+      return 'starter';
     case 'team':
       return 'team';
     case 'business':
@@ -29,9 +32,12 @@ export function foresightPlanFor(tier: string | null | undefined): ForesightPlan
   }
 }
 
+/** Plans whose decisions are verdicts only: the API never enforces them. */
+export const SHADOW_ONLY_PLANS: ReadonlySet<string> = new Set(['starter']);
+
 export const PLAN_QUOTA: Record<ForesightPlan | 'trial', number> = {
   trial: 10_000,
-  developer: 50_000,
+  starter: 5_000,
   team: 1_000_000,
   business: 10_000_000,
   enterprise: 1_000_000_000_000,

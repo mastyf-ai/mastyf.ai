@@ -3,7 +3,7 @@
 Mastyf's local layers (policy, pre-guard, hooks, semantic gates) decide most tool calls on your machine.
 **Foresight-L** adds one more check after all of them have allowed a call. Mastyf's hosted model predicts what the call is likely to do (move money, grant access, delete data, send secrets outside) and whether it should run. It catches harmful actions that look ordinary as text.
 
-Developer Pro includes 50,000 decisions a month and Team 1,000,000; Enterprise has no monthly limit. Your key is on the **Foresight-L** page of the mastyf.ai dashboard as soon as the workspace is on a paid plan.
+Developer Pro includes 5,000 decisions a month in **shadow mode**: every verdict is shown, nothing is blocked (the API enforces this whatever mode a client asks for). Team includes 1,000,000 decisions a month and can **enforce**, blocking harmful actions before they run; Enterprise has no monthly limit. Your key is on the **Foresight-L** page of the mastyf.ai dashboard as soon as the workspace is on a paid plan.
 
 ## Off by default
 

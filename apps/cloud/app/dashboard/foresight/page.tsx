@@ -4,12 +4,12 @@ import { requireDashboard } from '@/lib/dashboard-data';
 import { workspaceTier } from '@/lib/billing/workspace-tier';
 import { userCanManageOrg } from '@/lib/org-rbac';
 import { formatCount } from '@/lib/format';
-import { foresightAccount, foresightApiUrl, foresightConfigured, foresightPlanFor, foresightUsage, PLAN_QUOTA } from '@/lib/foresight/accounts';
+import { foresightAccount, foresightApiUrl, foresightConfigured, foresightPlanFor, foresightUsage, PLAN_QUOTA, SHADOW_ONLY_PLANS } from '@/lib/foresight/accounts';
 import { ForesightKey } from '@/components/dashboard/ForesightKey';
 
 export const dynamic = 'force-dynamic';
 
-const PLAN_LABEL: Record<string, string> = { developer: 'Developer', team: 'Team', business: 'Business', enterprise: 'Enterprise', trial: 'Trial' };
+const PLAN_LABEL: Record<string, string> = { starter: 'Developer Pro (shadow)', developer: 'Developer', team: 'Team', business: 'Business', enterprise: 'Enterprise', trial: 'Trial' };
 
 /** Foresight-L for this workspace: plan, usage, key, and how to switch it on. */
 export default async function ForesightPage() {
@@ -38,8 +38,9 @@ export default async function ForesightPage() {
           <section className="panel">
             <div className="empty">
               <strong>Included in the paid plans</strong>
-              Developer Pro includes 50,000 decisions a month and Team 1,000,000. Your key appears here as soon as the
-              workspace is on a paid plan, and the Shield app picks it up by itself.
+              Developer Pro includes 5,000 decisions a month in shadow mode: Foresight-L shows what it would have
+              stopped, without blocking. Team includes 1,000,000 decisions a month and blocks harmful actions before
+              they run. Your key appears here as soon as the workspace is on a paid plan.
               <p className="shadow-cta">
                 <Link href="/pricing" className="btn btn-primary">
                   See the plans
@@ -78,6 +79,13 @@ export default async function ForesightPage() {
               </div>
             </section>
 
+            {SHADOW_ONLY_PLANS.has(plan) ? (
+              <p className="notice">
+                Developer Pro runs Foresight-L in shadow mode: every verdict is logged and shown, nothing is blocked.{' '}
+                <Link href="/pricing">Team</Link> turns on blocking and raises the allowance to 1,000,000 decisions a month.
+              </p>
+            ) : null}
+
             <section className="panel" aria-labelledby="fs-key">
               <div className="panel__head">
                 <h2 id="fs-key" className="panel__title">
@@ -97,7 +105,7 @@ export default async function ForesightPage() {
               <ul className="fs-steps">
                 <li>
                   <b>Mastyf Shield:</b> open Shield → Foresight-L and choose <i>Use my plan&apos;s key</i>. Start in shadow mode
-                  (it logs verdicts and never blocks), then switch to enforce.
+                  (it logs verdicts and never blocks){SHADOW_ONLY_PLANS.has(plan) ? '; on Team you can then switch to enforce.' : ', then switch to enforce.'}
                 </li>
                 <li>
                   <b>Open-source CLI:</b> <code>mastyf-ai foresight connect</code> on a machine linked with <code>mastyf-ai login</code>,

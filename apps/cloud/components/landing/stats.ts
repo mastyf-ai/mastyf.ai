@@ -312,7 +312,7 @@ export const PRICING_TIERS = [
   {
     id: 'developer',
     audience: 'One developer whose agents (Claude Desktop, Cursor, Windsurf) touch real code and data',
-    highlights: ['Shield desktop app: protects your local agents, no code changes', 'Protocol X model checks on every tool call', 'Taint tracking stops secrets leaving through tools', 'Live MCP vulnerability alerts', 'One person, one device · licence key right after payment'],
+    highlights: ['Shield desktop app: protects your local agents, no code changes', 'Protocol X model checks on every tool call', 'Foresight-L in shadow mode: 5,000 decisions a month', 'Taint tracking stops secrets leaving through tools', 'Live MCP vulnerability alerts', 'One person, one device · licence key right after payment'],
     shortCta: 'Buy',
     name: 'Developer Pro',
     price: formatPlanPrice('developer', 'monthly', true),
@@ -323,6 +323,7 @@ export const PRICING_TIERS = [
       'Commercial development runtime license',
       `Mastyf Shield Desktop for ${SHIELD_PLATFORM_NAMES}`,
       PROTOCOL_X_CHECKS,
+      'Foresight-L in shadow mode: 5,000 decisions a month, see what it would block',
       'Automated DIFC taint tracking & wire severance',
       'Continuous streaming MCP CVE threat intelligence',
       'License key the moment your payment clears',
@@ -336,7 +337,7 @@ export const PRICING_TIERS = [
   {
     id: 'team',
     audience: 'Teams building or shipping AI agents',
-    highlights: ['Everything in Developer Pro for up to 10 people', 'Up to 15 protected agent environments', 'Shared policies and roles in the cloud Control Plane', 'Swarm attack tests in CI before every release', 'Signed audit logs kept 90 days, SIEM export, priority support'],
+    highlights: ['Everything in Developer Pro for up to 10 people', 'Foresight-L blocks harmful actions: 1,000,000 decisions a month', 'Up to 15 protected agent environments', 'Shared policies and roles in the cloud Control Plane', 'Swarm attack tests in CI before every release', 'Signed audit logs kept 90 days, SIEM export, priority support'],
     shortCta: 'Buy',
     name: 'Team',
     price: formatPlanPrice('team'),
@@ -346,6 +347,7 @@ export const PRICING_TIERS = [
       'Up to 10 people in one workspace, one device each',
       'Up to 15 protected agent environments',
       PROTOCOL_X_CHECKS,
+      'Foresight-L enforce mode: blocks harmful actions, 1,000,000 decisions a month',
       'Cloud Control Plane with team RBAC',
       'Mastyf Swarm CI/CD automated regression runner',
       'Threat Lab mutation review queue',

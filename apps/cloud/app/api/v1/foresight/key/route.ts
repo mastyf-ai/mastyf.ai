@@ -5,7 +5,7 @@
  */
 import { NextResponse } from 'next/server';
 import { ownerForRequest } from '@/lib/activity/owner';
-import { ensureForesight, foresightApiUrl, PLAN_QUOTA, revealForesightKey } from '@/lib/foresight/accounts';
+import { ensureForesight, foresightApiUrl, PLAN_QUOTA, revealForesightKey, SHADOW_ONLY_PLANS } from '@/lib/foresight/accounts';
 import { workspaceTier } from '@/lib/billing/workspace-tier';
 
 export const dynamic = 'force-dynamic';
@@ -38,7 +38,14 @@ export async function GET(request: Request) {
     const key = await revealForesightKey(owner.ownerId);
     if (!key) return NextResponse.json({ error: 'No key on file. Create one in the dashboard.' }, { status: 409, headers: NO_STORE });
     return NextResponse.json(
-      { key, url: foresightApiUrl(), plan: r.account.plan, monthlyDecisions: PLAN_QUOTA[r.account.plan as keyof typeof PLAN_QUOTA] ?? null },
+      {
+        key,
+        url: foresightApiUrl(),
+        plan: r.account.plan,
+        monthlyDecisions: PLAN_QUOTA[r.account.plan as keyof typeof PLAN_QUOTA] ?? null,
+        // Developer Pro: verdicts only; blocking (enforce mode) needs Team.
+        shadowOnly: SHADOW_ONLY_PLANS.has(r.account.plan),
+      },
       { headers: NO_STORE },
     );
   } catch {
