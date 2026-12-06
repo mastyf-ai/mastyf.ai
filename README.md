@@ -487,6 +487,23 @@ Everything in this repository is free and open source under AGPL-3.0 and runs on
 
 Plans and prices: **[mastyf.ai/pricing](https://www.mastyf.ai/pricing)**.
 
+### See it on your own setup
+
+These commands work on the free engine and show what the hosted layers add, using your own agents and traffic:
+
+| Command | What it shows | Leaves your machine |
+|---------|---------------|---------------------|
+| `mastyf-ai check` | Each MCP server's [Certified](https://www.mastyf.ai/certified) grade, known vulnerabilities and newest release | Package names only; no key |
+| `mastyf-ai damage` | Worst case: what your agents can do through their servers (move money, delete data, send data out, run code) | Nothing |
+| `mastyf-ai shadow on` / `status` | What Protocol X would have stopped among calls your rules allowed, judged after the fact; never blocks. Free for 500 calls a month | Nothing new: it judges the redacted activity `connect --key` already uploads |
+| `mastyf-ai weekly-report --open` | One HTML page for the week (print it to PDF): activity, servers, worst case, and what each paid layer adds | Nothing, except the Certified and shadow lookups above |
+| `mastyf-ai ci-check --base origin/main` | Pull request comment for MCP configs a change adds or edits; also as a [GitHub Action](.github/actions/mastyf-pr-check) | Package names only |
+| `mastyf-ai shield status` / `handoff` | Whether the Shield app is installed, who protects each server, and handing the CLI's servers to Shield | Nothing |
+
+`mastyf-ai login --key <key>` links the machine to your mastyf.ai workspace without changing any agent. Short tips appear at most once a week, only in a terminal; turn them off with `MASTYF_NO_TIPS=1`. `MASTYF_AI_OFFLINE=true` turns every network call off.
+
+**The CLI and the Shield app on one machine.** Both run the same engine, so only one should front each server. Each wrapped entry carries `MASTYF_WRAPPED_BY` (`cli` or `shield`); `connect` never wraps a server Shield fronts. When Shield starts and finds servers the CLI protects, it offers to take them over (at once, without asking, after `mastyf-ai shield handoff`). It rewraps them from the originals the CLI recorded, keeps your key and copies your history. After that the CLI leaves your agents to Shield.
+
 > [!NOTE]
 > **Enterprise and cloud:** Mastyf runs as a native `CONTENT_AUTHZ` Service Extension for **Google Cloud Agent Gateway** (`us-central1`), with distributed Redis state, sub-second fail-closed enforcement and BigQuery audit logging. See the [Google Agent Gateway runbook](deploy/GOOGLE_AGENT_GATEWAY.md).
 

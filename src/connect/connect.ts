@@ -5,6 +5,7 @@ import path from 'node:path';
 import { buildWrappedMcpServerEntry } from '../utils/windows-paths.js';
 import { extractServers, managedConfigFileName, runWrap, sanitizeFileName, setServers } from '../wrap/client-wrap.js';
 import { findAgents } from './agents.js';
+import { readHandoff, wrappedBy, type Handoff } from '../growth/shield-link.js';
 
 type ServerMap = Record<string, Record<string, unknown>>;
 
@@ -22,6 +23,8 @@ export interface ConnectState {
   connectedAt: string;
   key?: string;
   agents: ConnectedAgent[];
+  /** Set by the Shield app when it took these agents over; the CLI then leaves them alone. */
+  handedOffTo?: Handoff;
 }
 
 export interface ConnectResult {
@@ -29,6 +32,10 @@ export interface ConnectResult {
   failed: { id: string; reason: string }[];
   /** Servers left direct: URL-based ones the stdio proxy can't front yet, and ones that only look wrapped. */
   notProtected: { id: string; server: string }[];
+  /** Servers the Shield app fronts; left as they are. */
+  viaShield: { id: string; server: string }[];
+  /** Shield took this machine over: nothing was changed. */
+  handedOff: boolean;
 }
 
 const mastyfDir = (home: string) => path.join(home, '.mastyf-ai');
@@ -55,7 +62,13 @@ export function connect(opts: { home: string; projectRoot: string; nodeCommand: 
     agents: [],
   };
   if (opts.key) state.key = opts.key;
-  const result: ConnectResult = { connected: [], failed: [], notProtected: [] };
+  const result: ConnectResult = { connected: [], failed: [], notProtected: [], viaShield: [], handedOff: false };
+  if (readHandoff(opts.home)) {
+    // Shield owns the agents now; a key given here is still saved for the cloud features.
+    if (opts.key) writeState(opts.home, state);
+    result.handedOff = true;
+    return result;
+  }
 
   for (const { agent, configPath } of findAgents(opts.home)) {
     let entry: ConnectedAgent | undefined;
@@ -93,9 +106,9 @@ export function connect(opts: { home: string; projectRoot: string; nodeCommand: 
 
       for (const name of pending) if (!wrap.wrapped.includes(name)) delete entry.originals[name];
       for (const name of Object.keys(before)) {
-        if (!wrap.wrapped.includes(name) && !isOurEntry(before[name]) && name !== 'mastyf-ai') {
-          result.notProtected.push({ id: agent.id, server: name });
-        }
+        if (wrap.wrapped.includes(name) || isOurEntry(before[name]) || name === 'mastyf-ai') continue;
+        if (wrappedBy(before[name]) === 'shield') result.viaShield.push({ id: agent.id, server: name });
+        else result.notProtected.push({ id: agent.id, server: name });
       }
       if (wrap.wrapped.length > 0) {
         if (isNew) {
@@ -119,6 +132,14 @@ export function connect(opts: { home: string; projectRoot: string; nodeCommand: 
 
   writeState(opts.home, state);
   return result;
+}
+
+/** Links this machine to a mastyf.ai workspace without touching any agent (`mastyf-ai login`). */
+export function saveConnectKey(home: string, key: string): ConnectState {
+  const state: ConnectState = readConnectState(home) ?? { instanceId: randomUUID(), connectedAt: new Date().toISOString(), agents: [] };
+  state.key = key;
+  writeState(home, state);
+  return state;
 }
 
 function isOurEntry(entry: Record<string, unknown> | undefined): boolean {
@@ -170,7 +191,7 @@ export function disconnect(opts: { home: string }): { restored: string[]; left: 
     }
   }
 
-  if (unfinished.length > 0) writeState(opts.home, { ...state, agents: unfinished });
+  if (unfinished.length > 0 || state.key || state.handedOffTo) writeState(opts.home, { ...state, agents: unfinished });
   else fs.rmSync(statePath(opts.home), { force: true });
   return out;
 }

@@ -12,6 +12,7 @@ import { scanAgentInventory, type AgentInventory } from '../auto-discovery/agent
 import { Logger } from '../utils/logger.js';
 import { KNOWN_AGENTS } from './agents.js';
 import { connect, disconnect, readConnectState } from './connect.js';
+import { readHandoff } from '../growth/shield-link.js';
 
 export interface ProtectionEvent {
   at: string;
@@ -120,6 +121,7 @@ export class ProtectionService {
   /** One watcher step: when an agent's settings changed, protect anything new in them. */
   tick(): void {
     if (!this.readChoice().enabled) return;
+    if (readHandoff(this.home)) return; // the Shield app protects this machine now
     const now = this.currentSignature();
     if (now === this.signature) return;
     try {

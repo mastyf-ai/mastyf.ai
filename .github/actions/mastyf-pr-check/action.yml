@@ -1,0 +1,84 @@
+name: 'Mastyf MCP pull request check'
+description: 'Scores the MCP servers a pull request adds or changes with Mastyf Certified and comments on the PR'
+branding:
+  icon: 'shield'
+  color: 'orange'
+inputs:
+  fail_under:
+    description: 'Fail when an added or changed server grades below this (A+, A, B, C, D). Empty: never.'
+    required: false
+    default: ''
+  fail_on_critical:
+    description: 'Fail on a critical known vulnerability or critical live-sandbox finding in an added or changed server'
+    required: false
+    default: 'true'
+  config:
+    description: 'Space-separated MCP config files to check. Empty: .mcp.json, .cursor/mcp.json, .vscode/mcp.json and the other usual places.'
+    required: false
+    default: ''
+  comment:
+    description: 'Post (and keep updating) one comment on the pull request'
+    required: false
+    default: 'true'
+  version:
+    description: 'Version of @mastyf_ai/server to run'
+    required: false
+    default: 'latest'
+outputs:
+  failed:
+    description: '"true" when the check failed'
+    value: ${{ steps.check.outputs.failed }}
+runs:
+  using: 'composite'
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: '20'
+    - name: Check MCP servers
+      id: check
+      shell: bash
+      env:
+        BASE_REF: ${{ github.base_ref }}
+        FAIL_UNDER: ${{ inputs.fail_under }}
+        FAIL_ON_CRITICAL: ${{ inputs.fail_on_critical }}
+        CONFIG: ${{ inputs.config }}
+        VERSION: ${{ inputs.version }}
+        MASTYF_AI_FUNNEL: 'false'
+      run: |
+        set -uo pipefail
+        args=(ci-check --output "$RUNNER_TEMP/mastyf-pr-check.md")
+        if [ -n "$BASE_REF" ]; then
+          git fetch --no-tags --depth=1 origin "$BASE_REF" >/dev/null 2>&1 || true
+          args+=(--base "origin/$BASE_REF")
+        fi
+        [ -n "$FAIL_UNDER" ] && args+=(--fail-under "$FAIL_UNDER")
+        [ "$FAIL_ON_CRITICAL" = "true" ] && args+=(--fail-on-critical)
+        if [ -n "$CONFIG" ]; then read -r -a files <<< "$CONFIG"; args+=(--config "${files[@]}"); fi
+        npx -y "@mastyf_ai/server@$VERSION" "${args[@]}"
+        status=$?
+        cat "$RUNNER_TEMP/mastyf-pr-check.md" >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
+        if [ "$status" -eq 2 ]; then echo "failed=true" >> "$GITHUB_OUTPUT"; else echo "failed=false" >> "$GITHUB_OUTPUT"; fi
+        if [ "$status" -ne 0 ] && [ "$status" -ne 2 ]; then exit "$status"; fi
+    - name: Comment on the pull request
+      if: ${{ inputs.comment == 'true' && github.event.pull_request.number }}
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        PR: ${{ github.event.pull_request.number }}
+        REPO: ${{ github.repository }}
+      run: |
+        set -uo pipefail
+        body="$RUNNER_TEMP/mastyf-pr-check.md"
+        [ -s "$body" ] || exit 0
+        id=$(gh api "repos/$REPO/issues/$PR/comments" --paginate --jq '.[] | select(.body | contains("<!-- mastyf-pr-check -->")) | .id' | head -n1)
+        if [ -n "$id" ]; then
+          gh api -X PATCH "repos/$REPO/issues/comments/$id" -F body=@"$body" >/dev/null || echo "::warning::Could not update the Mastyf comment"
+        else
+          gh api -X POST "repos/$REPO/issues/$PR/comments" -F body=@"$body" >/dev/null || echo "::warning::Could not post the Mastyf comment (needs pull-requests: write)"
+        fi
+    - name: Fail on findings
+      if: ${{ steps.check.outputs.failed == 'true' }}
+      shell: bash
+      run: |
+        echo "::error::Mastyf MCP check failed; see the pull request comment."
+        exit 1

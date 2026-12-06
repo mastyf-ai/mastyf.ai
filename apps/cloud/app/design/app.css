@@ -421,6 +421,28 @@
   overflow-wrap: anywhere;
 }
 
+/* Protocol X shadow verdicts on the Activity page. */
+.shadow-tag {
+  color: var(--warn, #d97706);
+  font-weight: 600;
+}
+
+.shadow-actions {
+  margin-top: 0.75rem;
+}
+
+.shadow-none {
+  margin: 0.75rem 0 0;
+}
+
+.shadow-cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  margin-top: 1rem;
+}
+
 .notice {
   margin: 0;
   padding: var(--s-3) var(--s-4);
