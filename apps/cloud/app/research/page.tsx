@@ -1,6 +1,6 @@
 import { Metadata } from 'next';
 import Link from 'next/link';
-import { ArrowRight, ArrowUpRight, Download } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, BookOpen, Download } from 'lucide-react';
 import { Ambient } from '@/components/site/Ambient';
 import { SiteNav } from '@/components/SiteNav';
 import { SiteFooter } from '@/components/SiteFooter';
@@ -66,11 +66,23 @@ export default async function ResearchPage() {
               <div><dt>License</dt><dd>{FORESIGHT_REPORT.license}, open access</dd></div>
             </dl>
             <div className="page-head__actions">
-              <a href={FORESIGHT_REPORT.pdf} download className="sbtn sbtn--primary"><Download size={15} strokeWidth={2} aria-hidden="true" />Download PDF</a>
+              <a href="#foresight-reader" className="sbtn sbtn--primary"><BookOpen size={15} strokeWidth={2} aria-hidden="true" />Read online</a>
+              <a href={FORESIGHT_REPORT.pdf} download className="sbtn sbtn--line"><Download size={15} strokeWidth={2} aria-hidden="true" />Download PDF</a>
               <a href={FORESIGHT_REPORT.record} target="_blank" rel="noopener noreferrer" className="sbtn sbtn--line">Zenodo record <ArrowUpRight size={15} strokeWidth={1.75} aria-hidden="true" /></a>
               <Link href="/foresight#benchmarks" className="slink">Explore the results <ArrowRight size={15} strokeWidth={1.75} aria-hidden="true" /></Link>
             </div>
           </div>
+        </section>
+
+        <section id="foresight-reader" className="section section--flush-top research-reader s-amb" aria-label="Read the Foresight-L benchmark report">
+          <Ambient media="amb-ink" strength="soft" />
+          <PaperReader
+            pdf={FORESIGHT_REPORT.pdf}
+            pagesDir={FORESIGHT_REPORT.pagesDir}
+            pageCount={FORESIGHT_REPORT.pageCount}
+            pageWidth={FORESIGHT_REPORT.pageWidth}
+            pageHeight={FORESIGHT_REPORT.pageHeight}
+          />
         </section>
 
         <header className="page-head s-amb" id="paper">
@@ -141,7 +153,12 @@ export default async function ResearchPage() {
                 <p className="research-paper__summary">{p.summary}</p>
                 <p className="research-paper__links">
                   {p.links.map((l) => (
-                    <a key={l.href} href={l.href} target="_blank" rel="noopener noreferrer" className="link-icon">
+                    <a
+                      key={l.href}
+                      href={l.href}
+                      {...(l.href.startsWith('/') ? {} : { target: '_blank', rel: 'noopener noreferrer' })}
+                      className="link-icon"
+                    >
                       {l.label}
                       <ArrowUpRight size={13} strokeWidth={1.75} aria-hidden="true" />
                     </a>

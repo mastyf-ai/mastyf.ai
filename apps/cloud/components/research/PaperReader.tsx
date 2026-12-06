@@ -6,7 +6,7 @@ import { Download, ExternalLink, Minus, Plus } from 'lucide-react';
 const PAGE_COUNT = 42;
 const PDF_URL = '/paper/mastyf-guard.pdf';
 /** Page images rendered from the PDF (1400px wide, 612×792pt pages). */
-const pageSrc = (n: number) => `/paper/pages/page-${String(n).padStart(2, '0')}.webp`;
+const PAGES_DIR = '/paper/pages';
 const ZOOMS = [100, 125, 150] as const;
 
 /**
@@ -14,7 +14,29 @@ const ZOOMS = [100, 125, 150] as const;
  * DENY), so the pages are pre-rendered images; the PDF stays one click away for search
  * and text selection.
  */
-export function PaperReader() {
+export type PaperReaderProps = {
+  /** Same-origin PDF the download and open-in-tab buttons point at. */
+  pdf?: string;
+  /** Folder holding page-01.webp, page-02.webp, ... rendered from that PDF. */
+  pagesDir?: string;
+  pageCount?: number;
+  /** Rendered page size in pixels (sets the aspect ratio before images load). */
+  pageWidth?: number;
+  pageHeight?: number;
+  /** Name shown in the toolbar; defaults to the PDF's file name. */
+  label?: string;
+};
+
+export function PaperReader({
+  pdf = PDF_URL,
+  pagesDir = PAGES_DIR,
+  pageCount = PAGE_COUNT,
+  pageWidth = 1400,
+  pageHeight = 1812,
+  label,
+}: PaperReaderProps = {}) {
+  const pageSrc = (n: number) => `${pagesDir}/page-${String(n).padStart(2, '0')}.webp`;
+  const fileName = label ?? pdf.split('/').pop();
   const scrollRef = useRef<HTMLDivElement>(null);
   const [page, setPage] = useState(1);
   const [zoom, setZoom] = useState<(typeof ZOOMS)[number]>(100);
@@ -43,7 +65,7 @@ export function PaperReader() {
     );
     root.querySelectorAll('[data-page]').forEach((el) => observer.observe(el));
     return () => observer.disconnect();
-  }, []);
+  }, [pageCount]);
 
   const zoomIndex = ZOOMS.indexOf(zoom);
   const stepZoom = (delta: number) => {
@@ -54,9 +76,9 @@ export function PaperReader() {
   return (
     <div className="reader">
       <div className="reader__bar">
-        <span className="reader__file">mastyf-guard.pdf</span>
+        <span className="reader__file">{fileName}</span>
         <span className="reader__count" aria-live="polite">
-          Page {page} of {PAGE_COUNT}
+          Page {page} of {pageCount}
         </span>
         <div className="reader__tools">
           <button
@@ -78,10 +100,10 @@ export function PaperReader() {
           >
             <Plus size={15} strokeWidth={1.75} aria-hidden="true" />
           </button>
-          <a href={PDF_URL} target="_blank" rel="noopener noreferrer" className="icon-btn" aria-label="Open the PDF in a new tab">
+          <a href={pdf} target="_blank" rel="noopener noreferrer" className="icon-btn" aria-label="Open the PDF in a new tab">
             <ExternalLink size={15} strokeWidth={1.75} aria-hidden="true" />
           </a>
-          <a href={PDF_URL} download className="icon-btn" aria-label="Download the PDF">
+          <a href={pdf} download className="icon-btn" aria-label="Download the PDF">
             <Download size={15} strokeWidth={1.75} aria-hidden="true" />
           </a>
         </div>
@@ -93,17 +115,17 @@ export function PaperReader() {
         data-lenis-prevent
         tabIndex={0}
         role="region"
-        aria-label={`The paper, ${PAGE_COUNT} pages`}
+        aria-label={`${fileName}, ${pageCount} pages`}
         style={{ ['--reader-zoom' as string]: zoom / 100 }}
       >
-        {Array.from({ length: PAGE_COUNT }, (_, i) => i + 1).map((n) => (
-          <div key={n} className="reader__page" data-page={n}>
+        {Array.from({ length: pageCount }, (_, i) => i + 1).map((n) => (
+          <div key={n} className="reader__page" data-page={n} style={{ aspectRatio: `${pageWidth} / ${pageHeight}` }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={pageSrc(n)}
-              alt={`Page ${n} of the paper`}
-              width={1400}
-              height={1812}
+              alt={`Page ${n} of ${fileName}`}
+              width={pageWidth}
+              height={pageHeight}
               loading={n <= 2 ? 'eager' : 'lazy'}
               decoding="async"
             />

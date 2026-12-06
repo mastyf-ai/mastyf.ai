@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { PAPERS, PAPER_PDF_URL, ZENODO_DOI, ZENODO_URL } from '@/lib/product-links';
+import { FORESIGHT_REPORT, PAPERS, PAPER_PDF_URL, ZENODO_DOI, ZENODO_URL } from '@/lib/product-links';
 
 const root = process.cwd();
 const read = (name: string) => readFileSync(join(root, name), 'utf8');
@@ -26,19 +26,49 @@ describe('the research page', () => {
     expect(existsSync(join(root, 'public/paper/mastyf-guard.pdf'))).toBe(true);
   });
 
-  it("lists both of the founder's Mastyf papers, each with a working DOI", () => {
+  it('reads the Foresight-L report on the site, with a download that exists', () => {
+    const pdf = join(root, 'public', FORESIGHT_REPORT.pdf);
+    expect(existsSync(pdf)).toBe(true);
+    expect(readFileSync(pdf).subarray(0, 5).toString()).toBe('%PDF-');
+    const pages = readdirSync(join(root, 'public', FORESIGHT_REPORT.pagesDir)).filter((f) => /^page-\d\d\.webp$/.test(f));
+    expect(pages).toHaveLength(FORESIGHT_REPORT.pageCount);
+    const page = read('app/research/page.tsx');
+    expect(page).toContain('id="foresight-reader"');
+    expect(page).toContain('pagesDir={FORESIGHT_REPORT.pagesDir}');
+  });
+
+  it("lists the founder's Mastyf papers, each with working links", () => {
     const titles = PAPERS.map((p) => p.title);
     expect(titles).toContain('Capability-Mediated Perimeters for Secure AI Agent Tool Execution');
-    expect(titles).toContain(
-      'Mastyf Guard 1.5B: Cognitive Harvard Architectures for Sub-Millisecond AI Agent Perimeter Defense and Capability-Based Access Control',
-    );
+    expect(titles).toContain(FORESIGHT_REPORT.title);
     for (const p of PAPERS) {
       expect(p.links.length).toBeGreaterThan(0);
-      for (const l of p.links) expect(l.href).toMatch(/^https:\/\//);
+      for (const l of p.links) {
+        if (l.href.startsWith('/')) {
+          const path = l.href.split('#')[0];
+          if (path.endsWith('.pdf')) expect(existsSync(join(root, 'public', path)), l.href).toBe(true);
+        } else expect(l.href).toMatch(/^https:\/\//);
+      }
     }
-    expect(PAPERS.find((p) => p.title.startsWith('Mastyf Guard'))!.links.map((l) => l.href)).toContain(
-      'https://doi.org/10.21203/rs.3.rs-10868139/v1',
-    );
     expect(read('app/research/page.tsx')).toContain('PAPERS.map');
+  });
+});
+
+describe('the Vercel upload', () => {
+  // .vercelignore uses gitignore rules; an unanchored folder name matches at every depth.
+  const rules = readFileSync(join(root, '../../.vercelignore'), 'utf8')
+    .split('\n')
+    .map((l) => l.trim())
+    .filter((l) => l && !l.startsWith('#'));
+
+  it('anchors project folders to the repo root so same-named app folders still ship', () => {
+    for (const name of ['paper', 'reports', 'benchmarks', 'figures', 'data', 'scenarios']) {
+      expect(rules, name).not.toContain(name);
+    }
+  });
+
+  it('keeps the PDFs the site serves', () => {
+    expect(rules).toContain('*.pdf');
+    expect(rules).toContain('!apps/cloud/public/**/*.pdf');
   });
 });

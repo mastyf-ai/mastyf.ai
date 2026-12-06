@@ -1,35 +1,43 @@
-apps/mastyf-shield-desktop
-tools
-adversarial-harness
-promo
+# Paths starting with "/" are anchored to the repo root. Unanchored folder names match at every
+# depth: "paper", "benchmarks" and "reports" once stripped apps/cloud/public/paper, the /benchmarks
+# page and the /api/v1/{benchmarks,reports} routes from production.
+/apps/mastyf-shield-desktop
+/tools
+/adversarial-harness
+/promo
+/output
+/scratch
+/data
+/deployment
+/paper
+/reports
+/mastyf_evidence_bundle
+/mastyf_full_evidence_bundle.zip
+/seed_funding_submission
+/distribution
+/external-benchmarks
+/logs
+/report-assurance
+/figures
+/presentation_slidev
+/scenarios
+/benchmarks
+/harness
+/proto
+/security-swarm
+
+# Build output and environments, wherever they are.
 dist
-output
-scratch
-data
-deployment
-paper
-reports
-mastyf_evidence_bundle
-mastyf_full_evidence_bundle.zip
-seed_funding_submission
-distribution
-external-benchmarks
-logs
-report-assurance
-figures
-presentation_slidev
-scenarios
-benchmarks
-harness
-proto
-security-swarm
 node_modules
 .git
 .turbo
 .*venv*
 venv*
 __pycache__
+
+# Large binaries, except the documents the site serves from apps/cloud/public.
 *.pdf
+!apps/cloud/public/**/*.pdf
 *.zip
 *.tar.gz
 *.safetensors

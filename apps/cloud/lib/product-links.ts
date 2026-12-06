@@ -67,8 +67,9 @@ export const PAPERS: Paper[] = [
     summary:
       'Technical report. Evaluation of the Foresight-L action model on 5,471 real-agent sessions, applications it had never seen, live systems and blind human labels, against open guard models and a matched 8B model.',
     links: [
-      { label: 'Zenodo', href: 'https://doi.org/10.5281/zenodo.24770344' },
+      { label: 'Read online', href: '/research#foresight-reader' },
       { label: 'PDF', href: '/paper/foresight-l-benchmarks-v1.0.pdf' },
+      { label: 'Zenodo', href: 'https://doi.org/10.5281/zenodo.24770344' },
     ],
   },
   {
@@ -100,5 +101,10 @@ export const FORESIGHT_REPORT = {
   url: 'https://doi.org/10.5281/zenodo.24770344',
   record: 'https://zenodo.org/records/24770344',
   pdf: '/paper/foresight-l-benchmarks-v1.0.pdf',
+  /** Page images rendered from that PDF (1400×1980 px, A4) for the on-site reader. */
+  pagesDir: '/paper/foresight-l-pages',
+  pageCount: 6,
+  pageWidth: 1400,
+  pageHeight: 1980,
   license: 'CC BY-ND 4.0',
 } as const;
