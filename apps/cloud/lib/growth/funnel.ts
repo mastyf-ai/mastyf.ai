@@ -17,8 +17,10 @@ export const FUNNEL_STAGES = [
   'first_shadow_verdict',
   'first_would_block',
   'weekly_report',
+  'compliance_pack',
   'ci_check',
   'shield_handoff',
+  'foresight_key',
   'second_user',
   'paid',
 ] as const;
@@ -30,6 +32,7 @@ export const CLIENT_STAGES: readonly FunnelStage[] = [
   'certified_check',
   'damage_map',
   'weekly_report',
+  'compliance_pack',
   'ci_check',
   'shield_handoff',
 ];

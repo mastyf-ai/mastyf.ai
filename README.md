@@ -497,8 +497,11 @@ These commands work on the free engine and show what the hosted layers add, usin
 | `mastyf-ai damage` | Worst case: what your agents can do through their servers (move money, delete data, send data out, run code) | Nothing |
 | `mastyf-ai shadow on` / `status` | What Protocol X would have stopped among calls your rules allowed, judged after the fact; never blocks. Free for 500 calls a month | Nothing new: it judges the redacted activity `connect --key` already uploads |
 | `mastyf-ai weekly-report --open` | One HTML page for the week (print it to PDF): activity, servers, worst case, and what each paid layer adds | Nothing, except the Certified and shadow lookups above |
+| `mastyf-ai compliance --open` | Evidence pack: EU AI Act, India's DPDP Act and Rules, RBI FREE-AI and CERT-In Directions, provision by provision, against what this deployment records, with the gaps and how to close them | Nothing |
 | `mastyf-ai ci-check --base origin/main` | Pull request comment for MCP configs a change adds or edits; also as a [GitHub Action](.github/actions/mastyf-pr-check) | Package names only |
 | `mastyf-ai shield status` / `handoff` | Whether the Shield app is installed, who protects each server, and handing the CLI's servers to Shield | Nothing |
+
+The decision log is kept for a year by default (`MASTYF_AI_RETENTION_DAYS=365`), which meets the DPDP Rules (one year), CERT-In (180 days) and the EU AI Act's six months for deployers.
 
 `mastyf-ai login --key <key>` links the machine to your mastyf.ai workspace without changing any agent. Short tips appear at most once a week, only in a terminal; turn them off with `MASTYF_NO_TIPS=1`. `MASTYF_AI_OFFLINE=true` turns every network call off.
 

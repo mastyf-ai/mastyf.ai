@@ -8,7 +8,7 @@ import postgres from 'postgres';
 
 const STAGES = [
   'connected', 'certified_check', 'damage_map', 'shadow_enabled', 'first_shadow_verdict', 'first_would_block',
-  'weekly_report', 'ci_check', 'shield_handoff', 'second_user', 'paid',
+  'weekly_report', 'compliance_pack', 'ci_check', 'shield_handoff', 'foresight_key', 'second_user', 'paid',
 ];
 
 const url = process.env.DATABASE_URL;

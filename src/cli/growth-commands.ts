@@ -19,6 +19,9 @@ import { loadBrandMarks, renderWeeklyReport } from '../growth/weekly-report.js';
 import { renderCiComment, repoServers } from '../growth/ci-check.js';
 import { detectShield, engineMismatch, readHandoff, requestHandoff } from '../growth/shield-link.js';
 import { tip } from '../growth/tips.js';
+import { gatherEvidence } from '../growth/compliance/evidence.js';
+import { assess, FRAMEWORKS, frameworksFor, type FrameworkId } from '../growth/compliance/frameworks.js';
+import { evidenceDigest, renderCompliancePack, STATUS_LABEL } from '../growth/compliance/pack.js';
 
 const site = () => cloudLink().baseUrl || DEFAULT_SITE;
 
@@ -222,6 +225,7 @@ export function registerGrowthCommands(program: Command, version: string): void 
         else shadowNote = `Could not read them: ${s.error}.`;
       }
       const now = new Date();
+      const evidence = gatherEvidence({ servers, home, now });
       const html = renderWeeklyReport({
         generatedAt: now,
         version,
@@ -235,6 +239,8 @@ export function registerGrowthCommands(program: Command, version: string): void 
         shadowNote,
         site: link.baseUrl,
         logo: loadBrandMarks(),
+        compliance: assess(evidence, FRAMEWORKS),
+        signedReceipts: evidence.receipts.shieldLedger.present || (evidence.receipts.cliChain.present && evidence.receipts.cliChain.valid),
       });
       const out = path.resolve(opts.output ?? path.join(home, '.mastyf-ai', 'reports', `weekly-${now.toISOString().slice(0, 10)}.html`));
       fs.mkdirSync(path.dirname(out), { recursive: true });
@@ -274,6 +280,61 @@ export function registerGrowthCommands(program: Command, version: string): void 
       if (failures.length) {
         console.error(chalk.red(`Failing: ${failures.join('; ')}`));
         process.exit(2);
+      }
+    });
+
+  program
+    .command('compliance')
+    .description('Evidence pack: EU AI Act, India DPDP, RBI FREE-AI and CERT-In provisions mapped to what this deployment records')
+    .option('--framework <ids>', `Comma-separated: ${FRAMEWORKS.map((f) => f.id).join(', ')} or all`, 'all')
+    .option('--policy <path>', 'Policy YAML the proxy enforces (default MASTYF_AI_POLICY_PATH)')
+    .option('--output <file>', 'HTML file (default ~/.mastyf-ai/reports/compliance-<date>.html)')
+    .option('--json', 'Print the evidence and assessment as JSON instead')
+    .option('--open', 'Open the HTML in the browser')
+    .action((opts: { framework: string; policy?: string; output?: string; json?: boolean; open?: boolean }) => {
+      const ids = opts.framework === 'all' ? 'all' : (opts.framework.split(',').map((x) => x.trim()) as FrameworkId[]);
+      const unknown = ids === 'all' ? [] : ids.filter((id) => !FRAMEWORKS.some((f) => f.id === id));
+      if (unknown.length) {
+        console.error(chalk.red(`Unknown framework: ${unknown.join(', ')}. Use: ${FRAMEWORKS.map((f) => f.id).join(', ')}, all`));
+        process.exit(1);
+      }
+      const home = os.homedir();
+      const evidence = gatherEvidence({ servers: installedServers(home), policyPath: opts.policy ? path.resolve(opts.policy) : undefined, home });
+      const results = assess(evidence, frameworksFor(ids));
+      void reportStage('compliance_pack', { home });
+      if (opts.json) {
+        console.log(
+          JSON.stringify(
+            {
+              evidence,
+              evidenceSha256: evidenceDigest(evidence),
+              frameworks: results.map((r) => ({
+                id: r.framework.id,
+                name: r.framework.name,
+                counts: r.counts,
+                provisions: r.results.map(({ provision: p, assessment: a }) => ({ citation: p.citation, title: p.title, ...a })),
+              })),
+            },
+            null,
+            2,
+          ),
+        );
+        return;
+      }
+      for (const r of results) {
+        console.log(chalk.bold(`${r.framework.name}: `) + `${r.counts.evidenced} evidenced, ${r.counts.partial} partly, ${r.counts.gap} gaps, ${r.counts.organisational} your process`);
+        for (const { provision: p, assessment: a } of r.results.filter((x) => x.assessment.status === 'gap')) {
+          console.log(chalk.red(`  ${STATUS_LABEL.gap}: ${p.citation} ${p.title}`) + (a.action ? chalk.dim(` — ${a.action}`) : ''));
+        }
+      }
+      const html = renderCompliancePack({ evidence, results, hostname: os.hostname(), version, site: site(), logo: loadBrandMarks() });
+      const out = path.resolve(opts.output ?? path.join(home, '.mastyf-ai', 'reports', `compliance-${evidence.generatedAt.slice(0, 10)}.html`));
+      fs.mkdirSync(path.dirname(out), { recursive: true });
+      fs.writeFileSync(out, html, 'utf8');
+      console.error(chalk.green(`Evidence pack written: ${out}`));
+      if (opts.open) {
+        const opener = process.platform === 'darwin' ? 'open' : process.platform === 'win32' ? 'explorer' : 'xdg-open';
+        spawn(opener, [out], { detached: true, stdio: 'ignore' }).unref();
       }
     });
 
