@@ -11,6 +11,12 @@ describe('extension wiring', () => {
     expect(read('src/proxy/rug-pull-transport.ts')).toContain('onToolsListObserved(');
   });
 
+  it('asks the final judge (Foresight-L) after the local layers allowed a call', () => {
+    const source = read('src/proxy/tool-call-defense-orchestrator.ts');
+    expect(source.indexOf('judgeToolCall({')).toBeGreaterThan(source.indexOf('runPostPolicyAllowGates('));
+    expect(source.indexOf('judgeToolCall({')).toBeLessThan(source.lastIndexOf('allowed: true,'));
+  });
+
   it('feeds blocks to the fleet detector', () => {
     expect(read('src/container.ts')).toContain('setExtensionBlockListener(');
   });

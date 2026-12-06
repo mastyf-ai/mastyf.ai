@@ -39,8 +39,8 @@ const TECH = [
 ];
 const SURFACES = ['Shell & code', 'Files', 'Databases', 'Payments', 'Email', 'SaaS APIs', 'MCP servers', 'Cloud & identity'];
 const WAYS = [
-  { tag: 'Private beta', t: 'Foresight API', d: 'One call before each tool call returns a verdict, a risk level, short reasons and a signed receipt. Raw model scores never leave our side. The beta runs on a 2-CPU server (0.4–1 s per call); Enterprise runs at about 20 ms.' },
-  { tag: 'Pilot', t: 'Inside Mastyf Shield', d: 'Switch it on in the Shield gateway and every MCP and tool call is judged inline, alongside your existing policies.' },
+  { tag: 'In paid plans', t: 'Foresight API', d: 'One call before each tool call returns a verdict, a risk level, short reasons and a signed receipt. Raw model scores never leave our side. 50,000 decisions a month on Developer Pro, 1,000,000 on Team. The shared API runs on a 2-CPU server (0.4–1 s per call); Enterprise runs at about 20 ms.' },
+  { tag: 'In paid plans', t: 'Inside Mastyf Shield', d: 'Switch it on in Shield with your plan’s key: every MCP and tool call your rules allow is then judged before it runs, in shadow mode first, then enforced.' },
   { tag: 'Managed', t: 'Tuned to your business', d: 'Calibrated on your own tools and traffic, in shadow mode first, so what counts as risky matches how your company works.' },
 ];
 

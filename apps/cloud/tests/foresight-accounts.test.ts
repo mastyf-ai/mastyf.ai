@@ -1,0 +1,107 @@
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { randomUUID } from 'node:crypto';
+import { describe, expect, it, vi, beforeAll } from 'vitest';
+import { foresightPlanFor, openKey, sealKey, PLAN_QUOTA } from '@/lib/foresight/accounts';
+import { FORESIGHT_MIGRATION } from '@/lib/foresight/schema';
+
+describe('Foresight-L plans and keys', () => {
+  it('follows the workspace tier; free gets none', () => {
+    expect(foresightPlanFor('pro')).toBe('developer');
+    expect(foresightPlanFor('team')).toBe('team');
+    expect(foresightPlanFor('enterprise')).toBe('enterprise');
+    expect(foresightPlanFor('free')).toBeNull();
+    expect(PLAN_QUOTA.developer).toBe(50_000);
+    expect(PLAN_QUOTA.team).toBe(1_000_000);
+  });
+  it('stores keys encrypted and refuses a tampered or foreign one', () => {
+    const env = { FORESIGHT_KEY_SECRET: 's3cret' } as unknown as NodeJS.ProcessEnv;
+    const sealed = sealKey('fsk_abc', env);
+    expect(sealed).not.toContain('fsk_abc');
+    expect(openKey(sealed, env)).toBe('fsk_abc');
+    expect(openKey(sealed, { FORESIGHT_KEY_SECRET: 'other' } as unknown as NodeJS.ProcessEnv)).toBeNull();
+    expect(openKey(sealed.slice(0, -2) + 'AA', env)).toBeNull();
+  });
+  it('migration file matches the self-applied SQL', () => {
+    expect(FORESIGHT_MIGRATION.sql).toBe(readFileSync(path.resolve(__dirname, '../db/migrations', FORESIGHT_MIGRATION.name), 'utf8'));
+  });
+});
+
+const url = process.env.GROWTH_TEST_DATABASE_URL;
+
+describe.skipIf(!url)('Foresight-L accounts against Postgres', () => {
+  let acc: typeof import('@/lib/foresight/accounts');
+  beforeAll(async () => {
+    process.env.DATABASE_URL = url;
+    process.env.FORESIGHT_ADMIN_TOKEN = 'a'.repeat(40);
+    process.env.FORESIGHT_KEY_SECRET = 'test-secret';
+    acc = await import('@/lib/foresight/accounts');
+  });
+
+  /** A stand-in for the API's provisioning endpoints. */
+  function fakeApi() {
+    const tenants = new Map<string, { tenant: string; plan: string; status: string; keys: string[] }>();
+    const calls: string[] = [];
+    const api = vi.fn(async (p: string, initArg: { method?: string; body?: unknown } = {}) => {
+      const init = initArg as { method?: string; body?: Record<string, unknown> };
+      const method = init.method ?? (init.body ? 'POST' : 'GET');
+      calls.push(`${method} ${p}`);
+      if (method === 'POST' && p === '/admin/v1/tenants') {
+        const ext = String(init.body!.external_id);
+        const t = tenants.get(ext);
+        if (t) return { status: 200, body: { tenant: t.tenant, plan: t.plan, status: t.status } };
+        const key = `fsk_${randomUUID()}`;
+        tenants.set(ext, { tenant: `t_${ext}`, plan: String(init.body!.plan), status: 'active', keys: [key] });
+        return { status: 200, body: { tenant: `t_${ext}`, plan: init.body!.plan, status: 'active', key } };
+      }
+      const m = /^\/admin\/v1\/tenants\/([^/]+)(\/keys)?$/.exec(p);
+      const t = m ? tenants.get(decodeURIComponent(m[1]!)) : undefined;
+      if (!t) return { status: 404, body: null };
+      if (m![2]) {
+        const key = `fsk_${randomUUID()}`;
+        t.keys = [key];
+        return { status: 200, body: { tenant: t.tenant, plan: t.plan, status: t.status, key } };
+      }
+      if (method === 'PATCH') Object.assign(t, init.body);
+      return { status: 200, body: { tenant: t.tenant, plan: t.plan, status: t.status, usage: { month: '2026-12', used: 3, quota: 50000 } } };
+    });
+    return { api, tenants, calls };
+  }
+
+  it('creates a tenant and key once for a paying workspace, then only syncs', async () => {
+    const owner = `org-${randomUUID()}`;
+    const { api, tenants, calls } = fakeApi();
+    const first = await acc.ensureForesight({ ownerId: owner, tier: 'pro', name: 'Acme' }, api);
+    expect(first).toMatchObject({ ok: true, created: true, account: { plan: 'developer', hasKey: true } });
+    const key = await acc.revealForesightKey(owner);
+    expect(key).toBe(tenants.get(owner)!.keys[0]);
+    const again = await acc.ensureForesight({ ownerId: owner, tier: 'pro', name: 'Acme' }, api);
+    expect(again).toMatchObject({ ok: true, created: false });
+    expect(calls).toEqual([`POST /admin/v1/tenants`]);
+  });
+
+  it('upgrades the plan, suspends when the plan lapses, and rotates keys', async () => {
+    const owner = `org-${randomUUID()}`;
+    const { api, tenants } = fakeApi();
+    await acc.ensureForesight({ ownerId: owner, tier: 'pro', name: 'B' }, api);
+    await acc.ensureForesight({ ownerId: owner, tier: 'team', name: 'B' }, api);
+    expect(tenants.get(owner)!.plan).toBe('team');
+    expect((await acc.foresightAccount(owner))!.plan).toBe('team');
+    const old = await acc.revealForesightKey(owner);
+    await acc.rotateForesightKey(owner, api);
+    const fresh = await acc.revealForesightKey(owner);
+    expect(fresh).not.toBe(old);
+    expect(fresh).toBe(tenants.get(owner)!.keys[0]);
+    expect(await acc.ensureForesight({ ownerId: owner, tier: 'free', name: 'B' }, api)).toMatchObject({ ok: false, reason: 'not-paid' });
+    expect(tenants.get(owner)!.status).toBe('suspended');
+    expect(await acc.revealForesightKey(owner)).toBeNull();
+    expect(await acc.ensureForesight({ ownerId: owner, tier: 'team', name: 'B' }, api)).toMatchObject({ ok: true });
+    expect(tenants.get(owner)!.status).toBe('active');
+  });
+
+  it('gives a free workspace nothing and never calls the API', async () => {
+    const { api } = fakeApi();
+    expect(await acc.ensureForesight({ ownerId: `org-${randomUUID()}`, tier: 'free', name: 'C' }, api)).toMatchObject({ ok: false, reason: 'not-paid' });
+    expect(api).not.toHaveBeenCalled();
+  });
+});

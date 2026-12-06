@@ -1,6 +1,7 @@
-import { NextResponse } from 'next/server';
+import { after, NextResponse } from 'next/server';
 import { fulfillOrder } from '@/lib/billing/fulfillment';
 import { paidOrderFromEvent, verifyWebhookSignature, type RazorpayWebhook } from '@/lib/razorpay';
+import { syncForesightForOrg } from '@/lib/foresight/accounts';
 
 export const dynamic = 'force-dynamic';
 
@@ -34,6 +35,15 @@ export async function POST(request: Request) {
 
   try {
     const result = await fulfillOrder(paid.orderId, paid.paymentId);
+    if (result.status === 'paid') {
+      // Foresight-L follows the plan just bought; best effort, after the response.
+      const orgId = result.order.orgId;
+      try {
+        after(() => syncForesightForOrg(orgId));
+      } catch {
+        void syncForesightForOrg(orgId);
+      }
+    }
     // Orders created outside this app (e.g. in the Razorpay dashboard) are not ours to fulfil.
     return NextResponse.json({ received: true, status: result.status });
   } catch (error) {

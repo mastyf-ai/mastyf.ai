@@ -3,7 +3,9 @@
  *
  * Phases: lifecycle → pre-guard → policy → post-policy (spend + semantic).
  */
-import { applyExtensionMeta, checkDataFlow } from '../extensions/index.js';
+import { applyExtensionMeta, checkDataFlow, hasToolCallJudge, judgeToolCall } from '../extensions/index.js';
+import { flowSessionKey } from '../policy/session-flow-guard.js';
+import { releaseReservedSpend } from '../services/unified-spend-pool.js';
 import { clipMatch, layerForPhase, type BlockEvidence } from './block-evidence.js';
 import type { IncomingHttpHeaders } from 'http';
 import type { PolicyEngine } from '../policy/policy-engine.js';
@@ -368,6 +370,43 @@ export async function evaluateToolCallDefense(
 
   const spendReservationId =
     gateOutcome && 'allowed' in gateOutcome ? gateOutcome.spendReservationId : undefined;
+
+  // Last: a final judgement from an extension (Foresight-L when its key is set), after every local
+  // layer has allowed the call.
+  if (hasToolCallJudge()) {
+    const desc = input.meta?.['toolDescription'];
+    const judged = await judgeToolCall({
+      sessionKey: input.mcpSessionId || flowSessionKey(context),
+      serverName: input.serverName,
+      toolName: input.toolName,
+      arguments: requestArguments,
+      toolDescription: typeof desc === 'string' ? desc : undefined,
+    });
+    if (judged) {
+      try { await releaseReservedSpend(spendReservationId); } catch { /* best effort */ }
+      if (emitTelemetry) {
+        StructuredLogger.logBlocked({
+          event: 'tool_blocked',
+          requestId: input.requestId,
+          serverName: input.serverName,
+          toolName: input.toolName,
+          reason: judged.reason,
+          rule: judged.rule,
+        });
+        Metrics.recordProxyBlock({ server_name: input.serverName, block_reason: 'extension_judge', rule: judged.rule, tenant_id: input.tenantId });
+      }
+      try { getPersistenceStore()?.appendAuditEntry('tool_blocked', { server: input.serverName, tool: input.toolName, rule: judged.rule, reason: judged.reason, requestId: String(input.requestId) }); } catch {}
+      return {
+        allowed: false,
+        phase: 'semantic',
+        code: -32001,
+        rule: judged.rule,
+        reason: judged.reason,
+        evidence: { layer: layerForPhase('semantic') },
+        httpStatus: 403,
+      };
+    }
+  }
 
   try { if (requestArguments) learningMode.recordAllowedCall(input.toolName, requestArguments); } catch {}
 

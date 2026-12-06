@@ -18,6 +18,22 @@ class ExecutionObservation(str, Enum):
     NOT_SENT = "NOT_SENT"
 
 
+# Receipt schema versions. Each adds optional fields that are hashed only when the receipt's schema is
+# at least that version and the value is present, so older receipts verify unchanged. Byte-compatible
+# with the dashboard's TypeScript ledger (src/gateway-ledger/execution-ledger, LEDGER_SCHEMA_V1..V4).
+CURRENT_LEDGER_SCHEMA = 4
+SCHEMA_V2_IDENTITY_FIELDS = ("server_id", "server_name", "client_name", "command_digest", "child_stdin_bytes")
+SCHEMA_V3_TRACE_FIELDS = (
+    "workflow_decision", "cbac_latency_ms", "difc_latency_ms", "workflow_latency_ms", "aia_latency_ms",
+    "total_latency_ms", "aia_engine", "aia_model", "aia_invariant_violation",
+)
+SCHEMA_V4_RESPONSE_FIELDS = (
+    "response_firewall_decision", "response_firewall_action", "response_firewall_reason", "response_secrets_redacted_count",
+)
+_WORKFLOW_FIELDS = ("workflow_id", "workflow_state_before", "workflow_transition", "workflow_state_after", "workflow_rule", "execution_certainty")
+_LATENCY_FIELDS = ("cbac_latency_ms", "difc_latency_ms", "workflow_latency_ms", "aia_latency_ms", "total_latency_ms")
+
+
 @dataclass(frozen=True)
 class ExecutionReceipt:
     schema: int
@@ -45,18 +61,49 @@ class ExecutionReceipt:
     workflow_state_after: Optional[str] = None
     workflow_rule: Optional[str] = None
     execution_certainty: Optional[str] = "KNOWN"
+    # v2: who was called
+    server_id: Optional[str] = None
+    server_name: Optional[str] = None
+    client_name: Optional[str] = None
+    command_digest: Optional[str] = None
+    child_stdin_bytes: Optional[int] = None
+    # v3: how the decision was reached
+    workflow_decision: Optional[str] = None
+    cbac_latency_ms: Optional[float] = None
+    difc_latency_ms: Optional[float] = None
+    workflow_latency_ms: Optional[float] = None
+    aia_latency_ms: Optional[float] = None
+    total_latency_ms: Optional[float] = None
+    aia_engine: Optional[str] = None
+    aia_model: Optional[str] = None
+    aia_invariant_violation: Optional[str] = None
+    # v4: what the response firewall did
+    response_firewall_decision: Optional[str] = None
+    response_firewall_action: Optional[str] = None
+    response_firewall_reason: Optional[str] = None
+    response_secrets_redacted_count: Optional[int] = None
+    # observability join key: stored, never hashed
+    trace_id: Optional[str] = None
+
+    def __post_init__(self):
+        # Latencies are floats (json 14.0, not 14) so the hash matches the TypeScript ledger.
+        for k in _LATENCY_FIELDS:
+            v = getattr(self, k)
+            if v is not None and not isinstance(v, float):
+                object.__setattr__(self, k, float(v))
 
     def to_canonical_dict(self) -> Dict[str, Any]:
-        """Returns the deterministic dictionary for hash computation (excluding receipt_hash)."""
+        """The fields the hash covers (excluding receipt_hash and trace_id)."""
         d = asdict(self)
         d.pop("receipt_hash", None)
+        d.pop("trace_id", None)
         if self.workflow_id is None:
-            d.pop("workflow_id", None)
-            d.pop("workflow_state_before", None)
-            d.pop("workflow_transition", None)
-            d.pop("workflow_state_after", None)
-            d.pop("workflow_rule", None)
-            d.pop("execution_certainty", None)
+            for k in _WORKFLOW_FIELDS:
+                d.pop(k, None)
+        for fields, version in ((SCHEMA_V2_IDENTITY_FIELDS, 2), (SCHEMA_V3_TRACE_FIELDS, 3), (SCHEMA_V4_RESPONSE_FIELDS, 4)):
+            for k in fields:
+                if self.schema < version or d.get(k) is None:
+                    d.pop(k, None)
         return d
 
     @property
@@ -64,24 +111,29 @@ class ExecutionReceipt:
         return self.previous_receipt_hash
 
     def compute_hash(self) -> str:
-        """Computes SHA-256 over the canonical JSON of all receipt fields except receipt_hash."""
+        """SHA-256 over the canonical JSON of the hashed fields."""
         return canonical_hash(self.to_canonical_dict())
+
+    def to_storage_dict(self) -> Dict[str, Any]:
+        """The line written to receipts.jsonl: hashed fields, the hash, and trace_id when set."""
+        d = self.to_canonical_dict()
+        d["receipt_hash"] = self.receipt_hash
+        if self.trace_id:
+            d["trace_id"] = self.trace_id
+        return d
 
     def to_dict(self) -> Dict[str, Any]:
         """Full serializable dictionary including the calculated receipt_hash."""
-        d = asdict(self)
-        if self.workflow_id is None:
-            d.pop("workflow_id", None)
-            d.pop("workflow_state_before", None)
-            d.pop("workflow_transition", None)
-            d.pop("workflow_state_after", None)
-            d.pop("workflow_rule", None)
-            d.pop("execution_certainty", None)
-        return d
+        return self.to_storage_dict()
 
     @classmethod
     def from_dict(cls, data: Dict[str, Any]) -> ExecutionReceipt:
-        """Instantiates and returns an ExecutionReceipt from a dictionary."""
+        """Instantiates an ExecutionReceipt from a stored line (any schema version)."""
+        def opt_int(k):
+            return int(data[k]) if data.get(k) is not None else None
+        extra = {k: data.get(k) for k in SCHEMA_V2_IDENTITY_FIELDS + SCHEMA_V3_TRACE_FIELDS + SCHEMA_V4_RESPONSE_FIELDS}
+        extra["child_stdin_bytes"] = opt_int("child_stdin_bytes")
+        extra["response_secrets_redacted_count"] = opt_int("response_secrets_redacted_count")
         return cls(
             schema=int(data.get("schema", 1)),
             sequence_id=int(data["sequence_id"]),
@@ -97,11 +149,7 @@ class ExecutionReceipt:
             difc_decision=str(data["difc_decision"]),
             aia_decision=str(data["aia_decision"]),
             arbiter_decision=str(data["arbiter_decision"]),
-            backend_execution_count=(
-                int(data["backend_execution_count"])
-                if data.get("backend_execution_count") is not None
-                else None
-            ),
+            backend_execution_count=opt_int("backend_execution_count"),
             execution_observation=str(data["execution_observation"]),
             reason_code=str(data["reason_code"]),
             previous_receipt_hash=str(data["previous_receipt_hash"]),
@@ -112,6 +160,8 @@ class ExecutionReceipt:
             workflow_state_after=data.get("workflow_state_after"),
             workflow_rule=data.get("workflow_rule"),
             execution_certainty=data.get("execution_certainty", "KNOWN"),
+            trace_id=data.get("trace_id"),
+            **extra,
         )
 
 

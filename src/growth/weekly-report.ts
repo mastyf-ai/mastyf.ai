@@ -11,6 +11,7 @@ import type { InstalledServer } from './inventory.js';
 import { concerns, CONCERN_TEXT, resultKey, type CertifiedResult } from './certified-check.js';
 import { CAPABILITY_ORDER, CAPABILITY_TEXT, headline, type DamageMap } from './damage-map.js';
 import type { ShadowStatus } from './shadow.js';
+import type { FrameworkResult } from './compliance/frameworks.js';
 
 /** The Mastyf mark as data URIs (dark lines for light pages, light lines for dark), from the package's assets. */
 export interface BrandMarks {
@@ -42,6 +43,10 @@ export interface WeeklyReportInput {
   site: string;
   /** Shown in the header; omitted when the assets are missing. */
   logo?: BrandMarks | null;
+  /** Compliance readiness per framework (from `mastyf-ai compliance`). */
+  compliance?: FrameworkResult[] | null;
+  /** Shield's signed receipts are on this machine: the signed-trail section is not locked. */
+  signedReceipts?: boolean;
 }
 
 const esc = (s: unknown) =>
@@ -202,7 +207,18 @@ ${locked(
   `Foresight-L judges each action by its likely consequences, before it runs, across the whole session.${a.available ? ` ${n(a.allowed)} allowed call${a.allowed === 1 ? ' was' : 's were'} not judged this week.` : ''}`,
   { label: 'Apply for the Foresight-L pilot', href: `${site}/pilot?interest=foresight#contact` },
 )}
-${locked(
+${
+  r.compliance?.length
+    ? `<section>
+  <h2>Compliance readiness</h2>
+  <table><thead><tr><th>Framework</th><th class="num">Evidenced</th><th class="num">Partly</th><th class="num">Gaps</th></tr></thead><tbody>${r.compliance
+    .map((c) => `<tr><td>${esc(c.framework.name)}</td><td class="num">${c.counts.evidenced}</td><td class="num">${c.counts.partial}</td><td class="num">${c.counts.gap}</td></tr>`)
+    .join('')}</tbody></table>
+  <p class="dim">Provision by provision, with what to fix: <code>mastyf-ai compliance --open</code></p>
+</section>`
+    : ''
+}
+${r.signedReceipts ? '' : locked(
   'Signed audit trail',
   'A tamper-evident receipt for every decision: what was judged (as a fingerprint, never the data), what was decided, by which model and policy, and when. Built to support HIPAA audit controls and SOC 2 evidence.',
   { label: 'See the Team and Enterprise plans', href: `${site}/pricing` },

@@ -28,12 +28,18 @@ import {
 } from '../utils/field-encryption.js';
 import { applyIndustryStandardMigration } from './industry-standard-store.js';
 
-/** Configurable audit retention (default 30 days). */
+/**
+ * How long the decision log is kept (MASTYF_AI_RETENTION_DAYS). The default, one year, meets the
+ * longest common logging rule for agent activity: India's DPDP Rules (1 year), which also covers
+ * CERT-In's 180 days and the EU AI Act's six months for deployers (Art. 26(6)).
+ */
+export const DEFAULT_RETENTION_DAYS = 365;
+
 export function resolveRetentionDays(): number {
   const raw = process.env['MASTYF_AI_RETENTION_DAYS'];
-  if (raw === undefined || raw === '') return 30;
+  if (raw === undefined || raw === '') return DEFAULT_RETENTION_DAYS;
   const n = parseInt(raw, 10);
-  if (!Number.isFinite(n)) return 30;
+  if (!Number.isFinite(n)) return DEFAULT_RETENTION_DAYS;
   return Math.min(3650, Math.max(1, n));
 }
 
@@ -680,7 +686,7 @@ export class HistoryDatabase implements IDatabase {
     }, 3_600_000);
   }
 
-  purge(ttlDays: number = 30): void {
+  purge(ttlDays: number = resolveRetentionDays()): void {
     try {
       const result = this.db
         .prepare(`DELETE FROM call_records WHERE created_at < datetime('now','-' || ? || ' days')`)

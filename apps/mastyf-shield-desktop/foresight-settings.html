@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline'">
+<title>Foresight-L</title>
+<style>
+:root{--bg:#0b0f14;--fg:#e8eef7;--dim:#93a1b3;--line:#243041;--card:#111821;--accent:#d9a441;--ok:#4ade80;--warn:#f59e0b}
+@media (prefers-color-scheme:light){:root{--bg:#fff;--fg:#141414;--dim:#5f6b7a;--line:#e4e4e4;--card:#f7f7f5;--accent:#a8741a;--ok:#15803d;--warn:#b45309}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;padding:24px}
+h1{font-size:1.3rem;margin:0 0 4px}p{margin:6px 0}.dim{color:var(--dim)}
+section{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:14px;margin:14px 0}
+button{font:inherit;padding:7px 14px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--fg);cursor:pointer}
+button.primary{background:var(--accent);border-color:var(--accent);color:#111}button:disabled{opacity:.5}
+input[type=password]{width:100%;font:inherit;padding:7px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}label{display:flex;gap:6px;align-items:center}
+#status b.on{color:var(--ok)}#msg{min-height:1.4em;color:var(--warn)}
+</style>
+</head>
+<body>
+<h1>Foresight-L</h1>
+<p class="dim">After your rules allow a tool call, Foresight-L predicts what it would do and stops the harmful ones before they run. When on, each checked call (tool, arguments, earlier calls in the session) is sent to the Foresight-L API.</p>
+
+<section>
+  <div id="status">Loading…</div>
+</section>
+
+<section>
+  <b>Key</b>
+  <div class="row"><button class="primary" id="plan">Use my plan’s key</button><span class="dim">Developer Pro and Team include it.</span></div>
+  <div class="row"><input type="password" id="key" placeholder="or paste an fsk_… key" autocomplete="off"><button id="save">Save</button></div>
+</section>
+
+<section>
+  <b>Mode</b>
+  <div class="row">
+    <label><input type="radio" name="mode" value="shadow" checked> Shadow: log verdicts, never block</label>
+    <label><input type="radio" name="mode" value="enforce"> Enforce: stop what Foresight-L blocks</label>
+  </div>
+</section>
+
+<div class="row"><button id="off">Turn off</button></div>
+<p id="msg"></p>
+
+<script>
+const api = window.mastyfShield;
+const $ = (id) => document.getElementById(id);
+const mode = () => document.querySelector('input[name=mode]:checked').value;
+function say(t) { $('msg').textContent = t || ''; }
+async function refresh() {
+  const s = await api.foresightStatus();
+  if (!s.configured) { $('status').innerHTML = 'Foresight-L is <b>off</b>.'; return; }
+  document.querySelector(`input[name=mode][value=${s.mode}]`).checked = true;
+  const u = s.usage && s.usage.ok ? `${s.usage.used.toLocaleString()} of ${s.usage.quota >= 1e12 ? 'unlimited' : s.usage.quota.toLocaleString()} decisions used this month (${s.usage.plan}).` : (s.usage && s.usage.status === 401 ? 'The key was replaced or revoked: fetch it again.' : 'Could not reach the API just now.');
+  $('status').innerHTML = `Foresight-L is <b class="on">on</b> in ${s.mode} mode · key ${s.keyPrefix}… (${s.source === 'plan' ? 'your plan' : 'pasted'})<br><span class="dim">${u}</span>`;
+}
+async function run(fn) {
+  say('');
+  for (const b of document.querySelectorAll('button')) b.disabled = true;
+  try { const r = await fn(); if (r && !r.ok) say(r.error || 'Something went wrong.'); else await refresh(); }
+  finally { for (const b of document.querySelectorAll('button')) b.disabled = false; }
+}
+$('plan').onclick = () => run(() => api.foresightUsePlanKey({ mode: mode() }));
+$('save').onclick = () => run(() => api.foresightSave({ key: $('key').value.trim(), mode: mode() }).then((r) => { $('key').value = ''; return r; }));
+$('off').onclick = () => run(() => api.foresightClear());
+for (const r of document.querySelectorAll('input[name=mode]')) r.onchange = () => run(() => api.foresightSetMode(mode()));
+refresh();
+</script>
+</body>
+</html>

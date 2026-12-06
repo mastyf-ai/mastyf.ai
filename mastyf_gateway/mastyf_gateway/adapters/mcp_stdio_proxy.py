@@ -24,6 +24,7 @@ from typing import Any, Dict, List, Optional, Union
 from ..models import ToolCallRequest, GatewayDecision
 from ..gateway import MastyfGateway
 from ..receipts import ExecutionReceiptLedger, ExecutionObservation
+from ..foresight import ForesightGate
 
 
 class MCPStdioProxy:
@@ -39,6 +40,7 @@ class MCPStdioProxy:
         principal_id: str = "mcp_client",
         timeout_seconds: float = 30.0,
         ledger: Optional[ExecutionReceiptLedger] = None,
+        foresight: Optional[ForesightGate] = None,
     ):
         self.gateway = gateway
         self.child_cmd = list(child_cmd)
@@ -46,6 +48,9 @@ class MCPStdioProxy:
         self.principal_id = principal_id
         self.timeout_seconds = timeout_seconds
         self.ledger = ledger or ExecutionReceiptLedger()
+        # Foresight-L (hosted): last check after the local policy allowed a call; off without a key.
+        self.foresight = foresight or ForesightGate()
+        self.server_label = (self.child_cmd[-1] if self.child_cmd else "mcp")[:120]
 
         self.process: Optional[asyncio.subprocess.Process] = None
         self.pending: Dict[Any, asyncio.Future[Dict[str, Any]]] = {}
@@ -186,6 +191,43 @@ class MCPStdioProxy:
         )
 
         decision: GatewayDecision = await self.gateway.evaluate_async(req)
+
+        # 5b. Foresight-L: the policy allowed it; ask what the call would do before anything is sent.
+        if decision.execution_permitted and self.foresight.enabled:
+            fs = await self.foresight.judge(self.session_id, self.server_label, tool_name, tool_args)
+            if fs.block:
+                self.gateway.workflow.commit_outcome(self.session_id, tool_name, ExecutionObservation.NOT_SENT, request_id=str(req_id))
+                self.ledger.record(
+                    request_id=str(req_id),
+                    session_id=self.session_id,
+                    principal_id=self.principal_id,
+                    tool_name=tool_name,
+                    tool_args=tool_args,
+                    policy_id=decision.policy_id or "default-policy",
+                    policy_obj=self.gateway.policy,
+                    cbac_decision="ALLOW" if decision.cbac_allowed else "DENY",
+                    difc_decision="ALLOW" if decision.difc_allowed else "BLOCK",
+                    aia_decision=decision.aia_decision or "NOT_EVALUATED",
+                    arbiter_decision="BLOCK",
+                    execution_observation=ExecutionObservation.NOT_SENT,
+                    reason_code="FORESIGHT_L_" + fs.rule.split(":")[-1].upper(),
+                    workflow_id=decision.workflow_id,
+                    workflow_state_before=decision.workflow_state_before,
+                    workflow_transition=None,
+                    workflow_state_after=decision.workflow_state_before,
+                    workflow_rule=decision.workflow_rule,
+                    execution_certainty=decision.execution_certainty,
+                )
+                return {
+                    "jsonrpc": "2.0",
+                    "id": req_id,
+                    "error": {
+                        "code": -32001,
+                        "message": "MCP tool execution denied by Foresight-L",
+                        "data": {"decision": "BLOCK", "reason_code": "FORESIGHT_L_" + fs.rule.split(":")[-1].upper(),
+                                 "reason": fs.reason, "arguments_hash": decision.arguments_hash},
+                    },
+                }
 
         # 6. Evaluation Branch
         if decision.execution_permitted:

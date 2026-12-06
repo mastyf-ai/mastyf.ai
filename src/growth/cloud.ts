@@ -74,7 +74,7 @@ export async function cloudFetch<T>(
   }
 }
 
-export type ClientStage = 'connected' | 'certified_check' | 'damage_map' | 'weekly_report' | 'ci_check' | 'shield_handoff';
+export type ClientStage = 'connected' | 'certified_check' | 'damage_map' | 'weekly_report' | 'compliance_pack' | 'ci_check' | 'shield_handoff';
 
 /**
  * Tells the site this machine reached a funnel stage, once, best effort. Only when the machine is

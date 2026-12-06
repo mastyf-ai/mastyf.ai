@@ -9,7 +9,7 @@ import path from 'node:path';
 import { spawn } from 'node:child_process';
 import type { Command } from 'commander';
 import chalk from 'chalk';
-import { cloudLink, reportStage, DEFAULT_SITE } from '../growth/cloud.js';
+import { cloudFetch, cloudLink, reportStage, DEFAULT_SITE } from '../growth/cloud.js';
 import { installedServers, type InstalledServer } from '../growth/inventory.js';
 import { concerns, CONCERN_TEXT, gradeBelow, lookupCertified, resultKey, type CertifiedResult } from '../growth/certified-check.js';
 import { buildDamageMap, CAPABILITY_ORDER, CAPABILITY_TEXT, headline, readToolList, type DamageMap } from '../growth/damage-map.js';
@@ -19,6 +19,10 @@ import { loadBrandMarks, renderWeeklyReport } from '../growth/weekly-report.js';
 import { renderCiComment, repoServers } from '../growth/ci-check.js';
 import { detectShield, engineMismatch, readHandoff, requestHandoff } from '../growth/shield-link.js';
 import { tip } from '../growth/tips.js';
+import { readSavedForesight, saveForesight, savedConfigPath, foresightUrl, effectiveForesightEnv } from '../extensions/foresight.js';
+import { gatherEvidence } from '../growth/compliance/evidence.js';
+import { assess, FRAMEWORKS, frameworksFor, type FrameworkId } from '../growth/compliance/frameworks.js';
+import { evidenceDigest, renderCompliancePack, STATUS_LABEL } from '../growth/compliance/pack.js';
 
 const site = () => cloudLink().baseUrl || DEFAULT_SITE;
 
@@ -222,6 +226,7 @@ export function registerGrowthCommands(program: Command, version: string): void 
         else shadowNote = `Could not read them: ${s.error}.`;
       }
       const now = new Date();
+      const evidence = gatherEvidence({ servers, home, now });
       const html = renderWeeklyReport({
         generatedAt: now,
         version,
@@ -235,6 +240,8 @@ export function registerGrowthCommands(program: Command, version: string): void 
         shadowNote,
         site: link.baseUrl,
         logo: loadBrandMarks(),
+        compliance: assess(evidence, FRAMEWORKS),
+        signedReceipts: evidence.receipts.shieldLedger.present || (evidence.receipts.cliChain.present && evidence.receipts.cliChain.valid),
       });
       const out = path.resolve(opts.output ?? path.join(home, '.mastyf-ai', 'reports', `weekly-${now.toISOString().slice(0, 10)}.html`));
       fs.mkdirSync(path.dirname(out), { recursive: true });
@@ -274,6 +281,139 @@ export function registerGrowthCommands(program: Command, version: string): void 
       if (failures.length) {
         console.error(chalk.red(`Failing: ${failures.join('; ')}`));
         process.exit(2);
+      }
+    });
+
+  const foresight = program.command('foresight').description('Foresight-L consequence checks for this machine (paid plans)');
+  foresight
+    .command('connect')
+    .description("Fetch your workspace's Foresight-L key (machine linked with mastyf-ai login) and switch it on")
+    .option('--mode <mode>', 'shadow (log only, never blocks) or enforce', 'shadow')
+    .option('--key <key>', 'Use this fsk_ key instead of fetching it')
+    .action(async (opts: { mode: string; key?: string }) => {
+      const mode = opts.mode === 'enforce' ? 'enforce' : 'shadow';
+      let key = opts.key?.trim();
+      let url: string | undefined;
+      let plan: string | undefined;
+      if (!key) {
+        const r = await cloudFetch<{ key: string; url: string; plan: string; monthlyDecisions: number | null }>(cloudLink(), '/api/v1/foresight/key', { auth: true, timeoutMs: 20_000 });
+        if (!r.ok) {
+          console.error(chalk.red(`Could not get the key: ${r.error}`));
+          if (r.status === 402) console.error(chalk.dim(`Foresight-L comes with Developer Pro and Team: ${site()}/pricing`));
+          process.exit(1);
+        }
+        ({ key, url, plan } = r.body);
+      }
+      if (!key.startsWith('fsk_')) {
+        console.error(chalk.red('That is not a Foresight-L key (they start with fsk_).'));
+        process.exit(1);
+      }
+      const file = saveForesight({ key, url, mode, plan });
+      console.error(chalk.green(`Foresight-L is on in ${mode} mode${plan ? ` (${plan} plan)` : ''}.`));
+      console.error(chalk.dim(`Saved to ${file} (readable only by you). Restart your agents so their proxies pick it up.`));
+      if (mode === 'shadow') console.error(chalk.dim('Shadow mode logs verdicts and never blocks. When you trust them: mastyf-ai foresight mode enforce'));
+    });
+  foresight
+    .command('mode <mode>')
+    .description('shadow (log only) or enforce (stop what Foresight-L blocks)')
+    .action((mode: string) => {
+      const saved = readSavedForesight();
+      if (!saved) {
+        console.error(chalk.red('Foresight-L is not set up on this machine. Run: mastyf-ai foresight connect'));
+        process.exit(1);
+      }
+      if (mode !== 'shadow' && mode !== 'enforce') {
+        console.error(chalk.red('Mode is shadow or enforce.'));
+        process.exit(1);
+      }
+      saveForesight({ ...saved, mode });
+      console.error(chalk.green(`Foresight-L mode: ${mode}. Restart your agents to apply.`));
+    });
+  foresight
+    .command('off')
+    .description('Remove the saved key from this machine')
+    .action(() => {
+      fs.rmSync(savedConfigPath(), { force: true });
+      console.error(chalk.green('Foresight-L is off on this machine (the key itself still works elsewhere; replace it in the dashboard if needed).'));
+    });
+  foresight
+    .command('status', { isDefault: true })
+    .description('Whether Foresight-L is on, its mode, and this month’s usage')
+    .action(async () => {
+      const env = effectiveForesightEnv();
+      const key = env.MASTYF_FORESIGHT_KEY?.trim();
+      if (!key) {
+        console.log(`Foresight-L is off on this machine. Paid plans include it: mastyf-ai foresight connect  (${site()}/foresight)`);
+        return;
+      }
+      const url = foresightUrl(env);
+      console.log(`Foresight-L is on: ${url}, ${env.MASTYF_FORESIGHT_MODE === 'enforce' ? 'enforce' : 'shadow'} mode, key ${key.slice(0, 10)}…`);
+      try {
+        const res = await fetch(`${url}/v1/usage`, { headers: { authorization: `Bearer ${key}` }, signal: AbortSignal.timeout(10_000) });
+        if (!res.ok) {
+          console.log(chalk.yellow(`The API answered ${res.status}${res.status === 401 ? ': the key was replaced or revoked; run mastyf-ai foresight connect' : ''}.`));
+          return;
+        }
+        const u = (await res.json()) as { month: string; used: number; quota: number; plan: string; last_30_days?: Record<string, number> };
+        console.log(`${u.plan} plan: ${u.used.toLocaleString('en-US')} of ${u.quota >= 1e12 ? 'unlimited' : u.quota.toLocaleString('en-US')} decisions used in ${u.month}.`);
+        if (u.last_30_days) console.log(chalk.dim(`Last 30 days: ${Object.entries(u.last_30_days).map(([k, v]) => `${v} ${k}`).join(', ') || 'no decisions'}`));
+      } catch {
+        console.log(chalk.yellow('Could not reach the Foresight-L API just now.'));
+      }
+    });
+
+  program
+    .command('compliance')
+    .description('Evidence pack: EU AI Act, India DPDP, RBI FREE-AI and CERT-In provisions mapped to what this deployment records')
+    .option('--framework <ids>', `Comma-separated: ${FRAMEWORKS.map((f) => f.id).join(', ')} or all`, 'all')
+    .option('--policy <path>', 'Policy YAML the proxy enforces (default MASTYF_AI_POLICY_PATH)')
+    .option('--output <file>', 'HTML file (default ~/.mastyf-ai/reports/compliance-<date>.html)')
+    .option('--json', 'Print the evidence and assessment as JSON instead')
+    .option('--open', 'Open the HTML in the browser')
+    .action((opts: { framework: string; policy?: string; output?: string; json?: boolean; open?: boolean }) => {
+      const ids = opts.framework === 'all' ? 'all' : (opts.framework.split(',').map((x) => x.trim()) as FrameworkId[]);
+      const unknown = ids === 'all' ? [] : ids.filter((id) => !FRAMEWORKS.some((f) => f.id === id));
+      if (unknown.length) {
+        console.error(chalk.red(`Unknown framework: ${unknown.join(', ')}. Use: ${FRAMEWORKS.map((f) => f.id).join(', ')}, all`));
+        process.exit(1);
+      }
+      const home = os.homedir();
+      const evidence = gatherEvidence({ servers: installedServers(home), policyPath: opts.policy ? path.resolve(opts.policy) : undefined, home });
+      const results = assess(evidence, frameworksFor(ids));
+      void reportStage('compliance_pack', { home });
+      if (opts.json) {
+        console.log(
+          JSON.stringify(
+            {
+              evidence,
+              evidenceSha256: evidenceDigest(evidence),
+              frameworks: results.map((r) => ({
+                id: r.framework.id,
+                name: r.framework.name,
+                counts: r.counts,
+                provisions: r.results.map(({ provision: p, assessment: a }) => ({ citation: p.citation, title: p.title, ...a })),
+              })),
+            },
+            null,
+            2,
+          ),
+        );
+        return;
+      }
+      for (const r of results) {
+        console.log(chalk.bold(`${r.framework.name}: `) + `${r.counts.evidenced} evidenced, ${r.counts.partial} partly, ${r.counts.gap} gaps, ${r.counts.organisational} your process`);
+        for (const { provision: p, assessment: a } of r.results.filter((x) => x.assessment.status === 'gap')) {
+          console.log(chalk.red(`  ${STATUS_LABEL.gap}: ${p.citation} ${p.title}`) + (a.action ? chalk.dim(` — ${a.action}`) : ''));
+        }
+      }
+      const html = renderCompliancePack({ evidence, results, hostname: os.hostname(), version, site: site(), logo: loadBrandMarks() });
+      const out = path.resolve(opts.output ?? path.join(home, '.mastyf-ai', 'reports', `compliance-${evidence.generatedAt.slice(0, 10)}.html`));
+      fs.mkdirSync(path.dirname(out), { recursive: true });
+      fs.writeFileSync(out, html, 'utf8');
+      console.error(chalk.green(`Evidence pack written: ${out}`));
+      if (opts.open) {
+        const opener = process.platform === 'darwin' ? 'open' : process.platform === 'win32' ? 'explorer' : 'xdg-open';
+        spawn(opener, [out], { detached: true, stdio: 'ignore' }).unref();
       }
     });
 

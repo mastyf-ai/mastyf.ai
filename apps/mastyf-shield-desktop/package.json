@@ -38,6 +38,8 @@
       "preload.cjs",
       "agent-auto-discovery.cjs",
       "cli-handoff.cjs",
+      "foresight-settings.cjs",
+      "foresight-settings.html",
       "resolve-appliance-homes.cjs",
       "resolve-appliance-ports.cjs",
       "resolve-stack.cjs",

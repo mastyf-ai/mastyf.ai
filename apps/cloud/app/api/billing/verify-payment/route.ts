@@ -1,7 +1,8 @@
-import { NextResponse } from 'next/server';
+import { after, NextResponse } from 'next/server';
 import { findOrder, fulfillOrder } from '@/lib/billing/fulfillment';
 import { razorpayCredentials, verifyPaymentSignature } from '@/lib/razorpay';
 import { safeAuth } from '@/lib/safe-auth';
+import { syncForesightForOrg } from '@/lib/foresight/accounts';
 
 export const dynamic = 'force-dynamic';
 
@@ -49,6 +50,15 @@ export async function POST(request: Request) {
     if (order.userId !== userId) return fail('This order belongs to another account.', 403);
 
     const result = await fulfillOrder(orderId, paymentId);
+    if (result.status === 'paid') {
+      // Foresight-L follows the plan just bought; best effort, after the response.
+      const orgId = result.order.orgId;
+      try {
+        after(() => syncForesightForOrg(orgId));
+      } catch {
+        void syncForesightForOrg(orgId);
+      }
+    }
     if (result.status === 'unknown_order') return fail('Unknown order.', 404);
     if (result.status === 'already_paid') {
       return NextResponse.json({ paid: true, plan: order.plan, licenseKey: null }, { headers: NO_STORE });

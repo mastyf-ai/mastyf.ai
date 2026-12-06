@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation';
 import {
   Activity,
   ArrowUpRight,
+  Telescope,
   Award,
   Flame,
   KeyRound,
@@ -23,6 +24,7 @@ import { signOutAction } from '@/app/actions';
 const NAV_ITEMS = [
   { href: '/dashboard', label: 'Overview', icon: LayoutDashboard },
   { href: '/dashboard/activity', label: 'Activity', icon: Activity },
+  { href: '/dashboard/foresight', label: 'Foresight-L', icon: Telescope },
   { href: '/dashboard/policy', label: 'Policy', icon: ShieldCheck },
   { href: '/dashboard/fleet', label: 'Fleet', icon: Server },
   { href: '/dashboard/teams', label: 'Teams', icon: Users },
