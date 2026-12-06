@@ -363,8 +363,64 @@ export async function checkPublicApiRateLimit(
   return { success: false, retryAfter };
 }
 
+let assistLimiters: { minute: Ratelimit; month: Ratelimit; global: Ratelimit } | null | undefined;
+
+function getAssistLimiters(): { minute: Ratelimit; month: Ratelimit; global: Ratelimit } | null {
+  if (assistLimiters === undefined) {
+    const redis = getRedis();
+    assistLimiters = redis
+      ? {
+          minute: new Ratelimit({
+            redis,
+            limiter: Ratelimit.slidingWindow(positiveIntEnv('ASSIST_RATE_LIMIT_PER_MINUTE', 10), '1 m'),
+            prefix: 'mastyf-ai:cloud:assist:minute',
+          }),
+          month: new Ratelimit({
+            redis,
+            limiter: Ratelimit.slidingWindow(positiveIntEnv('ASSIST_MONTHLY_QUOTA', 1000), '30 d'),
+            prefix: 'mastyf-ai:cloud:assist:month',
+          }),
+          global: new Ratelimit({
+            redis,
+            limiter: Ratelimit.slidingWindow(positiveIntEnv('ASSIST_GLOBAL_DAILY_CAP', 5000), '1 d'),
+            prefix: 'mastyf-ai:cloud:assist:global',
+          }),
+        }
+      : null;
+  }
+  return assistLimiters;
+}
+
+export type AssistLimitResult =
+  | { success: true; remaining: number }
+  | { success: false; retryAfter: number; scope: 'license' | 'service' };
+
+/**
+ * Limits for /api/v1/assist, which spends money on every call: a per-minute rate and a 30-day quota
+ * per license key, and a daily cap across all keys. Unlike the other limiters this one refuses when
+ * Redis is missing or unreachable, so an outage can't turn into an unbounded AWS bill.
+ */
+export async function checkAssistRateLimit(licenseId: string): Promise<AssistLimitResult> {
+  const limiters = getAssistLimiters();
+  if (!limiters) return { success: false, retryAfter: 60, scope: 'service' };
+  const wait = (reset: number) => Math.max(1, Math.ceil((reset - Date.now()) / 1000));
+  try {
+    const minute = await limiters.minute.limit(`license:${licenseId}`);
+    if (!minute.success) return { success: false, retryAfter: wait(minute.reset), scope: 'license' };
+    const month = await limiters.month.limit(`license:${licenseId}`);
+    if (!month.success) return { success: false, retryAfter: wait(month.reset), scope: 'license' };
+    const global = await limiters.global.limit('all');
+    if (!global.success) return { success: false, retryAfter: wait(global.reset), scope: 'service' };
+    return { success: true, remaining: month.remaining };
+  } catch {
+    console.error('[rate-limit] assist rate limiter unreachable');
+    return { success: false, retryAfter: 60, scope: 'service' };
+  }
+}
+
 /** @internal test helper */
 export function resetRateLimitClientsForTests(): void {
+  assistLimiters = undefined;
   badgeLimiter = undefined;
   deepScanLimiter = undefined;
   reportsLimiter = undefined;
