@@ -41,7 +41,7 @@ The key is saved in `~/.mastyf-ai/foresight.json` (mode 0600). Every Mastyf prox
 | `MASTYF_FORESIGHT_PROFILE` | `mcp` | `mcp`, `api` (REST/SaaS) or `system` (shell, git, identity, storage, mail) |
 | `MASTYF_FORESIGHT_REVIEW` | `block` | What a `review` verdict does under `enforce`: `block` or `allow` |
 | `MASTYF_FORESIGHT_FAIL` | `open` | If the API cannot be reached: `open` lets the call through, `closed` blocks it |
-| `MASTYF_FORESIGHT_TIMEOUT_MS` | `1500` | Per-check timeout |
+| `MASTYF_FORESIGHT_TIMEOUT_MS` | `5000` | Per-check timeout. The shared API answers in about 1–2 s end to end; when it does not answer in time, `MASTYF_FORESIGHT_FAIL` decides |
 | `MASTYF_FORESIGHT_URL` | `https://api.mastyf.ai` | API endpoint (private deployments; https or localhost only) |
 | `MASTYF_FORESIGHT_DISABLE` | unset | `1` turns it off even when a key is saved |
 

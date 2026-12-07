@@ -19,7 +19,7 @@ export const HERO_STATS = [
  * from a small 2-CPU server, so they are slower and handle little traffic; Enterprise runs on dedicated GPUs.
  */
 export const LATENCY_NOTE =
-  '~20 ms is the speed of an Enterprise deployment on a dedicated GPU. Pilots and the shared API run on a 2-CPU server, so each decision takes about 0.4–1 s and throughput is low (about 1.3 decisions a second). That is enough to evaluate the verdicts in shadow mode, not to sit inline on production traffic.';
+  '~20 ms is the speed of an Enterprise deployment on a dedicated GPU. Pilots and the shared API run on a 2-CPU server, so each decision takes about 0.4–1 s on the server (about 1–2 s round trip, with network time) and throughput is low (about 1.3 decisions a second). That is enough to evaluate the verdicts in shadow mode, not to sit inline on production traffic.';
 
 export type Verdict = 'allow' | 'review' | 'block';
 

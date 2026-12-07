@@ -12,7 +12,7 @@
  *   MASTYF_FORESIGHT_PROFILE    mcp (default) | api | system
  *   MASTYF_FORESIGHT_REVIEW     block (default) | allow: what a "review" verdict does under enforce
  *   MASTYF_FORESIGHT_FAIL       open (default) | closed: what happens when the API cannot answer
- *   MASTYF_FORESIGHT_TIMEOUT_MS default 1500
+ *   MASTYF_FORESIGHT_TIMEOUT_MS default 5000
  */
 import fs from 'node:fs';
 import os from 'node:os';
@@ -202,7 +202,7 @@ export async function judgeWithForesight(
   const mode = setting(env, 'MASTYF_FORESIGHT_MODE', 'shadow') === 'enforce' ? 'enforce' : 'shadow';
   const reviewBlocks = setting(env, 'MASTYF_FORESIGHT_REVIEW', 'block') !== 'allow';
   const failClosed = setting(env, 'MASTYF_FORESIGHT_FAIL', 'open') === 'closed';
-  const timeoutMs = Number(setting(env, 'MASTYF_FORESIGHT_TIMEOUT_MS', '1500')) || 1500;
+  const timeoutMs = Number(setting(env, 'MASTYF_FORESIGHT_TIMEOUT_MS', '5000')) || 5000;
 
   const action: HistoryItem = { tool: call.toolName, arguments: call.arguments ?? {}, description: call.toolDescription };
   const body = {

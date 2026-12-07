@@ -91,7 +91,7 @@ export function ForesightOffers() {
       <header className="pr-offers__head">
         <p className="kicker">Foresight-L and Authority</p>
         <h2 id="pr-offers-title" className="pr-h2">How to get Foresight-L and Authority</h2>
-        <p>They are not in the self-serve plans yet. Start with an audit or a free pilot; production use is part of <a href="#pricing">Enterprise</a>, tuned to your tools on our side, so you never handle model weights.</p>
+        <p>The Foresight-L API is live in Developer Pro and Team: your key is in the dashboard as soon as you pay. Authority, dedicated GPUs and tuning to your own tools are part of <a href="#pricing">Enterprise</a>; start with an audit or a free pilot. You never handle model weights.</p>
       </header>
       <div className="pr-offers__grid">
         {offers.map((o) => (
