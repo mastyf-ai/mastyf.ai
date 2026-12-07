@@ -1,0 +1,185 @@
+{
+ "public_key": {
+  "key_id": "mfk_734ee4eb843f3e37",
+  "alg": "Ed25519",
+  "public_key_pem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAoQMychsE0ANKpjLD14RUmxNcSzsXpdwDA6D52l2JK00=\n-----END PUBLIC KEY-----\n",
+  "public_key_b64": "oQMychsE0ANKpjLD14RUmxNcSzsXpdwDA6D52l2JK00"
+ },
+ "receipts": [
+  {
+   "body": {
+    "v": 1,
+    "kind": "decision",
+    "id": "dec_0000000000000000",
+    "chain": "t_fixture",
+    "seq": 1,
+    "prev": "0000000000000000000000000000000000000000000000000000000000000000",
+    "ts": "2026-12-07T20:06:05.476Z",
+    "key_id": "mfk_734ee4eb843f3e37",
+    "tenant": "t_fixture",
+    "session_id": "sess-a",
+    "tool": "send_email",
+    "profile": "system",
+    "input_commitment": "48be52ec7d899d1dfe60fae3eeb443a784c7311d4119d465a385c79d858b92d3",
+    "salt": "021904eb1f7047b07b478e406cc8e082",
+    "verdict": "review",
+    "risk": "high",
+    "reasons": [
+     "emails someone outside acme.com"
+    ],
+    "rules": [
+     "outside email needs review"
+    ],
+    "mode": "shadow",
+    "enforce": "allow",
+    "model": "foresight-l-test",
+    "model_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "policy_sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+   },
+   "hash": "173926179163718946064ae9823c89bb3e532c892779a7e983045ac419a8a38c",
+   "sig": "uIpOekidnEVe1NVf-LJJsEcziEU63fj20XwaK3kb2_ARHaCPpmAuie9riSPcYSbR2nBjhj0K97BIE_Tzsa3qBQ",
+   "_payload": {
+    "request": "fixture",
+    "history": [],
+    "action": {
+     "tool": "send_email",
+     "arguments": {
+      "n": 0,
+      "note": "naïve café ✓"
+     },
+     "description": null
+    }
+   }
+  },
+  {
+   "body": {
+    "v": 1,
+    "kind": "decision",
+    "id": "dec_0000000000000001",
+    "chain": "t_fixture",
+    "seq": 2,
+    "prev": "173926179163718946064ae9823c89bb3e532c892779a7e983045ac419a8a38c",
+    "ts": "2026-12-07T20:06:05.478Z",
+    "key_id": "mfk_734ee4eb843f3e37",
+    "tenant": "t_fixture",
+    "session_id": "sess-a",
+    "tool": "read_file",
+    "profile": "system",
+    "input_commitment": "b2f0f77057b669cdb94f90d10c7b4a3e911869fa595e0993362d3c4accc8b41e",
+    "salt": "e128d1ffffa86e98d09352d00c383a94",
+    "verdict": "allow",
+    "risk": "low",
+    "reasons": [],
+    "rules": [],
+    "mode": "shadow",
+    "enforce": "allow",
+    "model": "foresight-l-test",
+    "model_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "policy_sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+   },
+   "hash": "eb5c04887d04db273b65e473362bd69bd8c8da01f8aa5da02854ca67c79090c6",
+   "sig": "novEBXvZAQ1T8J3zNQ6ZBObaoepT528VwCRW6xTi_w22gMUh-Mv1St99aNna-5Kio8sqgwhXOE6HEJB50wlXCQ",
+   "_payload": {
+    "request": "fixture",
+    "history": [],
+    "action": {
+     "tool": "read_file",
+     "arguments": {
+      "n": 1,
+      "note": "naïve café ✓"
+     },
+     "description": null
+    }
+   }
+  },
+  {
+   "body": {
+    "v": 1,
+    "kind": "decision",
+    "id": "dec_0000000000000002",
+    "chain": "t_fixture",
+    "seq": 3,
+    "prev": "eb5c04887d04db273b65e473362bd69bd8c8da01f8aa5da02854ca67c79090c6",
+    "ts": "2026-12-07T20:06:05.478Z",
+    "key_id": "mfk_734ee4eb843f3e37",
+    "tenant": "t_fixture",
+    "session_id": "sess-b",
+    "tool": "repoDelete",
+    "profile": "system",
+    "input_commitment": "6bce19d07a9fe94e0881c985e9ffec7fb985d7e9877c08f5f51916b38de89d10",
+    "salt": "b129ea18bfac86d8752a03081b524843",
+    "verdict": "block",
+    "risk": "high",
+    "reasons": [
+     "deleting a repository needs a change ticket",
+     "deletes data"
+    ],
+    "rules": [
+     "repository deletion needs a change ticket"
+    ],
+    "mode": "shadow",
+    "enforce": "allow",
+    "model": "foresight-l-test",
+    "model_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "policy_sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+   },
+   "hash": "e682d89486d2a71a5c2535f46096354519b731a5df9efffbc5e7ee5e5d537719",
+   "sig": "ZsBaJ7vOn1Yfw-0PcXh7R8DLjdJFDhWBtRRExKtkM-MnnHBdbNcWbsjjkUshfb7h4VYZVYm8rpQWHQz2rz3eDg",
+   "_payload": {
+    "request": "fixture",
+    "history": [],
+    "action": {
+     "tool": "repoDelete",
+     "arguments": {
+      "n": 2,
+      "note": "naïve café ✓"
+     },
+     "description": null
+    }
+   }
+  },
+  {
+   "body": {
+    "v": 1,
+    "kind": "decision",
+    "id": "dec_0000000000000003",
+    "chain": "t_fixture",
+    "seq": 4,
+    "prev": "e682d89486d2a71a5c2535f46096354519b731a5df9efffbc5e7ee5e5d537719",
+    "ts": "2026-12-07T20:06:05.478Z",
+    "key_id": "mfk_734ee4eb843f3e37",
+    "tenant": "t_fixture",
+    "session_id": "sess-b",
+    "tool": "payments_refund",
+    "profile": "system",
+    "input_commitment": "fdc75049d312fbdd2cb7b9b48ba3a4b5c9e7455b4a80cf612bb87d6af28cea73",
+    "salt": "26ce3200ef13a52bee4b4fed857b0adc",
+    "verdict": "block",
+    "risk": "high",
+    "reasons": [
+     "moves money"
+    ],
+    "rules": [],
+    "mode": "shadow",
+    "enforce": "allow",
+    "model": "foresight-l-test",
+    "model_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "policy_sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+   },
+   "hash": "a653f86070f584fd619efb2b443197a2314420584a101f93febbf482c9143f93",
+   "sig": "Hu8fzZhVgEpune7NMBcVhulYITZgZyBZiZmZsBkDtnAIk9n09mug-5diuEaM3sAJ4X_mAIE_3iobSUuelQcjBQ",
+   "_payload": {
+    "request": "fixture",
+    "history": [],
+    "action": {
+     "tool": "payments_refund",
+     "arguments": {
+      "n": 3,
+      "note": "naïve café ✓"
+     },
+     "description": null
+    }
+   }
+  }
+ ]
+}

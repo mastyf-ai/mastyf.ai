@@ -31,7 +31,7 @@ export async function revealKeyAction(): Promise<KeyResult> {
 export async function rotateKeyAction(): Promise<KeyResult> {
   const org = await managedOrg();
   const r = await rotateForesightKey(org.id);
-  revalidatePath('/dashboard/foresight');
+  revalidatePath('/dashboard/foresight/setup');
   if (!r.ok) return { error: 'Could not create a new key. Try again in a minute.' };
   const key = await revealForesightKey(org.id);
   return key ? { key } : { error: 'Could not read the new key.' };
