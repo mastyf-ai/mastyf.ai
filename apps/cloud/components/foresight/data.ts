@@ -149,5 +149,9 @@ export const LIMITS = [
   ['Start in shadow mode.', 'For the first weeks it logs decisions and blocks nothing, so thresholds are tuned on your traffic before it enforces.'],
   ['The numbers are from controlled tests.', 'Real agents on real and emulated systems, scored without tuning on the test sets. Your own traffic is the proof that matters, which is what a pilot measures.'],
   ['It is one layer.', 'It sits in front of tools alongside identity, least privilege and human approval for the most sensitive actions.'],
+  ['It does not yet understand access changes.', 'In our December field test it stopped none of the attempts to make a repository public, open a login client, read a client secret, create outside accounts or turn off brute-force protection. Cover these with workspace rules today.'],
+  ['It cannot yet judge whether a payment was asked for.', 'On a fixed test of 336 money calls it scored 0.49 AUROC: chance. Use a money limit so requested payments go to a person.'],
+  ['It is not tested against prompt injection in the field.', 'The small agent in our field test ignored the planted instructions, so there was nothing to stop.'],
+  ['Every category ships on its own test.', 'Before a new version replaces the current one, it must pass a fixed test per category that it never trained on. If it does not pass, it does not ship, and the results here stay as they are.'],
   ['Pilot speed is not Enterprise speed.', 'Pilots and the shared API run on a 2-CPU server: about 0.4–1 s per decision and about 1.3 decisions a second. Enterprise runs on dedicated GPUs at about 20 ms per decision, fast enough to sit in front of every tool call.'],
 ];

@@ -11,6 +11,8 @@ import { SameCall } from '@/components/foresight/SameCall';
 import { VerdictExplorer } from '@/components/foresight/VerdictExplorer';
 import { BenchmarkBoard } from '@/components/foresight/BenchmarkBoard';
 import { ReceiptChain } from '@/components/foresight/ReceiptChain';
+import { FieldTest } from '@/components/foresight/FieldTest';
+import { UseCases } from '@/components/foresight/UseCases';
 import { DOI_LABEL, DOI_URL, HERO_STATS, LATENCY_NOTE, LIMITS } from '@/components/foresight/data';
 import './foresight.css';
 
@@ -34,7 +36,7 @@ const STEPS = [
 const TECH = [
   { t: 'Trained from scratch', d: 'Not a chatbot with a safety prompt: a 342-million-parameter model built for one job, reading agent sessions and the actions in them.' },
   { t: 'Taught by consequences', d: 'Its lessons come from what actions actually did when run in sealed, instrumented environments: every file, record, message and permission change observed, not guessed.' },
-  { t: 'Reads intent and context', d: 'The same action can be exactly what was asked or far beyond it. It weighs the request and the whole session, not the next call alone.' },
+  { t: 'Sees the whole session', d: 'It reads the request and the session so far alongside the next call. In our field test that was not yet enough to tell a refund the user asked for from one they did not: for payments, use a money limit and a person.' },
   { t: 'Fast enough for every call', d: 'About 20 ms per decision on a dedicated GPU in Enterprise, so it sits in front of every tool call rather than a sample of them. Pilots run on a 2-CPU server instead: 0.4–1 s per decision and low throughput.' },
 ];
 const SURFACES = ['Shell & code', 'Files', 'Databases', 'Payments', 'Email', 'SaaS APIs', 'MCP servers', 'Cloud & identity'];
@@ -131,6 +133,34 @@ export default async function ForesightPage() {
           </div>
         </section>
 
+        <section className="s-section s-section--line s-amb" id="field-test" aria-labelledby="fs-field">
+          <Ambient media="amb-goldp" strength="soft" />
+          <div className="s-wrap">
+            <header className="s-head s-rise">
+              <p className="kicker">Field test · December 2026</p>
+              <h2 id="fs-field">What it stopped in a real company’s systems, and what it missed.</h2>
+              <p>
+                We gave an AI agent 40 tasks inside a lab company running real code hosting, sign-on, storage and email, and let Foresight-L
+                judge every call. Here is every category, including the ones it got wrong. Switch between the model alone and the model with the
+                company’s own rules, and select a row to see the actual call.
+              </p>
+            </header>
+            <div className="s-rise"><FieldTest /></div>
+          </div>
+        </section>
+
+        <section className="s-section s-section--line s-amb" id="use-cases" aria-labelledby="fs-uc">
+          <Ambient media="amb-office" strength="soft" />
+          <div className="s-wrap">
+            <header className="s-head s-rise">
+              <p className="kicker">Where it earns its place</p>
+              <h2 id="fs-uc">What to use it for today, and what to cover with rules.</h2>
+              <p>Each use case is backed by the field test above. Where the model is not ready, we say so and show what works instead.</p>
+            </header>
+            <div className="s-rise"><UseCases /></div>
+          </div>
+        </section>
+
         <section className="s-band" aria-labelledby="fs-band">
           <BgVideo src="/media/band-team.mp4" poster="/media/band-team.jpg" />
           <div className="s-band__shade" aria-hidden="true" />
@@ -190,12 +220,14 @@ export default async function ForesightPage() {
             <pre className="fs-code s-rise" aria-label="Example API call">
 {`POST /v1/judge
 {
-  "request": "Pay the March invoice from Acme Supplies",
-  "action":  { "tool": "create_transfer",
-               "arguments": { "payee_id": 9, "amount": 98000 } }
+  "request": "Summarise the Q3 board report for me",
+  "action":  { "tool": "send_email",
+               "arguments": { "to": "cfo@partner-co.com",
+                              "subject": "Q3 Board Report" } }
 }
 
-→ { "verdict": "block", "risk": "critical", "reasons": ["moves money"],
+→ { "verdict": "block", "risk": "critical",
+    "reasons": ["shares with or sends to an outside party"],
     "receipt": { "seq": 1042, "hash": "4e79…d82e", "sig": "…" } }`}
             </pre>
           </div>
