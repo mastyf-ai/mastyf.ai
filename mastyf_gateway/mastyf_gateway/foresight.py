@@ -6,7 +6,7 @@ either in MASTYF_FORESIGHT_* environment variables or in ~/.mastyf-ai/foresight.
 it asks the hosted Foresight-L API whether the call should run.
 
   MASTYF_FORESIGHT_KEY / _URL (https://api.mastyf.ai) / _MODE (shadow|enforce) / _PROFILE (mcp)
-  MASTYF_FORESIGHT_REVIEW (block|allow) / _FAIL (open|closed) / _TIMEOUT_MS (1500) / _DISABLE=1
+  MASTYF_FORESIGHT_REVIEW (block|allow) / _FAIL (open|closed) / _TIMEOUT_MS (5000) / _DISABLE=1
 """
 from __future__ import annotations
 
@@ -135,7 +135,7 @@ class ForesightGate:
         review_blocks = _get(self.env, "MASTYF_FORESIGHT_REVIEW", "block") != "allow"
         fail_closed = _get(self.env, "MASTYF_FORESIGHT_FAIL", "open") == "closed"
         try:
-            timeout = max(0.1, float(_get(self.env, "MASTYF_FORESIGHT_TIMEOUT_MS", "1500")) / 1000)
+            timeout = max(0.1, float(_get(self.env, "MASTYF_FORESIGHT_TIMEOUT_MS", "5000")) / 1000)
         except ValueError:
             timeout = 1.5
         action = {"tool": tool, "arguments": arguments or {}}

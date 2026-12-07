@@ -55,14 +55,15 @@ export default async function ForesightPage() {
           <BgVideo src="/media/foresight-screens.mp4" poster="/media/foresight-screens.jpg" />
           <div className="s-hero__shade" aria-hidden="true" />
           <div className="s-hero__inner">
-            <p className="kicker">Mastyf Foresight-L · Patent pending</p>
+            <p className="kicker">Mastyf Foresight-L · Patent pending · API live on paid plans</p>
             <h1 id="fs-title">See the consequence <em>before</em> your agent acts.</h1>
             <p className="s-hero__lead">
               Guardrails read words. Foresight-L forecasts what an AI agent’s next action would actually do, and allows,
               holds or blocks it before anything runs, in about 20 milliseconds on Enterprise hardware.
             </p>
             <div className="s-hero__actions">
-              <Link href="/pilot?interest=foresight#contact" className="sbtn sbtn--primary">Run it on your agents <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" /></Link>
+              <Link href="/pricing#foresight-access" className="sbtn sbtn--primary">Get an API key <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" /></Link>
+              <Link href="/pilot?interest=foresight#contact" className="sbtn sbtn--ghost">Run a pilot on your agents</Link>
               <a href={DOI_URL} className="sbtn sbtn--ghost" target="_blank" rel="noopener noreferrer"><FileText size={16} strokeWidth={1.75} aria-hidden="true" />Benchmark report</a>
             </div>
             <div className="s-hero__meta">
