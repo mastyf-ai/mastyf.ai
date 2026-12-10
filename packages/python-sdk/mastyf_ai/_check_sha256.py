@@ -4,12 +4,12 @@ From the `check-v<CHECK_VERSION>` GitHub release (its `.sha256` files). A downlo
 only when its SHA-256 matches the one here.
 """
 
-CHECK_VERSION = "0.1.0"
+CHECK_VERSION = "0.1.1"
 
 SHA256: dict[str, str] = {
-    "mastyf-check-win-x64.exe": "27d1caa1bf0076d18b290ba430b7e852160976d087f396167ad2a77e220bad3b",
-    "mastyf-check-linux-x64": "ab6ae7f4a2d523bd49fd1cb5cea872eab064ae9cec4e76441e67a804b18b5095",
-    "mastyf-check-linux-arm64": "2dd9fef54009f7142a97cb39cbf37db248854f278d146f28b77690df40fed508",
-    "mastyf-check-darwin-x64": "44409e9c6cb37899605a95363106cf35e2de515bac1183a53a3f8066137aeac4",
-    "mastyf-check-darwin-arm64": "596ec6c0d993f147e7053b60ff54e16fe98b7bb8c7027b017d58da54876fd8e6",
+    "mastyf-check-win-x64.exe": "92e8ed9e0fab42fb051f20c1077aee3f8776494d5b61728f514215bb546c7fac",
+    "mastyf-check-linux-x64": "502ff448ac77a6ea8994886fcd70f513bfc21282dd95b31adad360adf58e779d",
+    "mastyf-check-linux-arm64": "60457ceff4cd185847cc8561f86a38a3d53c9241375a9fbb0ce751a68eab7cc5",
+    "mastyf-check-darwin-x64": "83658811b4704d99bb493a336c41997ced34df04fc5e22d7b70c11572410fb59",
+    "mastyf-check-darwin-arm64": "bad9bdbe12cdeff44989d04220a15cae830cc620a54a7eaa3b4fb59c84d7261b",
 }
