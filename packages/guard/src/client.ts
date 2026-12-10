@@ -1,7 +1,46 @@
 /** HTTP client for a Mastyf check service (the free service on this machine, or one you run). */
+import { request as httpRequest } from 'node:http';
+import { request as httpsRequest } from 'node:https';
 import { MastyfRefusedError, MastyfUnavailableError, parseVerdict, type Verdict } from './verdict.js';
 
 const DEFAULT_SERVICE_LIMIT = 2 * 1024 * 1024; // what a check service accepts unless it says otherwise
+
+/**
+ * One request with node:http(s), never global fetch: on Windows, Node 24 aborts with "Assertion failed:
+ * !(handle->flags & UV_HANDLE_CLOSING)" when a program that made several fetch requests calls
+ * process.exit(), and node:http doesn't. Redirects are never followed. The whole exchange, body
+ * included, must finish within timeoutMs, or it fails with an error named "TimeoutError".
+ */
+function send(
+  url: string,
+  init: { method: 'GET' | 'POST'; headers?: Record<string, string | number>; body?: Buffer; timeoutMs: number },
+): Promise<{ status: number; text: string }> {
+  return new Promise((resolve, reject) => {
+    const target = new URL(url);
+    const req = (target.protocol === 'https:' ? httpsRequest : httpRequest)(target, { method: init.method, headers: init.headers }, (res) => {
+      const chunks: Buffer[] = [];
+      res.on('data', (c: Buffer) => chunks.push(c));
+      res.on('end', () => {
+        clearTimeout(timer);
+        resolve({ status: res.statusCode ?? 0, text: Buffer.concat(chunks).toString('utf8') });
+      });
+      res.on('error', (err) => {
+        clearTimeout(timer);
+        reject(err);
+      });
+    });
+    const timer = setTimeout(() => {
+      const err = new Error('the check service took too long');
+      err.name = 'TimeoutError';
+      req.destroy(err);
+    }, init.timeoutMs);
+    req.on('error', (err) => {
+      clearTimeout(timer);
+      reject(err);
+    });
+    req.end(init.body);
+  });
+}
 
 export interface Where {
   server: string;
@@ -55,9 +94,9 @@ export class CheckClient {
   async health(nonce?: string): Promise<Record<string, unknown> | null> {
     try {
       const q = nonce ? `?nonce=${encodeURIComponent(nonce)}` : '';
-      const res = await fetch(`${this.url}/v1/health${q}`, { redirect: 'manual', signal: AbortSignal.timeout(this.timeoutMs) });
+      const res = await send(`${this.url}/v1/health${q}`, { method: 'GET', timeoutMs: this.timeoutMs });
       if (res.status !== 200) return null;
-      const data = await res.json();
+      const data = JSON.parse(res.text);
       return data && typeof data === 'object' && !Array.isArray(data) ? (data as Record<string, unknown>) : null;
     } catch {
       return null;
@@ -69,14 +108,13 @@ export class CheckClient {
     if (this.maxBodyBytes !== undefined && data.length > this.maxBodyBytes) {
       throw new MastyfRefusedError(`the input is larger than the check service accepts (${data.length} bytes)`);
     }
-    let res: Response;
+    let res: { status: number; text: string };
     try {
-      res = await fetch(`${this.url}${path}`, {
+      res = await send(`${this.url}${path}`, {
         method: 'POST',
-        redirect: 'manual',
-        headers: { 'content-type': 'application/json', authorization: `Bearer ${this.token}` },
+        headers: { 'content-type': 'application/json', 'content-length': data.length, authorization: `Bearer ${this.token}` },
         body: data,
-        signal: AbortSignal.timeout(this.timeoutMs),
+        timeoutMs: this.timeoutMs,
       });
     } catch (err) {
       if (data.length > DEFAULT_SERVICE_LIMIT) {
@@ -87,15 +125,13 @@ export class CheckClient {
       throw new MastyfUnavailableError(`the check service at ${this.url} didn't answer (${(err as Error)?.name ?? 'error'})`);
     }
     if (res.status === 400 || res.status === 413) {
-      await res.body?.cancel().catch(() => {});
       throw new MastyfRefusedError(`the check service at ${this.url} refused this input (${res.status})`);
     }
     if (res.status !== 200) {
-      await res.body?.cancel().catch(() => {});
       throw new MastyfUnavailableError(`the check service at ${this.url} answered ${res.status}`);
     }
     try {
-      return parseVerdict(await res.json());
+      return parseVerdict(JSON.parse(res.text));
     } catch {
       throw new MastyfUnavailableError(`the check service at ${this.url} sent an answer that isn't a verdict`);
     }

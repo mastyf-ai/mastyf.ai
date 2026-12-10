@@ -1,6 +1,6 @@
 {
   "name": "@mastyf_ai/guard",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Mastyf's free checks for a custom agent's tool calls and tool results, on your own machine.",
   "license": "MIT",
   "homepage": "https://www.mastyf.ai",

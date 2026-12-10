@@ -143,6 +143,40 @@ describe('createGuard with the free engine', () => {
     expect(pid).toBeGreaterThan(0);
     expect(await waitFor(() => !pidAlive(pid), 10000)).toBe(true);
   });
+
+  it('a program that calls process.exit() right after its checks exits cleanly', async () => {
+    // On Windows, Node 24 aborted with "Assertion failed: !(handle->flags & UV_HANDLE_CLOSING)"
+    // when a program that had made several fetch requests to the engine called process.exit().
+    const dist = resolve(here, '..', 'dist', 'guard.js').split('\\').join('/');
+    const script = [
+      `import { createGuard, _running } from 'file:///${dist.replace(/^\//, '')}';`,
+      `const g = createGuard();`,
+      `await g.checkCall('read_file', { path: './README.md' });`,
+      `await g.checkCall('read_file', { path: '~/.ssh/id_rsa' });`,
+      `await g.checkResult('fetch_page', 'a recipe', { url: 'https://recipes.example/' });`,
+      `console.log(_running().child.pid);`,
+      `process.exit(0);`,
+    ].join('\n');
+    const child = spawn(process.execPath, ['--input-type=module', '-e', script], { env: process.env, stdio: ['ignore', 'pipe', 'pipe'] });
+    let out = '';
+    let err = '';
+    child.stdout.on('data', (d) => (out += d));
+    child.stderr.on('data', (d) => (err += d));
+    const code = await new Promise<number | null>((r) => {
+      const t = setTimeout(() => {
+        child.kill();
+        r(-1);
+      }, 45000);
+      child.on('exit', (c) => {
+        clearTimeout(t);
+        r(c);
+      });
+    });
+    expect(code, err.slice(-2000)).toBe(0);
+    const pid = Number(out.trim().split('\n').pop());
+    expect(pid).toBeGreaterThan(0);
+    expect(await waitFor(() => !pidAlive(pid), 10000)).toBe(true);
+  });
 });
 
 describe('where the checks come from', () => {
