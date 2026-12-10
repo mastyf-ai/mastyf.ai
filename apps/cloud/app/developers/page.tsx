@@ -10,7 +10,7 @@ import '../landing.css';
 export const metadata: Metadata = {
   title: 'Developers & Quickstart — Mastyf AI Agent Security Platform',
   description:
-    'Protect your first AI agent in under 10 minutes. Drop in Mastyf Gateway, start in Audit Mode, define YAML execution policies, and enforce complete mediation with zero disruption.',
+    'Protect your first AI agent in under 10 minutes with the free Mastyf library: npm install @mastyf_ai/guard or pip install mastyf-ai. Every tool call checked before it runs, on your own machine.',
 };
 
 export default async function DevelopersPage() {
@@ -19,30 +19,30 @@ export default async function DevelopersPage() {
   const steps = [
     {
       num: '1',
-      title: 'Install the Mastyf Gateway',
-      code: 'npm install -g @mastyf_ai/server@4.1.12\nmastyf-ai --version',
+      title: 'Install the Free Library',
+      code: 'npm install @mastyf_ai/guard\n\n# Python instead:\npip install mastyf-ai',
     },
     {
       num: '2',
-      title: 'Create a Policy',
-      code: "# default-policy.yaml\nversion: '1.0'\npolicy:\n  mode: block # audit, warn or block\n  rules: []   # built-in guards still apply",
+      title: 'See a Check Work',
+      code: `npx @mastyf_ai/check test read_file '{"path":"/etc/passwd"}'\n# "decision": "block", "rule": "semantic-path-guard"  (exit code 2)`,
     },
     {
       num: '3',
-      title: 'Route Your MCP Client through the Gateway',
-      code: '// /path/to/mastyf/github.json: your real server, in the usual format\n// On Windows, use "node" and the server\'s script path instead of npx\n{\n  "mcpServers": {\n    "github": {\n      "command": "npx",\n      "args": ["-y", "@modelcontextprotocol/server-github"]\n    }\n  }\n}\n\n// claude_desktop_config.json or .cursor/mcp.json: start it through the gateway\n{\n  "mcpServers": {\n    "github": {\n      "command": "mastyf-ai",\n      "args": [\n        "proxy",\n        "--config", "/path/to/mastyf/github.json",\n        "--policy", "/path/to/mastyf/default-policy.yaml"\n      ]\n    }\n  }\n}',
+      title: "Wrap Your Agent's Tools",
+      code: "// Mastra: '@mastyf_ai/guard/mastra'   OpenAI Agents SDK: '@mastyf_ai/guard/openai-agents'\nimport { guardTools } from '@mastyf_ai/guard/langchain';\n\nconst agent = createReactAgent({ llm, tools: guardTools([search, readFile]) });\n// Every call is checked before it runs, every result before the model reads it.\n// The checks start on your machine by themselves; nothing is sent to Mastyf.",
     },
     {
       num: '4',
-      title: 'Test a Call Against Your Policy',
-      code: `mastyf-ai policy test --policy ./default-policy.yaml --tool read_file --args '{"path":"/etc/passwd"}'\n# "action": "block", "reason": "Sensitive path blocked: /etc/passwd"`,
+      title: 'Or Put the Checks in Front of an MCP Server',
+      code: '// claude_desktop_config.json or .cursor/mcp.json\n{\n  "mcpServers": {\n    "github": {\n      "command": "npx",\n      "args": [\n        "-y", "@mastyf_ai/check", "proxy", "--",\n        "npx", "-y", "@modelcontextprotocol/server-github"\n      ]\n    }\n  }\n}',
     },
   ];
 
   return (
     <div className="landing">
       <SiteNav session={!!session} overlay />
-      <PageHero media="page-developers" size="compact" kicker="Developers" title="Protect your first agent in under ten minutes" lead="Install, connect your agent and enforce a policy at the execution boundary." />
+      <PageHero media="page-developers" size="compact" kicker="Developers" title="Protect your first agent in under ten minutes" lead="Install the free library, wrap your agent's tools, and every call is checked before it runs." />
       <main className="page-main">
         <div className="lp-section">
 
@@ -65,7 +65,8 @@ export default async function DevelopersPage() {
           <div className="card max-w-4xl mx-auto p-8 text-center mt-10">
             <h3 className="text-xl font-bold text-white mb-2">Explore the Open-Source Repository</h3>
             <p className="text-sm muted mb-6">
-              Mastyf Gateway, the YAML policy engine, test fixtures, and documentation are all public on GitHub.
+              The check engine, the YAML policy engine, the npm and Python libraries, test fixtures and documentation
+              are all public on GitHub.
             </p>
             <div className="flex justify-center gap-4 flex-wrap">
               <a

@@ -14,12 +14,13 @@ export const FREE_FEATURES: TierFeature[] = [
   },
   {
     name: 'JavaScript library',
-    what: 'The same checks for Node agents, with an adapter for Mastra. Coming to npm.',
-    status: 'coming',
+    what: 'npm install @mastyf_ai/guard. The same checks for Node agents; adapters for Mastra, LangChain.js and OpenAI Agents.',
+    status: 'available',
+    href: 'https://www.npmjs.com/package/@mastyf_ai/guard',
   },
   {
     name: 'Check service',
-    what: 'A small HTTP service you run yourself; any agent in any language asks it before running a tool.',
+    what: 'npx @mastyf_ai/check serve. A small HTTP service you run yourself; any agent in any language asks it before running a tool.',
     status: 'available',
     href: '/docs/connect#custom-agent',
   },

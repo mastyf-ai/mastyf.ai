@@ -7,206 +7,121 @@ import { DocPage, DocSection } from '@/components/docs/DocPage';
 export const metadata: Metadata = {
   title: 'Connect your agent — Mastyf docs',
   description:
-    'Put Mastyf between your agent and its tools: Claude Desktop, Cursor, Windsurf, Cline, the OpenAI Agents SDK, LangChain, or your own code calling the Claude or OpenAI API.',
+    'Put Mastyf between your agent and its tools: Claude Desktop, Cursor, Windsurf, Cline, Mastra, LangChain, the OpenAI Agents SDK, or your own code calling the Claude or OpenAI API.',
 };
 
-const INSTALL = `npm install -g @mastyf_ai/server@4.1.12
-mastyf-ai start --policy ./default-policy.yaml`;
+const INSTALL_JS = 'npm install @mastyf_ai/guard';
+const INSTALL_PY = 'pip install mastyf-ai';
+const TRY_IT = `npx @mastyf_ai/check test read_file '{"path":"/etc/passwd"}'
+# "decision": "block", "rule": "semantic-path-guard"  (exit code 2)`;
 
-const WRAP_PREVIEW = `# See what would change (writes per-server configs, leaves the app's config alone)
-mastyf-ai wrap --client claude-desktop --policy "$PWD/default-policy.yaml"`;
-
-const WRAP_APPLY = `# Apply it (backs up the app's config first)
-mastyf-ai wrap --client claude-desktop --policy "$PWD/default-policy.yaml" --apply`;
-
-const WRAP_BEFORE = `"filesystem": {
+const MCP_BEFORE = `"filesystem": {
   "command": "npx",
   "args": ["-y", "@modelcontextprotocol/server-filesystem", "/Users/me/projects"]
 }`;
 
-const WRAP_AFTER = `"filesystem": {
-  "command": "<mastyf proxy wrapper>",
-  "args": ["--config", "mastyf-ai-configs/examples/filesystem.json", "--policy", "/path/to/default-policy.yaml"]
+const MCP_AFTER = `"filesystem": {
+  "command": "npx",
+  "args": [
+    "-y", "@mastyf_ai/check", "proxy", "--",
+    "npx", "-y", "@modelcontextprotocol/server-filesystem", "/Users/me/projects"
+  ]
 }`;
 
-const OPENAI_INSTALL = 'npm install @mastyf_ai/openai-agents-middleware';
+const OPENAI_TS = `import { Agent, tool } from '@openai/agents';
+import { guardTools } from '@mastyf_ai/guard/openai-agents';
 
-const OPENAI_WRAP_TOOLS = `import { Agent, tool } from '@openai/agents';
-import { z } from 'zod';
-import { wrapToolsWithMastyfGuard } from '@mastyf_ai/openai-agents-middleware';
+const readFileTool = tool({ name: 'read_file', description: 'Read a project file', parameters, execute });
 
-// Wrap the tool definitions, then build the tools from them.
-const definitions = wrapToolsWithMastyfGuard(
-  [
-    {
-      name: 'read_file',
-      description: 'Read a file from the project',
-      parameters: z.object({ path: z.string() }),
-      execute: async ({ path }) => readFile(path, 'utf8'),
-    },
-  ],
-  {
-    proxyUrl: 'http://localhost:4000',
-    apiKey: process.env.MASTYF_GATEWAY_KEY, // the gateway's DASHBOARD_API_KEY, if you set one
-  },
-);
+const agent = new Agent({ name: 'helper', tools: guardTools([search, readFileTool]) });`;
 
-const agent = new Agent({ name: 'assistant', tools: definitions.map((d) => tool(d)) });
-// A denied call throws "Mastyf blocked …" inside the tool instead of running it.`;
+const OPENAI_PY = `from agents import Agent
+from mastyf_ai.openai_agents import guard_function_tools
 
-const GUARD_HELPER = `/** Run fn only if Mastyf passes the call. Anything else, including errors, blocks it. */
-export function guarded<A extends Record<string, unknown>, R>(name: string, fn: (args: A) => Promise<R>) {
-  return async (args: A): Promise<R> => {
-    let verdict: { action?: string; reason?: string } = {};
-    try {
-      const res = await fetch('http://localhost:4000/api/policy/test', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ tool: name, server: 'langchain-agent', arguments: args }),
-        signal: AbortSignal.timeout(10_000),
-      });
-      verdict = res.ok ? await res.json() : { reason: \`HTTP \${res.status}\` };
-    } catch (err) {
-      verdict = { reason: \`Mastyf unreachable: \${err}\` };
-    }
-    if (verdict.action !== 'pass') throw new Error(\`Blocked by Mastyf: \${verdict.reason ?? 'denied'}\`);
-    return fn(args);
-  };
-}`;
+agent = Agent(name="helper", tools=guard_function_tools([search, read_file]))`;
 
-const LANGCHAIN_TOOL = `import { tool } from '@langchain/core/tools';
-import { z } from 'zod';
-import { guarded } from './guarded';
+const LANGCHAIN_TS = `import { createReactAgent } from '@langchain/langgraph/prebuilt';
+import { guardTools } from '@mastyf_ai/guard/langchain';
 
-const readProjectFile = tool(
-  guarded('read_file', async ({ path }: { path: string }) => readFile(path, 'utf8')),
-  {
-    name: 'read_file',
-    description: 'Read a file from the project',
-    schema: z.object({ path: z.string() }),
-  },
-);
+const agent = createReactAgent({ llm, tools: guardTools([search, readFile]) });`;
 
-// Give readProjectFile to your agent like any other tool.`;
+const LANGCHAIN_PY = `from langchain.agents import create_agent
+from mastyf_ai.middleware import MastyfMiddleware
 
-const CHECK_REQUEST = `POST http://localhost:4000/api/policy/test
-Authorization: Bearer <DASHBOARD_API_KEY>   (only if the gateway has one)
-Content-Type: application/json
+agent = create_agent(model, tools=[search, read_file], middleware=[MastyfMiddleware()])`;
 
-{ "tool": "delete_file", "server": "my-agent", "arguments": { "path": "/etc/passwd" } }
+const MASTRA_TS = `import { Agent } from '@mastra/core/agent';
+import { guardTools } from '@mastyf_ai/guard/mastra';
 
-→ { "action": "block", "rule": "...", "reason": "...", "mode": "block" }`;
+const agent = new Agent({ name: 'helper', model, tools: guardTools({ search, readFile }) });`;
 
-const CLAUDE_LOOP = `import Anthropic from '@anthropic-ai/sdk';
+const CUSTOM_TS = `import Anthropic from '@anthropic-ai/sdk';
+import { createGuard, isBlocked, modelMessage } from '@mastyf_ai/guard';
 
 const anthropic = new Anthropic();
-
-/** Ask Mastyf before running a tool. Anything but a clear "pass" is a no. */
-async function mastyfAllows(tool: string, args: unknown) {
-  try {
-    const res = await fetch('http://localhost:4000/api/policy/test', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ tool, server: 'my-agent', arguments: args }),
-      signal: AbortSignal.timeout(10_000),
-    });
-    const verdict = await res.json();
-    return res.ok && verdict.action === 'pass'
-      ? { allowed: true }
-      : { allowed: false, reason: verdict.reason ?? \`HTTP \${res.status}\` };
-  } catch (err) {
-    return { allowed: false, reason: \`Mastyf unreachable: \${err}\` }; // fail closed
-  }
-}
+const guard = createGuard(); // one guard per agent run
 
 const message = await anthropic.messages.create({ model, max_tokens: 1024, tools, messages });
 
 const results = [];
 for (const block of message.content) {
   if (block.type !== 'tool_use') continue;
-  const verdict = await mastyfAllows(block.name, block.input);
+  const before = await guard.checkCall(block.name, block.input);
+  if (isBlocked(before)) {
+    results.push({ type: 'tool_result', tool_use_id: block.id, is_error: true, content: modelMessage(before) });
+    continue;
+  }
+  const output = await runTool(block.name, block.input);
+  const after = await guard.checkResult(block.name, output, block.input);
   results.push({
     type: 'tool_result',
     tool_use_id: block.id,
-    is_error: !verdict.allowed,
-    content: verdict.allowed
-      ? await runTool(block.name, block.input)
-      : \`Blocked by Mastyf: \${verdict.reason}\`,
+    is_error: isBlocked(after),
+    content: isBlocked(after) ? modelMessage(after) : after.decision === 'redact' ? after.result : output,
   });
 }
 // Send results back to Claude as the next user message.`;
 
-const OPENAI_LOOP = `import json, requests
+const CUSTOM_PY = `import json
 from openai import OpenAI
+from mastyf_ai import Guard
 
 client = OpenAI()
-
-def mastyf_allows(tool, args):
-    """Ask Mastyf before running a tool. Anything but a clear "pass" is a no."""
-    try:
-        r = requests.post(
-            "http://localhost:4000/api/policy/test",
-            json={"tool": tool, "server": "my-agent", "arguments": args},
-            timeout=10,
-        )
-        verdict = r.json()
-        if r.ok and verdict.get("action") == "pass":
-            return True, ""
-        return False, verdict.get("reason", f"HTTP {r.status_code}")
-    except Exception as err:
-        return False, f"Mastyf unreachable: {err}"  # fail closed
+guard = Guard()  # one guard per agent run
 
 response = client.chat.completions.create(model=model, messages=messages, tools=tools)
 
 for call in response.choices[0].message.tool_calls or []:
     args = json.loads(call.function.arguments)
-    allowed, reason = mastyf_allows(call.function.name, args)
-    content = run_tool(call.function.name, args) if allowed else f"Blocked by Mastyf: {reason}"
+    before = guard.check_call(call.function.name, args)
+    if before.blocked:
+        content = before.model_message()
+    else:
+        output = run_tool(call.function.name, args)
+        after = guard.check_result(call.function.name, output, args)
+        content = after.model_message() if after.blocked else (after.result if after.decision == "redact" else output)
     messages.append({"role": "tool", "tool_call_id": call.id, "content": content})`;
 
-const CLOUD_ENV = `MASTYF_AI_CONTROL_PLANE_URL=https://www.mastyf.ai
-MASTYF_AI_MULTI_TENANT_ENABLED=true
-MASTYF_AI_TENANT_ID=<your workspace ID>
-MASTYF_AI_CLOUD_API_KEY=<API key from Settings → API key>
-DASHBOARD_JWT_SECRET=<random, this host only: openssl rand -base64 32>`;
+const SERVE = `npx @mastyf_ai/check serve
+# mastyf-check 0.1.1 listening on http://127.0.0.1:4100 (free tier, 19 rules)`;
 
-function OptionsTable({ rows }: { rows: [string, string, string][] }) {
-  return (
-    <div className="table-scroll doc-block">
-      <table className="data-table">
-        <thead>
-          <tr>
-            <th scope="col">Option</th>
-            <th scope="col">Default</th>
-            <th scope="col">What it does</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map(([option, def, meaning]) => (
-            <tr key={option}>
-              <td>
-                <code>{option}</code>
-              </td>
-              <td>
-                <code>{def}</code>
-              </td>
-              <td>{meaning}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
-}
+const CHECK_REQUEST = `POST http://127.0.0.1:4100/v1/check/call
+Authorization: Bearer <token>
+Content-Type: application/json
 
-const SHARED_OPTIONS: [string, string, string][] = [
-  ['proxyUrl', '—', 'Where the gateway listens, usually http://localhost:4000.'],
-  ['mode', "'block'", 'block: run only what the policy allows. warn: log denials and run anyway. audit: don’t check.'],
-  ['failOpen', 'false', 'Run the tool when the gateway can’t answer. By default the call is blocked.'],
-  ['apiKey', '—', 'The gateway’s DASHBOARD_API_KEY, sent as a Bearer token, if you set one.'],
-  ['timeoutMs', '10000', 'How long to wait for the gateway.'],
-  ['identityContext', '—', 'userId and clientId of the person or app behind the call, for the audit log.'],
-];
+{ "tool": "delete_file", "server": "my-agent", "arguments": { "path": "/etc/passwd" } }
+
+→ { "decision": "block", "layer": "policy", "rule": "semantic-path-guard",
+    "reason": "Sensitive path blocked: /etc/passwd", "id": "…" }
+
+POST http://127.0.0.1:4100/v1/check/result
+{ "tool": "fetch_page", "server": "my-agent", "result": "<what the tool returned>" }
+
+→ { "decision": "allow" | "block" | "redact", "result": "<cleaned text, when redact>", … }`;
+
+const POLICY = `# Start from the default rules, then edit the copy
+cp node_modules/@mastyf_ai/check/check-default-policy.yaml ./mastyf-policy.yaml
+npx @mastyf_ai/check serve --policy ./mastyf-policy.yaml`;
 
 export default function ConnectYourAgentPage() {
   return (
@@ -218,8 +133,7 @@ export default function ConnectYourAgentPage() {
         <p>
           Mastyf doesn&rsquo;t sit next to the AI model. It sits between the agent and its tools. Whether the agent runs
           on Claude, GPT or a local model, every time it tries to <em>do</em> something (read a file, query a database,
-          call an API), that call goes through the Mastyf gateway first. The gateway checks it against your policy, then
-          either passes it to the tool or blocks it before the tool runs.
+          call an API), Mastyf checks that call first, and checks what the tool sends back before the model reads it.
         </p>
         <dl className="doc-list">
           <div>
@@ -227,15 +141,15 @@ export default function ConnectYourAgentPage() {
             <dd>Any model and any framework. It asks to call a tool with some arguments.</dd>
           </div>
           <div>
-            <dt>2. Mastyf gateway</dt>
+            <dt>2. Mastyf&rsquo;s checks</dt>
             <dd>
-              Checks the call: patterns, schema and your policy, then an optional AI review for borderline cases. Every
-              decision is logged.
+              Blocked paths, secret and data-leak patterns, shell and injection patterns, and hidden instructions in
+              tool results. In the free tier they run on your own machine, and nothing is sent to Mastyf.
             </dd>
           </div>
           <div>
             <dt>3. Your tools</dt>
-            <dd>MCP servers, APIs, databases, files. They only see calls the gateway allowed.</dd>
+            <dd>MCP servers, APIs, databases, files. They only see calls the checks allowed.</dd>
           </div>
         </dl>
       </DocSection>
@@ -254,33 +168,38 @@ export default function ConnectYourAgentPage() {
               <tr>
                 <td>Claude Desktop, Cursor, Windsurf, Cline</td>
                 <td>
-                  <a href="#desktop-apps">Wrap its MCP servers</a> with the CLI, or let the{' '}
+                  <a href="#desktop-apps">Start each MCP server through the check proxy</a>, or let the{' '}
                   <a href="#shield">Shield app</a> do it
                 </td>
               </tr>
               <tr>
                 <td>An agent built with the OpenAI Agents SDK</td>
                 <td>
-                  <a href="#openai-agents">Wrap its tool definitions</a>
+                  <a href="#openai-agents">Wrap its tools</a> (TypeScript or Python)
                 </td>
               </tr>
               <tr>
-                <td>A LangChain agent</td>
+                <td>A LangChain or LangGraph agent</td>
                 <td>
-                  <a href="#langchain">Guard each tool&rsquo;s function</a>
+                  <a href="#langchain">Wrap its tools or add the middleware</a> (TypeScript or Python)
+                </td>
+              </tr>
+              <tr>
+                <td>A Mastra agent</td>
+                <td>
+                  <a href="#mastra">Wrap its tools</a>
                 </td>
               </tr>
               <tr>
                 <td>Your own code calling the Claude or OpenAI API</td>
                 <td>
-                  <a href="#custom-agent">One HTTP check</a> before each tool runs
+                  <a href="#custom-agent">Check each call and result</a> with the library, or over HTTP from any language
                 </td>
               </tr>
               <tr>
-                <td>Any other MCP client</td>
+                <td>Any other MCP client using stdio</td>
                 <td>
-                  Point it at the gateway instead of the MCP server; the gateway speaks stdio, HTTP, SSE, streamable HTTP
-                  and WebSocket
+                  <a href="#desktop-apps">The check proxy</a>, the same way as the desktop apps
                 </td>
               </tr>
             </tbody>
@@ -288,51 +207,52 @@ export default function ConnectYourAgentPage() {
         </div>
       </DocSection>
 
-      <DocSection id="install" title="Install the gateway">
+      <DocSection id="install" title="Install">
         <p>
-          Every method except the Shield app needs the gateway running. It needs Node.js 18 or newer. Start it with your
-          policy file; it listens on <code>http://localhost:4000</code>, where its local dashboard also runs.
+          The free packages are on npm and PyPI. The libraries start Mastyf&rsquo;s checks on your machine the first time
+          they&rsquo;re needed and stop them when your program ends; there is nothing else to run. The JavaScript
+          packages need Node.js 20 or newer.
         </p>
-        <DocCode code={INSTALL} label="Install and start the gateway" />
+        <DocCode code={INSTALL_JS} label="JavaScript and TypeScript" />
+        <DocCode code={INSTALL_PY} label="Python" />
+        <p>To see a check work before you change any code:</p>
+        <DocCode code={TRY_IT} label="Check one call from the terminal" />
         <p className="doc-note">
-          Starting templates ship in the package&rsquo;s <code>policy-templates/</code> folder. Add{' '}
-          <code>--blocking-mode audit</code> to record decisions without blocking while you tune the policy; the
-          default is <code>block</code>.
+          Only the free packages are on npm: <code>@mastyf_ai/guard</code> (the library, MIT) and{' '}
+          <code>@mastyf_ai/check</code> (the checks, AGPL-3.0). The old <code>@mastyf_ai/server</code> gateway and the{' '}
+          <code>@mastyf_ai/langchain-middleware</code> and <code>@mastyf_ai/openai-agents-middleware</code> packages are
+          deprecated; use <code>@mastyf_ai/guard</code> instead.
         </p>
       </DocSection>
 
       <DocSection id="desktop-apps" title="Claude Desktop, Cursor, Windsurf, Cline">
         <p>
-          These apps get their tools from MCP servers listed in a config file. <code>mastyf-ai wrap</code> rewrites that
-          file so each server is started through the gateway, which then starts the real server.
-        </p>
-        <DocCode code={WRAP_PREVIEW} label="Preview the wrap" />
-        <DocCode code={WRAP_APPLY} label="Apply the wrap" />
-        <p className="doc-note">
-          On Windows, <code>wrap</code> doesn&rsquo;t work in this version because a script it needs is missing from the
-          package. Use the manual setup in the <Link href="/developers">developer quickstart</Link> instead, and start
-          each server with <code>node</code> and its script path, because the gateway crashes on <code>npx</code> there.
-        </p>
-        <p>
-          Use <code>--client cursor</code>, <code>windsurf</code>, <code>cline</code> or <code>auto</code> for the other
-          apps, then <strong>restart the app</strong>. Each server entry changes like this:
+          These apps get their tools from MCP servers listed in a config file. Put{' '}
+          <code>npx -y @mastyf_ai/check proxy --</code> in front of each server&rsquo;s command. The proxy starts the real
+          server, checks every tool call before it reaches the server and every result before it reaches the app. A
+          blocked call never reaches the server; the app is told &ldquo;Blocked by Mastyf&rdquo; and which check stopped
+          it.
         </p>
         <div className="doc-columns">
           <div>
             <h3>Before</h3>
-            <DocCode code={WRAP_BEFORE} label="Server entry before wrapping" />
+            <DocCode code={MCP_BEFORE} label="Server entry before" />
           </div>
           <div>
             <h3>After</h3>
-            <DocCode code={WRAP_AFTER} label="Server entry after wrapping" />
+            <DocCode code={MCP_AFTER} label="Server entry after" />
           </div>
         </div>
+        <p>
+          Keep the server&rsquo;s <code>env</code> block as it was; the proxy passes it on. Then{' '}
+          <strong>restart the app</strong>.
+        </p>
         <div className="table-scroll doc-block">
           <table className="data-table">
             <thead>
               <tr>
                 <th scope="col">App</th>
-                <th scope="col">Config file it changes</th>
+                <th scope="col">Config file</th>
               </tr>
             </thead>
             <tbody>
@@ -376,16 +296,15 @@ export default function ConnectYourAgentPage() {
           </table>
         </div>
         <p className="doc-note">
-          To undo, restore the timestamped <code>.bak</code> copy that <code>--apply</code> saved next to the config
-          file, then restart the app.
+          To undo, put the server&rsquo;s original <code>command</code> and <code>args</code> back and restart the app.
         </p>
       </DocSection>
 
       <DocSection id="shield" title="Shield desktop app">
         <p>
-          The no-terminal option. Shield finds Claude Desktop, Cursor and Windsurf on your machine and routes their MCP
-          servers through itself. Decisions run locally, with no cloud round trip. Activate it with the license key from
-          your dashboard.
+          The no-terminal option, and the paid one. Shield finds Claude Code, Cursor and VS Code on your Windows machine
+          and protects them with no config changes, adds Mastyf&rsquo;s paid checks, and shows what was blocked in your
+          dashboard. Activate it with the license key from your dashboard.
         </p>
         <div className="btn-row">
           <Link href="/download" className="btn btn-primary btn-sm">
@@ -401,82 +320,99 @@ export default function ConnectYourAgentPage() {
 
       <DocSection id="openai-agents" title="OpenAI Agents SDK">
         <p>
-          With the gateway running, wrap your tool definitions before you turn them into tools. Each tool then asks the
-          gateway before it runs, and only runs on a pass.
+          Wrap the agent&rsquo;s tools. Each call is checked before the tool runs, and each result before the model reads
+          it.
         </p>
-        <DocCode code={OPENAI_INSTALL} label="Install the OpenAI Agents middleware" />
-        <DocCode code={OPENAI_WRAP_TOOLS} label="Wrap OpenAI Agents tool definitions" />
-        <OptionsTable
-          rows={[
-            ...SHARED_OPTIONS,
-            ['blockedTools', '[]', 'Tool names that are always denied, without asking the gateway.'],
-          ]}
-        />
+        <h3>TypeScript</h3>
+        <DocCode code={OPENAI_TS} label="OpenAI Agents SDK, TypeScript" />
+        <h3>Python</h3>
+        <DocCode code={OPENAI_PY} label="OpenAI Agents SDK, Python" />
+        <p className="doc-note">
+          Hosted tools (web search, file search, code interpreter) run on OpenAI&rsquo;s servers, where no local check can
+          reach them; they&rsquo;re passed through unchanged with a warning. Shell, computer and apply-patch tools run on
+          your machine but can&rsquo;t be checked yet, so <code>guardTools()</code> refuses them rather than letting them
+          through silently.
+        </p>
       </DocSection>
 
-      <DocSection id="langchain" title="LangChain">
-        <p>
-          Guard each tool&rsquo;s function with a small helper that asks the gateway first, then build the tool with
-          LangChain&rsquo;s <code>tool()</code> as usual. Save the helper once and reuse it for every tool:
-        </p>
-        <DocCode code={GUARD_HELPER} label="guarded.ts" />
-        <DocCode code={LANGCHAIN_TOOL} label="A guarded LangChain tool" />
+      <DocSection id="langchain" title="LangChain and LangGraph">
+        <h3>TypeScript</h3>
+        <DocCode code={LANGCHAIN_TS} label="LangChain.js and LangGraph.js" />
+        <h3>Python</h3>
+        <DocCode code={LANGCHAIN_PY} label="LangChain 1.x agent" />
         <p className="doc-note">
-          A blocked call throws, and LangChain reports the error back to the model as the tool&rsquo;s result, so the
-          agent can try something else. The same helper works for any framework whose tools are async functions.
+          With LangChain 0.3, or to guard only some tools, wrap the tools instead:{' '}
+          <code>from mastyf_ai.langchain import guard_tools</code>. A blocked call is reported back to the model as the
+          tool&rsquo;s result, so the agent can try something else.
         </p>
+      </DocSection>
+
+      <DocSection id="mastra" title="Mastra">
+        <DocCode code={MASTRA_TS} label="Mastra" />
       </DocSection>
 
       <DocSection id="custom-agent" title="Your own agent">
         <p>
-          If you wrote the tool-calling loop yourself against the Claude or OpenAI API, ask the gateway before you run
-          each tool the model requests. Run the tool only when the answer is <code>pass</code>, and tell the model when a
-          call was blocked so it can choose another approach.
+          If you wrote the tool-calling loop yourself against the Claude or OpenAI API, check each call before you run
+          it and each result before you give it to the model. Tell the model when something was blocked, so it can
+          choose another approach. The message names the check that stopped it, never the text that was matched.
         </p>
-        <DocCode code={CHECK_REQUEST} label="The check request and response" />
         <h3>Claude (TypeScript)</h3>
-        <DocCode code={CLAUDE_LOOP} label="Claude tool loop with a Mastyf check" />
+        <DocCode code={CUSTOM_TS} label="Claude tool loop with Mastyf" />
         <h3>OpenAI (Python)</h3>
-        <DocCode code={OPENAI_LOOP} label="OpenAI tool loop with a Mastyf check" />
-        <p className="doc-note">
-          Send the tool&rsquo;s arguments as <code>arguments</code>. Argument rules (paths, shell commands, injected
-          text, secrets) only fire when the gateway can see them.
-        </p>
-      </DocSection>
-
-      <DocSection id="cloud" title="Link to Mastyf Cloud">
+        <DocCode code={CUSTOM_PY} label="OpenAI tool loop with Mastyf" />
+        <h3>Any other language</h3>
         <p>
-          Linking a gateway to your workspace syncs its policy from the dashboard, reports its decisions to Fleet, and
-          lets you open its local dashboard from the cloud. Create an API key under <strong>Settings → API key</strong>,
-          then set these on the gateway host. The{' '}
-          <Link href="/dashboard/connect">Link a proxy</Link> page fills in your workspace ID.
+          Run the check service and ask it over HTTP. It listens only on <code>127.0.0.1</code>. The token is in{' '}
+          <code>~/.mastyf/check/token</code> (Windows: <code>%APPDATA%\Mastyf\check\token</code>), or set your own of at
+          least 32 characters in <code>MASTYF_CHECK_TOKEN</code>.
         </p>
-        <DocCode code={CLOUD_ENV} label="Environment for a linked gateway" />
-        <p className="notice notice--warn">
-          The gateway only ever needs your workspace&rsquo;s API key. Never put Mastyf Cloud&rsquo;s own secrets
-          (<code>AUTH_SECRET</code>, <code>LICENSE_JWT_SECRET</code>) on a gateway host.
+        <DocCode code={SERVE} label="Start the check service" />
+        <DocCode code={CHECK_REQUEST} label="The check requests and responses" />
+        <p className="doc-note">
+          Send the tool&rsquo;s arguments as <code>arguments</code>; rules about paths, shell commands, injected text and
+          secrets only fire when they can see them. Run only on <code>&quot;allow&quot;</code>, and give the model the
+          cleaned <code>result</code> on <code>&quot;redact&quot;</code>.
         </p>
       </DocSection>
 
-      <DocSection id="failure" title="If the proxy is down">
+      <DocSection id="policy" title="Change the rules">
+        <p>
+          The free checks come with a default policy. To change it, copy it, edit the copy and pass it with{' '}
+          <code>--policy</code> to <code>serve</code>, <code>proxy</code> or <code>test</code>. Your file replaces the
+          default, so start from the copy rather than an empty file.
+        </p>
+        <DocCode code={POLICY} label="Use your own policy" />
+      </DocSection>
+
+      <DocSection id="dashboard" title="See it in your dashboard">
+        <p>
+          The free tier keeps everything on your machine, so there&rsquo;s nothing to see on mastyf.ai. With a paid plan,
+          install Shield on the same computer: the libraries find it on their own, with no change to your code, and your
+          agent&rsquo;s calls are checked by Shield and appear in your dashboard under the agent&rsquo;s name. Set the
+          name with <code>createGuard({'{'} agent: &apos;billing-bot&apos; {'}'})</code>,{' '}
+          <code>Guard(agent=&quot;billing-bot&quot;)</code> or <code>MASTYF_AI_AGENT</code>. The libraries only talk to Shield on 127.0.0.1, and only after Shield proves
+          it holds the key in its own file.
+        </p>
+      </DocSection>
+
+      <DocSection id="failure" title="If the checks can’t run">
         <p>Mastyf is a security control, so when it can&rsquo;t decide, the default is to block.</p>
         <ul className="doc-bullets">
           <li>
-            <strong>OpenAI Agents SDK</strong>: the wrapped tools don&rsquo;t run when the gateway is unreachable, errors,
-            times out or gives an unexpected answer. Set <code>failOpen: true</code> to let calls through instead, or{' '}
-            <code>mode: &apos;warn&apos;</code> to log denials without blocking.
+            <strong>The libraries</strong>: a call fails with <code>MastyfUnavailableError</code> (Python:{' '}
+            <code>MastyfUnavailable</code>) instead of running unchecked. To let calls through with a warning instead,
+            use <code>createGuard({'{'} onUnavailable: &apos;allow&apos; {'}'})</code> or{' '}
+            <code>Guard(on_unavailable=&quot;allow&quot;)</code>. An input the check refuses, for example one too large
+            to check, is always blocked.
           </li>
           <li>
-            <strong>LangChain</strong> and other frameworks using the <code>guarded</code> helper: anything but a{' '}
-            <code>pass</code>, including a network error, blocks the call.
+            <strong>The MCP proxy</strong> starts the real server itself, so if the proxy stops, that server&rsquo;s
+            tools stop with it.
           </li>
           <li>
-            <strong>Wrapped desktop apps</strong> reach their MCP servers through the gateway, so if it stops, those
-            tools stop with it until it&rsquo;s running again.
-          </li>
-          <li>
-            <strong>Your own agent</strong>: treat a network error or a non-<code>pass</code> answer as a block, as the
-            examples above do.
+            <strong>Your own agent over HTTP</strong>: treat a network error or anything but <code>&quot;allow&quot;</code>{' '}
+            or <code>&quot;redact&quot;</code> as a block.
           </li>
         </ul>
       </DocSection>

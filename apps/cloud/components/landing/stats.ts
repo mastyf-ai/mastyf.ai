@@ -290,7 +290,7 @@ export const PRICING_TIERS = [
   {
     id: 'community',
     audience: 'Individuals and researchers who run everything themselves',
-    highlights: ['Open-source Gateway and policy engine on your own servers', 'Python library: pip install mastyf-ai', 'Your own YAML rules checked on every tool call', 'Public MCP package trust scores', 'Community support on GitHub'],
+    highlights: ['Open-source Gateway and policy engine on your own servers', 'Python library: pip install mastyf-ai', 'JavaScript library: npm install @mastyf_ai/guard', 'Your own YAML rules checked on every tool call', 'Public MCP package trust scores', 'Community support on GitHub'],
     shortCta: 'Get it on GitHub',
     name: 'Community',
     price: '₹0',
