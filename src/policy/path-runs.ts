@@ -5,14 +5,27 @@
  *
  * A run is only treated as a path when all three hold:
  *  1. it sits where a path does: inside a URL, at the root of a path, or before a file extension;
- *  2. it is shaped like one: word-like parts between slashes;
- *  3. it isn't encoded text: with its slashes taken out it doesn't decode to readable text.
+ *  2. it is shaped like one: word-like parts between slashes, or hashes and IDs written in hex;
+ *  3. it isn't encoded text: with its slashes taken out it doesn't decode to readable text, as base64
+ *     or, when it holds a hex part, as hex.
  * Encoded text has to beat all three at once to be let through, and the encoding guard still decodes
  * and checks whatever it can read.
  */
 
 /** One part of a path: letters optionally followed by digits (issues, TypeScript, v2), or digits alone (5000). */
 const PATH_PART = /^(?:[A-Za-z]{1,40}[0-9]{0,12}|[0-9]{1,20})$/;
+
+/**
+ * A hash or ID written in hex, all in one case, up to a SHA-256: a commit (2f1e3a4b...), a build or
+ * cache folder (6509529bf363052c), a UUID's pieces, a Docker layer. Digits-only and a-f-only parts
+ * match too; they are word-shaped already.
+ */
+const HEX_PART = /^(?:[0-9a-f]{1,64}|[0-9A-F]{1,64})$/;
+
+/** A hash-like part: hex that isn't shaped like a word (6509529bf363052c, not 5000 or cafe). */
+function isHashPart(part: string): boolean {
+  return HEX_PART.test(part) && !PATH_PART.test(part);
+}
 
 /** A run of base64-alphabet characters long enough for the rule to look at. */
 const BASE64_RUN = /[A-Za-z0-9+/]{20,}={0,2}/g;
@@ -54,9 +67,37 @@ function isLetterOrSpace(byte: number): boolean {
  */
 export function decodesToText(run: string): boolean {
   const joined = run.replace(/\//g, '');
+  return anyReadable([0, 1, 2, 3].map((offset) => Buffer.from(joined.slice(offset), 'base64')), 0);
+}
+
+/**
+ * True when the hex parts of a run, joined, decode to readable text: hex-encoded instructions or a
+ * secret, whole or cut into short folder names. Both nibble alignments are tried, because an odd-length
+ * part shifts what follows. Every hex-shaped part is joined, digits-only ones included, so text can't
+ * hide in parts that look like numbers. A real hash decodes to random bytes.
+ */
+export function hexDecodesToText(run: string): boolean {
+  const joined = run
+    .split('/')
+    .filter((p) => HEX_PART.test(p))
+    .join('');
+  return anyReadable(
+    [0, 1].map((offset) => {
+      const body = joined.slice(offset);
+      return Buffer.from(body.slice(0, body.length - (body.length % 2)), 'hex');
+    }),
+    8,
+  );
+}
+
+/**
+ * Readable means, in any one decoding, `minRatioBytes` bytes or more of which 90% are printable, or
+ * 12 printable bytes in a row; or, across the decodings together, 3 or more stretches of 6+ letters or
+ * spaces (correctly decoded fragments of words, even when misalignment chops the text up).
+ */
+function anyReadable(decodings: Buffer[], minRatioBytes: number): boolean {
   let wordStretches = 0;
-  for (let offset = 0; offset < 4; offset++) {
-    const bytes = Buffer.from(joined.slice(offset), 'base64');
+  for (const bytes of decodings) {
     if (bytes.length === 0) continue;
     let printable = 0;
     let streak = 0;
@@ -74,19 +115,22 @@ export function decodesToText(run: string): boolean {
         letters = 0;
       }
     }
-    if (printable / bytes.length >= 0.9) return true;
+    if (bytes.length >= minRatioBytes && printable / bytes.length >= 0.9) return true;
   }
   return wordStretches >= 3;
 }
 
 /**
  * True when a run is shaped like a path and isn't encoded text: at least two parts between slashes, no
- * '+' and no '=' padding, every part word-shaped, and no readable text once the slashes are taken out.
+ * '+' and no '=' padding, every part word-shaped or a hash, and no readable text once the slashes are
+ * taken out (as base64, or as hex when a part is a hash).
  */
 export function isPathLikeRun(run: string): boolean {
   if (!run.includes('/') || run.includes('+') || run.includes('=')) return false;
   const parts = run.split('/').filter((p) => p.length > 0);
-  return parts.length >= 2 && parts.every((p) => PATH_PART.test(p)) && !decodesToText(run);
+  if (parts.length < 2 || !parts.every((p) => PATH_PART.test(p) || isHashPart(p))) return false;
+  if (decodesToText(run)) return false;
+  return !parts.some(isHashPart) || !hexDecodesToText(run);
 }
 
 /**
@@ -104,11 +148,17 @@ export function isInPathPosition(text: string, start: number, run: string): bool
 }
 
 /**
- * The text with the slashes of every real path turned into spaces, so a path is judged part by part.
- * The length is unchanged, and every other character (including any encoded blob) is left as it is.
+ * The text with the slashes of every real path turned into spaces, so a path is judged part by part,
+ * and its hash parts turned into dashes, because a commit or a SHA-256 folder is a long hex run on its
+ * own. The length is unchanged, and every other character (including any encoded blob) is left as it is.
  */
 export function maskPathRuns(text: string): string {
   return text.replace(BASE64_RUN, (run: string, start: number) =>
-    isInPathPosition(text, start, run) && isPathLikeRun(run) ? run.replace(/\//g, ' ') : run,
+    isInPathPosition(text, start, run) && isPathLikeRun(run)
+      ? run
+          .split('/')
+          .map((p) => (isHashPart(p) ? '-'.repeat(p.length) : p))
+          .join(' ')
+      : run,
   );
 }
