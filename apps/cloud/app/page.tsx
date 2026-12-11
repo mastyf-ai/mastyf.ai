@@ -27,7 +27,7 @@ const STEPS = [
 const PROOF = [
   { n: '99.52%', l: 'attack defence on AgentDojo, published method' },
   { n: '98.43%', l: 'attack defence on InjecAgent, published method' },
-  { n: '92.9', l: 'Foresight-L AUROC on apps it had never seen' },
+  { n: '4 of 4', l: 'release gates passed by Foresight-L v98, live now' },
   { n: '0 bytes', l: 'reach a tool when a call is blocked' },
 ];
 
@@ -154,18 +154,18 @@ export default async function HomePage() {
               <BgVideo src="/media/foresight-screens.mp4" poster="/media/foresight-screens.jpg" />
             </div>
             <div className="s-rise">
-              <p className="kicker">Mastyf Foresight-L</p>
+              <p className="kicker">Mastyf Foresight-L · v98 live · 1B in development</p>
               <h2 id="fl-title">See the consequence before your agent acts.</h2>
               <p className="home-copy">
                 Our own action model, trained from scratch on what agent actions actually do. It forecasts what a tool
                 call would change, where data or money would go and who would gain access, then allows, holds or blocks it
-                in about 20 milliseconds on Enterprise GPUs (pilots run on a 2-CPU server: 0.4–1 s per decision, low
-                throughput). On apps it had never seen it scores 92.9 AUROC; open guard models score 37.5 to
-                60.9 on the same sessions.
+                in about 20 milliseconds on Enterprise GPUs (pilots and the shared API run on a 2-CPU server: 0.4–1 s per
+                decision). Foresight-L v98, now live, passes all four of our release gates and catches 92% of our
+                adversarial arena attacks. Foresight-L 1B, about three times larger, is in development.
               </p>
               <div className="s-hero__actions">
                 <Link href="/foresight" className="sbtn sbtn--primary">How Foresight-L works <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" /></Link>
-                <Link href="/foresight#peek" className="sbtn sbtn--line">Sneak peek of what’s next</Link>
+                <Link href="/foresight#waitlist" className="sbtn sbtn--line">Join the 1B waitlist</Link>
               </div>
             </div>
           </div>

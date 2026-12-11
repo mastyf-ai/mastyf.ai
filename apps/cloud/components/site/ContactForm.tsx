@@ -33,7 +33,7 @@ export function ContactForm({ initialInterest = 'Not sure yet' }: { initialInter
     return (
       <div className="cf cf--sent" role="status">
         <span className="cf__tick"><Check size={22} strokeWidth={2} /></span>
-        <h3>{waitlist ? 'You’re on the Foresight-L waitlist.' : 'Thank you. We have your message.'}</h3>
+        <h3>{waitlist ? 'You’re on the Foresight-L 1B waitlist.' : 'Thank you. We have your message.'}</h3>
         <p>{waitlist ? 'We’ll write when early access opens. No newsletters.' : `${PILOT_CONTACT.name} will reply personally, usually within one working day.`}</p>
       </div>
     );
@@ -62,7 +62,7 @@ export function ContactForm({ initialInterest = 'Not sure yet' }: { initialInter
       {state === 'error' && <p className="cf__error" role="alert">{error}</p>}
       <div className="cf__foot">
         <button type="submit" className="sbtn sbtn--primary" disabled={state === 'sending'}>
-          {state === 'sending' ? 'Sending…' : <>{waitlist ? 'Join the waitlist' : 'Send'} <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" /></>}
+          {state === 'sending' ? 'Sending…' : <>{waitlist ? 'Join the 1B waitlist' : 'Send'} <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" /></>}
         </button>
         <p>{waitlist ? 'Only your email is needed. We never share your details.' : <>Goes straight to {PILOT_CONTACT.name}, {PILOT_CONTACT.role}. We never share your details.</>}</p>
       </div>
