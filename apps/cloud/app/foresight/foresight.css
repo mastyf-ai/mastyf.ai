@@ -275,3 +275,8 @@
   .wl__row { grid-template-columns: 1fr; }
   .fsn-hero__shade { background: linear-gradient(0deg, rgba(10,10,11,0.95) 0%, rgba(10,10,11,0.75) 55%, rgba(10,10,11,0.3) 100%); }
 }
+.pk__shows { max-width: none; }
+@media (max-width: 680px) {
+  .pk__flip { display: grid; grid-template-columns: 1fr; border-radius: 14px; width: 100%; }
+  .pk__flip button { border-radius: 10px; text-align: left; }
+}
