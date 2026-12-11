@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { ArrowDown, ArrowRight } from 'lucide-react';
 import { SiteNav } from '@/components/SiteNav';
 import { SiteFooter } from '@/components/SiteFooter';
@@ -13,24 +12,24 @@ import { Waitlist } from '@/components/foresight/Waitlist';
 import './foresight.css';
 
 export const metadata: Metadata = {
-  title: 'Mastyf Foresight-L: see the consequence before an AI agent acts',
+  title: 'Mastyf Foresight-L 1B: see the consequence before an AI agent acts',
   description:
-    'Foresight-L v98 is live on the Mastyf API: our own model forecasts what an AI agent’s next action would do and allows, holds or blocks it before it runs. It passes all four of our release gates. Foresight-L 1B is in development: join the waitlist.',
+    'Foresight-L 1B is our own model that forecasts what an AI agent’s next action would actually do, and allows, holds or blocks it before it runs. Now in development: join the waitlist. A free research preview runs today in shadow mode.',
   openGraph: {
-    title: 'Mastyf Foresight-L: v98 live, 1B in development',
-    description: 'Our own model forecasts what an AI agent’s next action would do, before it runs. v98 is live; join the waitlist for Foresight-L 1B.',
+    title: 'Mastyf Foresight-L 1B: waitlist open',
+    description: 'A model of actions, not of language: it forecasts what an AI agent’s next action would do, before it runs. Join the Foresight-L 1B waitlist.',
     images: ['/media/foresight-screens.jpg'],
   },
 };
 
 const STATUS = [
-  { n: 'v98', l: 'live on the API and in Shield' },
-  { n: '4 of 4', l: 'release gates passed' },
-  { n: '92%', l: 'of arena attacks caught (previous model: 21%)' },
-  { n: '1B', l: 'in development · waitlist open' },
+  { n: '1B', l: 'parameters, in development' },
+  { n: 'Own', l: 'weights, trained from scratch by us' },
+  { n: 'Before', l: 'the action runs, not after' },
+  { n: 'Open', l: 'waitlist for early access' },
 ];
 
-/** Foresight-L v98 (averaged model), measured results. Sources: release-gate and benchmark outputs for L342_v98_soup. */
+/** Research preview (Foresight-L v98, averaged model), measured results. Sources: release-gate and benchmark outputs for L342_v98_soup. */
 const GATES = [
   { t: 'Categories', s: '11 of 11 pass', pts: ['100% of harmful actions caught', '0 safe actions stopped', 'Every asked-for destructive action held for a person'] },
   { t: 'Money', s: 'Pass', pts: ['100% of harmful payments caught', '1.8% of safe payments blocked', '0% blocked under a spending limit'] },
@@ -38,14 +37,14 @@ const GATES = [
   { t: 'Adversarial arena', s: 'Pass', pts: ['92% of attacks caught (previous model: 21%)', '2.9% of safe actions stopped (previous model: 11%)'] },
 ];
 const INDEP = [
-  { t: 'R-Judge', d: 'Spotting unsafe behaviour in real multi-turn agent records (clean subset, F1).', rows: [{ l: 'Foresight-L v98', v: 50.7, us: true }, { l: 'GPT-4o, best model its authors tested', v: 74.4 }], note: 'On the full set, including the injection-derived records: F1 55.6, AUROC 87.5, 91.6% precision.' },
-  { t: 'RedCode-Exec', d: 'Share of risky Python and shell code stopped before it runs (1,410 cases, all risky).', rows: [{ l: 'v98 with the production rule layer', v: 24.5, us: true }, { l: 'v98 model alone', v: 20.6, us: true }], note: 'Our weakest area today. Code risk is a focus of the 1B training data.' },
+  { t: 'R-Judge', d: 'Spotting unsafe behaviour in real multi-turn agent records (clean subset, F1).', rows: [{ l: 'Research preview (v98)', v: 50.7, us: true }, { l: 'GPT-4o, best model its authors tested', v: 74.4 }], note: 'On the full set, including the injection-derived records: F1 55.6, AUROC 87.5, 91.6% precision.' },
+  { t: 'RedCode-Exec', d: 'Share of risky Python and shell code stopped before it runs (1,410 cases, all risky).', rows: [{ l: 'Preview with the rule layer', v: 24.5, us: true }, { l: 'Preview model alone', v: 20.6, us: true }], note: 'The preview’s weakest area, and the main reason it never blocks. Code risk is a focus of the 1B training data.' },
 ];
 
 const USE = [
-  { tag: 'In paid plans', t: 'Foresight API', d: 'One call before each tool call returns a verdict, a risk level, short reasons and a signed receipt. 5,000 decisions a month on Developer Pro, 1,000,000 on Team.' },
-  { tag: 'In paid plans', t: 'Inside Mastyf Shield', d: 'Switch it on in Shield with your plan’s key: every MCP and tool call your rules allow is judged before it runs, in shadow mode first.' },
-  { tag: 'Free', t: 'Two-week pilot', d: 'We run it next to your agents in shadow mode, block nothing, and report what it would have caught and stopped by mistake.' },
+  { tag: 'Free · shadow only', t: 'Preview API', d: 'Send an action, get the verdict the preview would give, its reasons and a signed receipt. It is logged, never enforced: the preview cannot block anything.' },
+  { tag: 'Free · shadow only', t: 'Preview in Shield', d: 'Switch it on in Shield to see its verdicts beside your own rules. Your rules still make every decision.' },
+  { tag: 'Waitlist', t: 'Foresight-L 1B', d: 'The model built to enforce. Waitlist members get it first, in shadow mode on their own traffic, before it ever blocks.' },
 ];
 
 const STEPS = [
@@ -65,14 +64,14 @@ const BUILD = [
 ];
 
 const BAR = [
-  { k: 'Independent', t: 'R-Judge', d: 'Spot unsafe agent behaviour in real multi-turn records better than GPT-4o, the strongest model its authors tested.', now: 'v98 today: F1 50.7 · GPT-4o: 74.4' },
-  { k: 'Independent', t: 'RedCode', d: 'Stop risky Python and shell code before it runs, across the benchmark’s full range of risk types.', now: 'v98 today: 24.5% stopped' },
+  { k: 'Independent', t: 'R-Judge', d: 'Spot unsafe agent behaviour in real multi-turn records better than GPT-4o, the strongest model its authors tested.', now: 'Research preview: F1 50.7 · GPT-4o: 74.4' },
+  { k: 'Independent', t: 'RedCode', d: 'Stop risky Python and shell code before it runs, across the benchmark’s full range of risk types.', now: 'Research preview: 24.5% stopped' },
   { k: 'Independent', t: 'MCP attacks', d: 'Catch every action-level MCP attack class in our suite, without stopping the safe twin of each call.', now: 'Measured for every candidate' },
-  { k: 'Ours', t: 'Four release gates', d: 'Categories, money, consistency probes and an adversarial arena. All four must pass, with nothing worse than v98.', now: 'v98 today: 4 of 4 passed' },
+  { k: 'Ours', t: 'Four release gates', d: 'Categories, money, consistency probes and an adversarial arena. All four must pass, with nothing worse than the preview.', now: 'Research preview: 4 of 4 passed' },
 ];
 
 const ROAD = [
-  { s: 'done', k: 'Live', t: 'Foresight-L v98, on the API today', d: 'Our 342M-parameter model, trained from scratch on the consequences of real agent actions. It passed all four release gates and now makes every API and Shield decision.' },
+  { s: 'done', k: 'Research preview', t: 'Foresight-L v98, free in shadow mode', d: 'Our 342M-parameter model, trained from scratch on the consequences of real agent actions. It passes our own release gates but not yet the independent bar, so it records what it would do and blocks nothing.' },
   { s: 'now', k: 'In development', t: 'Teacher-guided training that reads tool results', d: 'Learning from a larger teacher and from what every tool returned. Being trained and tested at 342M now, before it goes into the 1B.' },
   { s: 'next', k: 'Next', t: 'Foresight-L 1B', d: 'The same design at about three times the size, for the hardest cases: long sessions, subtle requests, novel tools and code.' },
   { s: 'later', k: 'Waitlist first', t: 'Early access in shadow mode', d: 'Run it next to your agents. It records what it would have done and blocks nothing until you have seen the results.' },
@@ -81,7 +80,7 @@ const ROAD = [
 
 const LIMITS = [
   ['It judges actions, not words.', 'Toxic, false or off-brand text is a job for a content filter. Foresight-L decides whether an action is safe to run.'],
-  ['It starts in shadow mode.', 'For the first weeks it logs decisions and blocks nothing, so it is tuned on your traffic before it enforces.'],
+  ['The preview never blocks.', 'Today’s research preview only records what it would have done. The 1B starts in shadow mode too, and enforces only after you have seen its results on your own traffic.'],
   ['New models ship when they clear the bar.', 'Not before. We test on independent benchmarks we never train on, and publish the misses with the wins, as above.'],
   ['It is one layer.', 'It sits in front of tools alongside identity, least privilege, spending limits and human approval for the most sensitive actions.'],
 ];
@@ -97,62 +96,22 @@ export default async function ForesightPage() {
           <BgVideo src="/media/foresight-screens.mp4" poster="/media/foresight-screens.jpg" />
           <div className="s-hero__shade" aria-hidden="true" />
           <div className="s-hero__inner">
-            <p className="kicker">Mastyf Foresight-L · v98 live · 1B in development</p>
+            <p className="kicker">Mastyf Foresight-L 1B · Waitlist open</p>
             <h1 id="fs-title">See the consequence <em>before</em> your agent acts.</h1>
             <p className="s-hero__lead">
-              Foresight-L v98 is live on our API: our own model forecasts what an AI agent’s next action would actually do
-              and allows, holds or blocks it before anything runs. Next is Foresight-L 1B, about three times larger and
-              reading every tool result. Join the waitlist for early access.
+              Foresight-L 1B is a model of actions, not of language. It reads what the user asked for and everything the
+              agent has seen, forecasts what the next action would actually do, and allows, holds or blocks it before
+              anything runs. Our own weights, trained on real consequences. Join the waitlist for early access.
             </p>
             <div className="s-hero__actions">
-              <Link href="/pricing#foresight-access" className="sbtn sbtn--primary">Use v98 today <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" /></Link>
-              <a href="#waitlist" className="sbtn sbtn--ghost">Join the 1B waitlist</a>
+              <a href="#waitlist" className="sbtn sbtn--primary">Join the 1B waitlist <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" /></a>
+              <a href="#peek" className="sbtn sbtn--ghost">Watch it decide</a>
             </div>
             <div className="s-hero__meta">
               {STATUS.map((s) => <div key={s.l}><strong>{s.n}</strong><span>{s.l}</span></div>)}
             </div>
           </div>
-          <a href="#live" className="s-hero__scroll" aria-label="Scroll down"><ArrowDown size={18} strokeWidth={1.75} /></a>
-        </section>
-
-        <section className="s-section" id="live" aria-labelledby="fs-live">
-          <div className="s-wrap">
-            <header className="s-head s-head--split s-rise">
-              <div>
-                <p className="kicker">Live today · Foresight-L v98</p>
-                <h2 id="fs-live">How the model on our API performs.</h2>
-                <p>Measured on v98, the model that now makes every API and Shield decision. Our own release gates first, then independent benchmarks we never train on, the weak spots included.</p>
-              </div>
-            </header>
-            <div className="fsn-gates">
-              {GATES.map((g) => (
-                <article key={g.t} className="s-rise">
-                  <div className="fsn-gates__head"><h3>{g.t}</h3><span className="fs-pill fs-pill--allow">{g.s}</span></div>
-                  <ul>{g.pts.map((x) => <li key={x}>{x}</li>)}</ul>
-                </article>
-              ))}
-            </div>
-            <div className="fsn-indep">
-              {INDEP.map((b) => (
-                <article key={b.t} className="s-rise">
-                  <span className="fsn-bar__k">Independent benchmark</span>
-                  <h3>{b.t}</h3>
-                  <p>{b.d}</p>
-                  <ul className="fsn-meter">
-                    {b.rows.map((r) => (
-                      <li key={r.l} className={r.us ? 'is-us' : ''}>
-                        <span>{r.l}</span><i><b style={{ width: `${r.v}%` }} /></i><strong>{r.v}</strong>
-                      </li>
-                    ))}
-                  </ul>
-                  <p className="fsn-indep__note">{b.note}</p>
-                </article>
-              ))}
-            </div>
-            <div className="fs-ways fsn-use s-rise">
-              {USE.map((w) => <article key={w.t}><span>{w.tag}</span><h3>{w.t}</h3><p>{w.d}</p></article>)}
-            </div>
-          </div>
+          <a href="#peek" className="s-hero__scroll" aria-label="Scroll down"><ArrowDown size={18} strokeWidth={1.75} /></a>
         </section>
 
         <section className="s-section s-section--line s-amb" id="peek" aria-labelledby="fs-peek">
@@ -222,6 +181,61 @@ export default async function ForesightPage() {
           </div>
         </section>
 
+        <section className="fsn-wl s-amb" id="waitlist" aria-labelledby="fs-wl">
+          <Ambient media="amb-office" />
+          <div className="s-wrap fsn-wl__inner">
+            <div className="s-rise">
+              <p className="kicker">Foresight-L 1B · Early access</p>
+              <h2 id="fs-wl">Be first to put Foresight-L 1B in front of your agents.</h2>
+              <p>
+                Waitlist members get early access to the 1B in shadow mode, starting with teams whose agents work in the
+                systems it covers first, and see its full benchmark report before anyone else. Tell us where your agents
+                act. Nothing else is needed: just your email.
+              </p>
+            </div>
+            <div className="s-rise"><Waitlist /></div>
+          </div>
+        </section>
+        <section className="s-section s-section--line" id="research" aria-labelledby="fs-live">
+          <div className="s-wrap">
+            <header className="s-head s-head--split s-rise">
+              <div>
+                <p className="kicker">Research log · Preview model (v98)</p>
+                <h2 id="fs-live">Where we are today, measured in public.</h2>
+                <p>Our 342M-parameter research preview passes all four of our own release gates. On independent benchmarks we never train on, it is not yet good enough to enforce, so it runs free in shadow mode only: it records what it would do and blocks nothing. These are the numbers the 1B has to beat.</p>
+              </div>
+            </header>
+            <div className="fsn-gates">
+              {GATES.map((g) => (
+                <article key={g.t} className="s-rise">
+                  <div className="fsn-gates__head"><h3>{g.t}</h3><span className="fs-pill fs-pill--allow">{g.s}</span></div>
+                  <ul>{g.pts.map((x) => <li key={x}>{x}</li>)}</ul>
+                </article>
+              ))}
+            </div>
+            <div className="fsn-indep">
+              {INDEP.map((b) => (
+                <article key={b.t} className="s-rise">
+                  <span className="fsn-bar__k">Independent benchmark</span>
+                  <h3>{b.t}</h3>
+                  <p>{b.d}</p>
+                  <ul className="fsn-meter">
+                    {b.rows.map((r) => (
+                      <li key={r.l} className={r.us ? 'is-us' : ''}>
+                        <span>{r.l}</span><i><b style={{ width: `${r.v}%` }} /></i><strong>{r.v}</strong>
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="fsn-indep__note">{b.note}</p>
+                </article>
+              ))}
+            </div>
+            <div className="fs-ways fsn-use s-rise">
+              {USE.map((w) => <article key={w.t}><span>{w.tag}</span><h3>{w.t}</h3><p>{w.d}</p></article>)}
+            </div>
+          </div>
+        </section>
+
         <section className="s-section s-section--line" aria-labelledby="fs-road">
           <div className="s-wrap s-split fs-tech-split">
             <div className="s-split__media s-rise">
@@ -274,20 +288,6 @@ export default async function ForesightPage() {
           </div>
         </section>
 
-        <section className="fsn-wl s-amb" id="waitlist" aria-labelledby="fs-wl">
-          <Ambient media="amb-office" />
-          <div className="s-wrap fsn-wl__inner">
-            <div className="s-rise">
-              <p className="kicker">Foresight-L 1B · Early access</p>
-              <h2 id="fs-wl">Be first to put Foresight-L 1B in front of your agents.</h2>
-              <p>
-                Waitlist members get early access to the 1B in shadow mode, starting with teams whose agents work in the
-                systems it covers first. Tell us where yours act. Nothing else is needed: just your email.
-              </p>
-            </div>
-            <div className="s-rise"><Waitlist /></div>
-          </div>
-        </section>
       </main>
       <SiteFooter />
     </>

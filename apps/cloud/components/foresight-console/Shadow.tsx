@@ -6,6 +6,9 @@ import { shadowReport } from '@/lib/foresight/console/analytics';
 import { api, BarList, ErrorNote, fmt, Live, pct, Tile, usePoll, VerdictBadge, when } from './kit';
 import { useReceipts } from './useReceipts';
 
+/** Foresight-L runs as a research preview: every key is shadow-only until Foresight-L 1B is released. */
+const PREVIEW_SHADOW_ONLY = true;
+
 export function Shadow({ canManage }: { canManage: boolean }) {
   const { receipts, error, updated, loaded } = useReceipts(5000, 10000);
   const labels = usePoll<{ labels: Label[] }>('labels', undefined, 30000);
@@ -56,7 +59,7 @@ export function Shadow({ canManage }: { canManage: boolean }) {
       <section className={`panel fc-ready ${ready ? 'is-ready' : ''}`} aria-labelledby="fs-ready">
         <div className="panel__head">
           <h2 id="fs-ready" className="panel__title">
-            Ready to enforce?
+            {PREVIEW_SHADOW_ONLY ? 'Enforcement arrives with Foresight-L 1B' : 'Ready to enforce?'}
           </h2>
           <span className="panel__meta">Workspace mode: {mode ? <b>{mode}</b> : '—'}</span>
         </div>
@@ -66,6 +69,13 @@ export function Shadow({ canManage }: { canManage: boolean }) {
           <li className={agreement !== null && agreement >= 0.9 ? 'ok' : ''}>Agrees with your labels at least 90% of the time</li>
           <li className={rep.falseAlarm === 0 || (agreement ?? 0) >= 0.95 ? 'ok' : ''}>False alarms reviewed (allow-list known-good tools on the Rules tab)</li>
         </ul>
+        {PREVIEW_SHADOW_ONLY ? (
+          <p className="dim">
+            Today’s model is a research preview, so it runs in shadow mode only and never blocks. Use these checks to see
+            how it does on your traffic. Foresight-L 1B, built to enforce, is in development:{' '}
+            <Link href="/foresight#waitlist">join the waitlist</Link>.
+          </p>
+        ) : (
         <div className="btn-row">
           {mode === 'enforce' ? (
             <button type="button" className="btn" disabled={!canManage} onClick={() => setMode('shadow')}>
@@ -79,7 +89,8 @@ export function Shadow({ canManage }: { canManage: boolean }) {
           {!canManage ? <span className="dim">Only workspace admins can change the mode.</span> : null}
           {msg ? <span role="status">{msg}</span> : null}
         </div>
-        <p className="dim">The mode here is the workspace default. A caller can still ask for shadow or enforce per call (Shield and the CLI follow their own setting).</p>
+        )}
+        {PREVIEW_SHADOW_ONLY ? null : <p className="dim">The mode here is the workspace default. A caller can still ask for shadow or enforce per call (Shield and the CLI follow their own setting).</p>}
       </section>
 
       <div className="fc-grid2">
