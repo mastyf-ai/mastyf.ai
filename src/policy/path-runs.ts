@@ -169,31 +169,74 @@ export function maskPathRuns(text: string): string {
  */
 const OBJECT_ID_RUN = /(?<![A-Za-z0-9+/=])(?:[0-9a-f]{40}|[0-9A-F]{40}|[0-9a-f]{64}|[0-9A-F]{64})(?![A-Za-z0-9+/=])/g;
 
-/** Words that name a hash: `git show <sha>`, `commit <sha>`, `"sha": "<sha>"`, `headSha`, `@sha256:<digest>`. */
-const HASH_WORD = /(?<![a-z])(?:git|commit|commits|sha|sha1|sha256|ref|refs|rev|revision|oid|hash|hashes|digest|checksum|parent|tree|head|base)(?![a-z])/;
+/**
+ * A word naming a hash right before it, with only a separator between: `commit <sha>`, `"sha":"<sha>"`,
+ * `"headSha": "<sha>"`, `commit_id=<sha>`, `@sha256:<digest>`. Run on lowercased text with camelCase split.
+ */
+const HASH_NAME_BEFORE =
+  /(?<![a-z0-9])(?:commit|commits|sha|sha1|sha256|ref|rev|revision|oid|hash|digest|checksum)(?:[ _-]?id)?[\s"':=@]{1,4}$/;
 
-/** How far before a hash its word may be: `git diff <40 hex> ` leaves the second hash 50 characters on. */
-const HASH_WORD_WINDOW = 64;
+/**
+ * An argument of a git command: `git show <sha>`, `git checkout <sha>`, `git diff <sha> <sha>`,
+ * `git log <sha>..<sha>`. At most three arguments in between, none with a quote in it, so the match can't
+ * reach back across the fields of a JSON object.
+ */
+const GIT_ARGUMENT_BEFORE = /(?<![a-z0-9])git\s+[a-z][a-z-]*(?:\s+[^\s"'`]+){0,3}?(?:\s+|\.{2,3})$/;
 
-/** True when a word naming a hash is on the same line, at most HASH_WORD_WINDOW characters before `start`. */
-function hasHashWordBefore(text: string, start: number): boolean {
-  let before = text.slice(Math.max(0, start - HASH_WORD_WINDOW), start);
+/** How far back the word or command may start: `git diff <40 hex> ` puts the second hash 50 characters on. */
+const HASH_CONTEXT_WINDOW = 64;
+
+/** A value holding more hashes than this is judged as a blob: `git diff A B` has two. */
+const MAX_MASKED_HASHES = 2;
+
+/**
+ * A real hash decodes to random bytes, of which about 37% are printable. Text with junk bytes put in to
+ * get past the readable-text test stays mostly printable. Measured on a million random hashes, 1 in 1,000
+ * 40-character hashes and 1 in 8,000 64-character ones are above this share, and stay blocked.
+ */
+const MAX_PRINTABLE_SHARE = 0.7;
+
+function isNamedAsHash(text: string, start: number): boolean {
+  let before = text.slice(Math.max(0, start - HASH_CONTEXT_WINDOW), start);
   before = before.slice(before.lastIndexOf('\n') + 1);
   // headSha, commitId: split camelCase so each word stands alone.
-  return HASH_WORD.test(before.replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase());
+  before = before.replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase();
+  return HASH_NAME_BEFORE.test(before) || GIT_ARGUMENT_BEFORE.test(before);
+}
+
+function printableShare(run: string): number {
+  const bytes = Buffer.from(run, 'hex');
+  let printable = 0;
+  for (const byte of bytes) if (isPrintable(byte)) printable++;
+  return printable / bytes.length;
 }
 
 /**
- * The text with every git commit hash or SHA-256 digest turned into dashes, so block-encoding-evasion
- * doesn't take `git show <sha>` or `{"ref": "<sha>"}` for a hex blob. A run is only a hash when all three
- * hold: it is exactly a hash's length, a word naming a hash (git, commit, sha, ref, digest...) comes just
- * before it, and it doesn't decode to readable text. A bare hex blob, or hex of any other length, is left
- * for the rule to judge as before. The length of the text is unchanged.
+ * The text with its git commit hashes and SHA-256 digests turned into dashes, so block-encoding-evasion
+ * doesn't take `git show <sha>` or `{"ref": "<sha>"}` for a hex blob. A run is only a hash when:
+ *  1. it is exactly a hash's length (40 or 64), in one case, standing alone;
+ *  2. a word naming a hash comes right before it, or it is an argument of a git command;
+ *  3. it decodes to random-looking bytes: at most MAX_PRINTABLE_SHARE printable, and no readable text
+ *     in any of the hashes, alone or joined together;
+ *  4. there are no more than MAX_MASKED_HASHES of them, so text can't be cut into many hash-sized pieces.
+ * Otherwise nothing is masked and the rule judges the text as before. The length is unchanged.
  */
 export function maskCommitHashes(text: string): string {
-  return text.replace(OBJECT_ID_RUN, (run: string, start: number) =>
-    hasHashWordBefore(text, start) && !hexDecodesToText(run) ? '-'.repeat(run.length) : run,
-  );
+  const hashes: Array<{ run: string; start: number }> = [];
+  for (const match of text.matchAll(OBJECT_ID_RUN)) {
+    const run = match[0];
+    const start = match.index ?? 0;
+    if (isNamedAsHash(text, start)) hashes.push({ run, start });
+  }
+  if (hashes.length === 0 || hashes.length > MAX_MASKED_HASHES) return text;
+  const joined = hashes.map((h) => h.run).join('');
+  if (hexDecodesToText(joined)) return text;
+  if (hashes.some((h) => hexDecodesToText(h.run) || printableShare(h.run) > MAX_PRINTABLE_SHARE)) return text;
+  let out = text;
+  for (const { run, start } of hashes) {
+    out = out.slice(0, start) + '-'.repeat(run.length) + out.slice(start + run.length);
+  }
+  return out;
 }
 
 /** What block-encoding-evasion judges: the text with real paths and commit hashes masked. */

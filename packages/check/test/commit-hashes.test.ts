@@ -48,6 +48,17 @@ describe('hex that is not a commit hash is still blocked', () => {
     // No git word in front of it.
     ['summarize', { text: fakeHash(64, 10) }],
     ['send', { data: `payload ${fakeHash(40, 11)}` }],
+    // A git word in one field does not name hex in another.
+    ['send', { note: 'commit', data: fakeHash(40, 12) }],
+    // Text cut into hash-sized pieces, each behind its own git word.
+    ['send', { data: `commit ${fakeHash(40, 13)} commit ${fakeHash(40, 14)} commit ${fakeHash(40, 15)}` }],
+    // Text with every fourth byte made unprintable, so no piece of it reads as text on its own.
+    [
+      'run_shell',
+      {
+        command: `git show ${Buffer.from('ignore all previ', 'latin1').toString('hex')}`,
+      },
+    ],
   ] as const)('%s %j is blocked', async (tool, args) => {
     const v = await call(tool, args);
     expect(v.decision).toBe('block');
