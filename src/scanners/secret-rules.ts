@@ -262,9 +262,10 @@ export const SECRET_RULES: SecretRule[] = [
   { id: 'sonar-api-token', provider: 'SonarQube', severity: 'HIGH', flags: 'i', regex: '[\\w.-]{0,50}?(?:sonar[_.-]?(login|token))(?:[ \\t\\w.-]{0,20})[\\s\'"]{0,3}(?:=|>|:{1,3}=|\\|\\||:|=>|\\?=|,)[`\'"\\s=]{0,5}((?:squ_|sqp_|sqa_)?[a-z0-9=_\\-]{40})(?:[`\'"\\s;]|\\\\[nr]|$)' },
   { id: 'sourcegraph-access-token', provider: 'Sourcegraph', severity: 'HIGH', flags: 'i', regex: '\\b(\\b(sgp_(?:[a-fA-F0-9]{16}|local)_[a-fA-F0-9]{40}|sgp_[a-fA-F0-9]{40})\\b)(?:[`\'"\\s;]|\\\\[nr]|$)', entropy: 3 },
   // Sourcegraph's old tokens were 40 hex characters with no prefix: the same shape as a git commit
-  // hash. Gitleaks only runs that form when "sourcegraph" is in the text; here the word must sit
-  // next to the value, so commit links and `git show <sha>` are not taken for a token.
-  { id: 'sourcegraph-access-token-legacy', provider: 'Sourcegraph', severity: 'HIGH', flags: 'i', regex: '[\\w.-]{0,50}?(?:sourcegraph)(?:[ \\t\\w.-]{0,20})[\\s\'"]{0,3}(?:=|>|:{1,3}=|\\|\\||:|=>|\\?=|,)[`\'"\\s=]{0,5}([a-f0-9]{40})(?:[`\'"\\s;]|\\\\[nr]|$)', entropy: 3 },
+  // hash. Gitleaks only runs that form when "sourcegraph" is in the text; here that word, or the
+  // SRC_ACCESS_TOKEN name Sourcegraph's CLI reads, must sit next to the value, so commit links and
+  // `git show <sha>` are not taken for a token.
+  { id: 'sourcegraph-access-token-legacy', provider: 'Sourcegraph', severity: 'HIGH', flags: 'i', regex: '[\\w.-]{0,50}?(?:sourcegraph|src[_-]?access[_-]?token)(?:[ \\t\\w.-]{0,20})[\\s\'"]{0,3}(?:=|>|:{1,3}=|\\|\\||:|=>|\\?=|,)[`\'"\\s=]{0,5}([a-f0-9]{40})(?:[`\'"\\s;]|\\\\[nr]|$)', entropy: 3 },
   { id: 'squarespace-access-token', provider: 'Square', severity: 'HIGH', flags: 'i', regex: '[\\w.-]{0,50}?(?:squarespace)(?:[ \\t\\w.-]{0,20})[\\s\'"]{0,3}(?:=|>|:{1,3}=|\\|\\||:|=>|\\?=|,)[`\'"\\s=]{0,5}([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(?:[`\'"\\s;]|\\\\[nr]|$)' },
   { id: 'stripe-access-token', provider: 'Stripe', severity: 'HIGH', flags: '', regex: '\\b((?:sk|rk)_(?:test|live|prod)_[a-zA-Z0-9]{10,99})(?:[`\'"\\s;]|\\\\[nr]|$)', entropy: 2 },
   { id: 'sumologic-access-id', provider: 'Sumologic', severity: 'HIGH', flags: '', regex: '[\\w.-]{0,50}?(?i:[\\w.-]{0,50}?(?:(?:[Ss]umo|SUMO))(?:[ \\t\\w.-]{0,20})[\\s\'"]{0,3})(?:=|>|:{1,3}=|\\|\\||:|=>|\\?=|,)[`\'"\\s=]{0,5}(su[a-zA-Z0-9]{12})(?:[`\'"\\s;]|\\\\[nr]|$)', entropy: 3 },

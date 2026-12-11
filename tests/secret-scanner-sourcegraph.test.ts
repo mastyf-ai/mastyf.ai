@@ -36,6 +36,9 @@ describe('Sourcegraph tokens are still found', () => {
     `export SOURCEGRAPH_TOKEN=${sha}`,
     `sourcegraph_access_token: "${sha}"`,
     `{"sourcegraphToken": "${sha}"}`,
+    `export SRC_ACCESS_TOKEN=${sha}`,
+    `src_access_token: "${sha}"`,
+    `$env:SRC_ACCESS_TOKEN = '${sha}'`,
   ])('%s', (text) => {
     expect(sourcegraphFindings(text).length).toBeGreaterThan(0);
   });
