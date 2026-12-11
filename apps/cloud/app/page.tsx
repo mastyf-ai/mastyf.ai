@@ -165,7 +165,7 @@ export default async function HomePage() {
               </p>
               <div className="s-hero__actions">
                 <Link href="/foresight" className="sbtn sbtn--primary">How Foresight-L works <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" /></Link>
-                <Link href="/foresight#benchmarks" className="sbtn sbtn--line">Benchmarks</Link>
+                <Link href="/foresight#peek" className="sbtn sbtn--line">Sneak peek of what’s next</Link>
               </div>
             </div>
           </div>

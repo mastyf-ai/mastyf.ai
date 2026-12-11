@@ -69,7 +69,7 @@ export default async function ResearchPage() {
               <a href="#foresight-reader" className="sbtn sbtn--primary"><BookOpen size={15} strokeWidth={2} aria-hidden="true" />Read online</a>
               <a href={FORESIGHT_REPORT.pdf} download className="sbtn sbtn--line"><Download size={15} strokeWidth={2} aria-hidden="true" />Download PDF</a>
               <a href={FORESIGHT_REPORT.record} target="_blank" rel="noopener noreferrer" className="sbtn sbtn--line">Zenodo record <ArrowUpRight size={15} strokeWidth={1.75} aria-hidden="true" /></a>
-              <Link href="/foresight#benchmarks" className="slink">Explore the results <ArrowRight size={15} strokeWidth={1.75} aria-hidden="true" /></Link>
+              <Link href="/foresight#peek" className="slink">See what we’re building next <ArrowRight size={15} strokeWidth={1.75} aria-hidden="true" /></Link>
             </div>
           </div>
         </section>
