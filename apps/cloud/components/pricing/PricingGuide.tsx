@@ -36,7 +36,7 @@ const ROWS: { name: string; what: string; href: string; cells: [Cell, Cell, Cell
   { name: 'Control Plane', what: 'Shared policies, roles, fleet view, signed audit logs', href: '/docs/how-it-works#components', cells: [false, false, true, true] },
   { name: 'Compliance evidence pack', what: 'EU AI Act, DPDP, RBI FREE-AI, CERT-In and SOC 2, provision by provision, for every machine', href: '/docs/compliance', cells: ['One machine (CLI)', 'One machine (CLI)', 'Whole workspace', 'Whole workspace'] },
   { name: 'Swarm attack tests', what: 'Recorded attacks run against your agents in CI', href: '/docs/how-it-works#components', cells: ['Community fixtures', false, true, true] },
-  { name: 'Foresight-L', what: 'Forecasts what an action would do; allow, hold or block in ~20 ms on Enterprise GPUs', href: '/foresight', cells: ['200 shadow verdicts a month', '5,000 decisions a month', '1,000,000 decisions a month', true] },
+  { name: 'Foresight-L', what: 'v98 (live): forecasts what an action would do; allow, hold or block in ~20 ms on Enterprise GPUs', href: '/foresight', cells: ['200 shadow verdicts a month', '5,000 decisions a month', '1,000,000 decisions a month', true] },
   { name: 'Authority', what: 'Caps the damage any compromised account or agent can do', href: '/authority', cells: ['Open source', false, false, true] },
   { name: 'Private deployment', what: 'In your own cloud account or on-premises', href: '/pilot?interest=enterprise#contact', cells: [true, false, false, true] },
 ];

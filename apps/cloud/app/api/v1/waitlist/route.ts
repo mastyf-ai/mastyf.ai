@@ -59,11 +59,11 @@ export async function POST(req: NextRequest) {
     ['Email', f.email], ['Name', f.name || '-'], ['Company', f.company || '-'], ['Role', f.role || '-'],
     ['Agents act in', f.surfaces.length ? f.surfaces.join(', ') : '-'],
   ];
-  const text = `Foresight-L waitlist sign-up\n\n${rows.map(([k, v]) => `${k}: ${v}`).join('\n')}\n`;
-  const html = `<p><b>Foresight-L waitlist sign-up</b></p><table>${rows.map(([k, v]) => `<tr><td><b>${esc(k)}</b></td><td>${esc(v)}</td></tr>`).join('')}</table>`;
+  const text = `Foresight-L 1B waitlist sign-up\n\n${rows.map(([k, v]) => `${k}: ${v}`).join('\n')}\n`;
+  const html = `<p><b>Foresight-L 1B waitlist sign-up</b></p><table>${rows.map(([k, v]) => `<tr><td><b>${esc(k)}</b></td><td>${esc(v)}</td></tr>`).join('')}</table>`;
   const ok = await sendEmail({
     to: process.env.PILOT_INBOX?.trim() || PILOT_CONTACT.email,
-    subject: `Foresight-L waitlist: ${f.company || f.email}`,
+    subject: `Foresight-L 1B waitlist: ${f.company || f.email}`,
     text, html, replyTo: f.email,
   });
   if (!ok) return NextResponse.json({ error: `We could not add you. Please email ${PILOT_CONTACT.email}.` }, { status: 502 });
