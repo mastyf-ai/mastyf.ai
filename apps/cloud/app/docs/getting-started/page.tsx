@@ -42,9 +42,13 @@ export default function GettingStartedPage() {
       <DocSection id="free" title="Free: libraries and the check service">
         <p>For developers building their own agents. Everything here runs on your infrastructure.</p>
         <DocCode code="pip install mastyf-ai" label="Install the Python library" />
+        <DocCode code="npm install @mastyf_ai/guard" label="Install the JavaScript library" />
         <p>
-          The Python library wraps your agent&rsquo;s tools so each call is checked first. It has adapters for
-          LangChain and OpenAI Agents. For other languages, run the check service and ask it before each call.
+          The libraries wrap your agent&rsquo;s tools so each call is checked before it runs and each result before
+          the model reads it. The Python library has adapters for LangChain, LangGraph and OpenAI Agents; the
+          JavaScript library for Mastra, LangChain.js and OpenAI Agents. Both start the checks on your machine
+          themselves. For other languages, run the check service with <code>npx @mastyf_ai/check serve</code> and ask
+          it before each call.
         </p>
         <div className="doc-block">
           <FeatureList items={FREE_FEATURES} />
@@ -82,7 +86,10 @@ export default function GettingStartedPage() {
         <dl className="doc-list">
           <div>
             <dt>You write the agent&rsquo;s code</dt>
-            <dd>Start free with the Python library. Add the hosted check API later if you want the paid layers.</dd>
+            <dd>
+              Start free with the Python or JavaScript library. Add Shield later if you want the paid layers: while
+              it runs on the same computer, the libraries use it with no code change.
+            </dd>
           </div>
           <div>
             <dt>You use Claude Code, Cursor or VS Code</dt>

@@ -17,8 +17,10 @@ describe('marketplace listings', () => {
     expect(byName['GitHub']).toBe('https://github.com/mastyf-ai/mastyf.ai');
   });
 
-  it('does not link npm while the package is not published', () => {
-    expect(MARKETPLACES.some((m) => /npmjs/.test(m.href))).toBe(false);
+  it('links npm only to the free packages, never the server or the paid code', () => {
+    const npm = MARKETPLACES.filter((m) => /npmjs/.test(m.href));
+    expect(npm.map((m) => m.href)).toEqual(['https://www.npmjs.com/package/@mastyf_ai/guard']);
+    for (const m of npm) expect(m.href).toMatch(/@mastyf_ai\/(guard|check)$/);
   });
 
   it('every listing is https and says what you get there', () => {

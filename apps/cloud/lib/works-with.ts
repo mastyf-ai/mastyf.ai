@@ -10,5 +10,5 @@ export const WORKS_WITH: WorksWith[] = [
   { name: 'GitHub Copilot', logo: `${L}/github-copilot.svg`, href: '/docs/connect#supported-clients' },
   { name: 'LangChain', logo: `${L}/langchain.svg`, href: '/docs/connect#langchain' },
   { name: 'OpenAI Agents', logo: `${L}/openai.svg`, href: '/docs/connect#openai-agents' },
-  { name: 'Mastra', logo: `${L}/mastra.svg`, href: '/docs/connect#custom-agent' },
+  { name: 'Mastra', logo: `${L}/mastra.svg`, href: '/docs/connect#mastra' },
 ];

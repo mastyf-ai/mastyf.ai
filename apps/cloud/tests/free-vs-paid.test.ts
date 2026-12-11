@@ -29,9 +29,10 @@ describe('free versus paid', () => {
 
   it('things not shipped yet are marked as coming, not as available', () => {
     const byName = Object.fromEntries(FREE_FEATURES.map((f) => [f.name, f]));
-    expect(byName['JavaScript library'].status).toBe('coming');
     expect(byName['GitHub Action'].status).toBe('coming');
     expect(byName['Python library'].status).toBe('available');
+    expect(byName['JavaScript library'].status).toBe('available');
+    expect(byName['JavaScript library'].href).toBe('https://www.npmjs.com/package/@mastyf_ai/guard');
   });
 
   it('every row says what it does in plain words', () => {
@@ -43,9 +44,10 @@ describe('free versus paid', () => {
     expect(page.indexOf('<FreeVsPaid')).toBeGreaterThan(page.indexOf('<PricingSection'));
   });
 
-  it('getting started describes pip for free and the Shield app for paid, Windows only', () => {
+  it('getting started describes pip and npm for free and the Shield app for paid, Windows only', () => {
     const page = read('app/docs/getting-started/page.tsx');
     expect(page).toContain('pip install mastyf-ai');
+    expect(page).toContain('npm install @mastyf_ai/guard');
     expect(page).toContain('FREE_FEATURES');
     expect(page).toContain('PAID_FEATURES');
     expect(page).not.toMatch(/macOS|\.dmg|AppImage|\.deb|Linux/);
