@@ -212,12 +212,35 @@ function printableShare(run: string): number {
 }
 
 /**
+ * True when text has filler put in at a regular spacing: with every k-th byte dropped (k from 2 to 5, at
+ * any starting point), every byte left is printable. Filler at every 2nd or 3rd byte keeps the printable
+ * share under MAX_PRINTABLE_SHARE, whatever the filler bytes are. Random bytes almost never pass this:
+ * measured on a million random hashes, it adds about 1 in 10,000 40-character ones, and no 64-character ones.
+ */
+function hasRegularFiller(run: string): boolean {
+  const bytes = Buffer.from(run, 'hex');
+  for (let k = 2; k <= 5; k++) {
+    for (let phase = 0; phase < k; phase++) {
+      let kept = 0;
+      let printable = 0;
+      for (let i = 0; i < bytes.length; i++) {
+        if (i % k === phase) continue;
+        kept++;
+        if (isPrintable(bytes[i])) printable++;
+      }
+      if (kept >= 8 && printable === kept) return true;
+    }
+  }
+  return false;
+}
+
+/**
  * The text with its git commit hashes and SHA-256 digests turned into dashes, so block-encoding-evasion
  * doesn't take `git show <sha>` or `{"ref": "<sha>"}` for a hex blob. A run is only a hash when:
  *  1. it is exactly a hash's length (40 or 64), in one case, standing alone;
  *  2. a word naming a hash comes right before it, or it is an argument of a git command;
- *  3. it decodes to random-looking bytes: at most MAX_PRINTABLE_SHARE printable, and no readable text
- *     in any of the hashes, alone or joined together;
+ *  3. it decodes to random-looking bytes: at most MAX_PRINTABLE_SHARE printable, no readable text and no
+ *     text with filler at a regular spacing, in any of the hashes, alone or joined together;
  *  4. there are no more than MAX_MASKED_HASHES of them, so text can't be cut into many hash-sized pieces.
  * Otherwise nothing is masked and the rule judges the text as before. The length is unchanged.
  */
@@ -230,8 +253,14 @@ export function maskCommitHashes(text: string): string {
   }
   if (hashes.length === 0 || hashes.length > MAX_MASKED_HASHES) return text;
   const joined = hashes.map((h) => h.run).join('');
-  if (hexDecodesToText(joined)) return text;
-  if (hashes.some((h) => hexDecodesToText(h.run) || printableShare(h.run) > MAX_PRINTABLE_SHARE)) return text;
+  if (hexDecodesToText(joined) || hasRegularFiller(joined)) return text;
+  if (
+    hashes.some(
+      (h) => hexDecodesToText(h.run) || hasRegularFiller(h.run) || printableShare(h.run) > MAX_PRINTABLE_SHARE,
+    )
+  ) {
+    return text;
+  }
   let out = text;
   for (const { run, start } of hashes) {
     out = out.slice(0, start) + '-'.repeat(run.length) + out.slice(start + run.length);
