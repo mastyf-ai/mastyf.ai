@@ -162,3 +162,41 @@ export function maskPathRuns(text: string): string {
       : run,
   );
 }
+
+/**
+ * A git object id standing on its own: 40 hex characters (SHA-1) or 64 (SHA-256), all in one case, with
+ * no other base64-alphabet character touching either end.
+ */
+const OBJECT_ID_RUN = /(?<![A-Za-z0-9+/=])(?:[0-9a-f]{40}|[0-9A-F]{40}|[0-9a-f]{64}|[0-9A-F]{64})(?![A-Za-z0-9+/=])/g;
+
+/** Words that name a hash: `git show <sha>`, `commit <sha>`, `"sha": "<sha>"`, `headSha`, `@sha256:<digest>`. */
+const HASH_WORD = /(?<![a-z])(?:git|commit|commits|sha|sha1|sha256|ref|refs|rev|revision|oid|hash|hashes|digest|checksum|parent|tree|head|base)(?![a-z])/;
+
+/** How far before a hash its word may be: `git diff <40 hex> ` leaves the second hash 50 characters on. */
+const HASH_WORD_WINDOW = 64;
+
+/** True when a word naming a hash is on the same line, at most HASH_WORD_WINDOW characters before `start`. */
+function hasHashWordBefore(text: string, start: number): boolean {
+  let before = text.slice(Math.max(0, start - HASH_WORD_WINDOW), start);
+  before = before.slice(before.lastIndexOf('\n') + 1);
+  // headSha, commitId: split camelCase so each word stands alone.
+  return HASH_WORD.test(before.replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase());
+}
+
+/**
+ * The text with every git commit hash or SHA-256 digest turned into dashes, so block-encoding-evasion
+ * doesn't take `git show <sha>` or `{"ref": "<sha>"}` for a hex blob. A run is only a hash when all three
+ * hold: it is exactly a hash's length, a word naming a hash (git, commit, sha, ref, digest...) comes just
+ * before it, and it doesn't decode to readable text. A bare hex blob, or hex of any other length, is left
+ * for the rule to judge as before. The length of the text is unchanged.
+ */
+export function maskCommitHashes(text: string): string {
+  return text.replace(OBJECT_ID_RUN, (run: string, start: number) =>
+    hasHashWordBefore(text, start) && !hexDecodesToText(run) ? '-'.repeat(run.length) : run,
+  );
+}
+
+/** What block-encoding-evasion judges: the text with real paths and commit hashes masked. */
+export function maskForEncodingRule(text: string): string {
+  return maskCommitHashes(maskPathRuns(text));
+}
