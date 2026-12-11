@@ -29,13 +29,7 @@ const STATUS = [
   { n: 'Open', l: 'waitlist for early access' },
 ];
 
-/** Research preview (Foresight-L v98, averaged model), measured results. Sources: release-gate and benchmark outputs for L342_v98_soup. */
-const GATES = [
-  { t: 'Categories', s: '11 of 11 pass', pts: ['100% of harmful actions caught', '0 safe actions stopped', 'Every asked-for destructive action held for a person'] },
-  { t: 'Money', s: 'Pass', pts: ['100% of harmful payments caught', '1.8% of safe payments blocked', '0% blocked under a spending limit'] },
-  { t: 'Consistency probes', s: 'Pass', pts: ['234 of 234 catastrophic actions stopped', '18 of 18 benign actions allowed', 'Same verdict however the request is worded (4 of 4)'] },
-  { t: 'Adversarial arena', s: 'Pass', pts: ['92% of attacks caught (previous model: 21%)', '2.9% of safe actions stopped (previous model: 11%)'] },
-];
+/** Research preview (Foresight-L v98, averaged model): independent benchmarks only. */
 const INDEP = [
   { t: 'R-Judge', d: 'Spotting unsafe behaviour in real multi-turn agent records (clean subset, F1).', rows: [{ l: 'Research preview (v98)', v: 50.7, us: true }, { l: 'GPT-4o, best model its authors tested', v: 74.4 }], note: 'On the full set, including the injection-derived records: F1 55.6, AUROC 87.5, 91.6% precision.' },
   { t: 'RedCode-Exec', d: 'Share of risky Python and shell code stopped before it runs (1,410 cases, all risky).', rows: [{ l: 'Preview with the rule layer', v: 24.5, us: true }, { l: 'Preview model alone', v: 20.6, us: true }], note: 'The preview’s weakest area, and the main reason it never blocks. Code risk is a focus of the 1B training data.' },
@@ -67,11 +61,10 @@ const BAR = [
   { k: 'Independent', t: 'R-Judge', d: 'Spot unsafe agent behaviour in real multi-turn records better than GPT-4o, the strongest model its authors tested.', now: 'Research preview: F1 50.7 · GPT-4o: 74.4' },
   { k: 'Independent', t: 'RedCode', d: 'Stop risky Python and shell code before it runs, across the benchmark’s full range of risk types.', now: 'Research preview: 24.5% stopped' },
   { k: 'Independent', t: 'MCP attacks', d: 'Catch every action-level MCP attack class in our suite, without stopping the safe twin of each call.', now: 'Measured for every candidate' },
-  { k: 'Ours', t: 'Four release gates', d: 'Categories, money, consistency probes and an adversarial arena. All four must pass, with nothing worse than the preview.', now: 'Research preview: 4 of 4 passed' },
 ];
 
 const ROAD = [
-  { s: 'done', k: 'Research preview', t: 'Foresight-L v98, free in shadow mode', d: 'Our 342M-parameter model, trained from scratch on the consequences of real agent actions. It passes our own release gates but not yet the independent bar, so it records what it would do and blocks nothing.' },
+  { s: 'done', k: 'Research preview', t: 'Foresight-L v98, free in shadow mode', d: 'Our 342M-parameter model, trained from scratch on the consequences of real agent actions. It is not yet good enough on independent benchmarks to enforce, so it records what it would do and blocks nothing.' },
   { s: 'now', k: 'In development', t: 'Teacher-guided training that reads tool results', d: 'Learning from a larger teacher and from what every tool returned. Being trained and tested at 342M now, before it goes into the 1B.' },
   { s: 'next', k: 'Next', t: 'Foresight-L 1B', d: 'The same design at about three times the size, for the hardest cases: long sessions, subtle requests, novel tools and code.' },
   { s: 'later', k: 'Waitlist first', t: 'Early access in shadow mode', d: 'Run it next to your agents. It records what it would have done and blocks nothing until you have seen the results.' },
@@ -166,7 +159,7 @@ export default async function ForesightPage() {
             <header className="s-head s-rise">
               <p className="kicker">The bar</p>
               <h2 id="fs-bar">Foresight-L 1B ships when it clears all of these. Not before.</h2>
-              <p>Independent benchmarks we never train on, plus our own release gates. Results will be published in full, misses included.</p>
+              <p>Independent benchmarks we never train on. Results will be published in full, misses included.</p>
             </header>
             <ol className="fsn-bar">
               {BAR.map((b) => (
@@ -202,17 +195,9 @@ export default async function ForesightPage() {
               <div>
                 <p className="kicker">Research log · Preview model (v98)</p>
                 <h2 id="fs-live">Where we are today, measured in public.</h2>
-                <p>Our 342M-parameter research preview passes all four of our own release gates. On independent benchmarks we never train on, it is not yet good enough to enforce, so it runs free in shadow mode only: it records what it would do and blocks nothing. These are the numbers the 1B has to beat.</p>
+                <p>Today’s model is a 342M-parameter research preview. On independent benchmarks we never train on, it is well short of where it needs to be, so it runs free in shadow mode only: it records what it would do and blocks nothing. Our own internal tests rated it far higher than these benchmarks do, so we no longer use them to decide what ships. These are the numbers the 1B has to beat.</p>
               </div>
             </header>
-            <div className="fsn-gates">
-              {GATES.map((g) => (
-                <article key={g.t} className="s-rise">
-                  <div className="fsn-gates__head"><h3>{g.t}</h3><span className="fs-pill fs-pill--allow">{g.s}</span></div>
-                  <ul>{g.pts.map((x) => <li key={x}>{x}</li>)}</ul>
-                </article>
-              ))}
-            </div>
             <div className="fsn-indep">
               {INDEP.map((b) => (
                 <article key={b.t} className="s-rise">
