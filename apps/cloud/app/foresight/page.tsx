@@ -1,12 +1,11 @@
 import type { Metadata } from 'next';
-import { ArrowDown, ArrowRight, Sparkles } from 'lucide-react';
+import { ArrowDown, ArrowRight } from 'lucide-react';
 import { SiteNav } from '@/components/SiteNav';
 import { SiteFooter } from '@/components/SiteFooter';
 import { safeAuth } from '@/lib/safe-auth';
 import { Ambient } from '@/components/site/Ambient';
 import { BgVideo } from '@/components/site/BgVideo';
 import { Rise } from '@/components/site/Rise';
-import { ConsequenceField } from '@/components/foresight/ConsequenceField';
 import { SneakPeek } from '@/components/foresight/SneakPeek';
 import { ReceiptChain } from '@/components/foresight/ReceiptChain';
 import { Waitlist } from '@/components/foresight/Waitlist';
@@ -75,11 +74,11 @@ export default async function ForesightPage() {
       <Rise />
       <SiteNav session={!!session} overlay />
       <main id="main" className="s-page fs-page">
-        <section className="s-hero fsn-hero" aria-labelledby="fs-title">
-          <ConsequenceField />
-          <div className="fsn-hero__shade" aria-hidden="true" />
+        <section className="s-hero" aria-labelledby="fs-title">
+          <BgVideo src="/media/foresight-screens.mp4" poster="/media/foresight-screens.jpg" />
+          <div className="s-hero__shade" aria-hidden="true" />
           <div className="s-hero__inner">
-            <p className="kicker fsn-live"><span className="fsn-pulse" aria-hidden="true" />Mastyf Foresight-L · Next generation · In training</p>
+            <p className="kicker">Mastyf Foresight-L · Next generation · In training</p>
             <h1 id="fs-title">See the consequence <em>before</em> your agent acts.</h1>
             <p className="s-hero__lead">
               We’re building the next Foresight-L: our own model that reads the request, the whole session and every tool
@@ -88,14 +87,11 @@ export default async function ForesightPage() {
             </p>
             <div className="s-hero__actions">
               <a href="#waitlist" className="sbtn sbtn--primary">Join the waitlist <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" /></a>
-              <a href="#peek" className="sbtn sbtn--ghost"><Sparkles size={16} strokeWidth={1.75} aria-hidden="true" />Take the sneak peek</a>
+              <a href="#peek" className="sbtn sbtn--ghost">Take the sneak peek</a>
             </div>
             <div className="s-hero__meta">
               {STATUS.map((s) => <div key={s.l}><strong>{s.n}</strong><span>{s.l}</span></div>)}
             </div>
-          </div>
-          <div className="fsn-legend" aria-hidden="true">
-            <span><i className="is-allow" />allow</span><span><i className="is-review" />hold</span><span><i className="is-block" />block</span>
           </div>
           <a href="#peek" className="s-hero__scroll" aria-label="Scroll down"><ArrowDown size={18} strokeWidth={1.75} /></a>
         </section>
@@ -218,8 +214,8 @@ export default async function ForesightPage() {
           </div>
         </section>
 
-        <section className="fsn-wl" id="waitlist" aria-labelledby="fs-wl">
-          <div className="fsn-wl__glow" aria-hidden="true" />
+        <section className="fsn-wl s-amb" id="waitlist" aria-labelledby="fs-wl">
+          <Ambient media="amb-office" />
           <div className="s-wrap fsn-wl__inner">
             <div className="s-rise">
               <p className="kicker">Early access</p>
