@@ -29,8 +29,8 @@ export default async function ForesightSetupPage() {
           <section className="panel">
             <div className="empty">
               <strong>Included in the paid plans</strong>
-              Developer Pro includes 5,000 decisions a month and Team 1,000,000; both can block harmful actions before
-              they run. Your key appears here as soon as the workspace is on a paid plan, and the Shield app picks it up
+              Developer Pro includes 5,000 research-preview verdicts a month and Team 1,000,000. The preview runs in
+              shadow mode only: it shows what it would do and never blocks. Your key appears here as soon as the workspace is on a paid plan, and the Shield app picks it up
               by itself.
               <p className="shadow-cta">
                 <Link href="/pricing" className="btn btn-primary">

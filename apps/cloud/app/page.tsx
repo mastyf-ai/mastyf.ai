@@ -9,7 +9,7 @@ import { HoverVideo } from '@/components/site/HoverVideo';
 import { Rise } from '@/components/site/Rise';
 
 const PLATFORM = [
-  { href: '/foresight', tag: 'New · Model', name: 'Foresight-L', line: 'Forecasts what an agent’s next action would do and stops the harmful ones before they run.', media: 'card-foresight' },
+  { href: '/foresight', tag: 'New · Model', name: 'Foresight-L', line: 'Forecasts what an agent’s next action would do, before it runs. 1B in development: join the waitlist.', media: 'card-foresight' },
   { href: '/shield', tag: 'Desktop', name: 'Shield', line: 'Guards local agents like Claude Desktop and Cursor on macOS, Windows and Linux.', media: 'card-shield' },
   { href: '/docs/how-it-works#components', tag: 'Production', name: 'Gateway', line: 'A fail-closed proxy for agents running in production, in audit or enforce mode.', media: 'card-gateway' },
   { href: '/authority', tag: 'Research preview', name: 'Authority', line: 'Every break-in gets a ceiling: the worst case of a compromise becomes a known number.', media: 'card-authority' },
@@ -27,7 +27,7 @@ const STEPS = [
 const PROOF = [
   { n: '99.52%', l: 'attack defence on AgentDojo, published method' },
   { n: '98.43%', l: 'attack defence on InjecAgent, published method' },
-  { n: '4 of 4', l: 'release gates passed by Foresight-L v98, live now' },
+  { n: '1B', l: 'parameter Foresight-L in development, waitlist open' },
   { n: '0 bytes', l: 'reach a tool when a call is blocked' },
 ];
 
@@ -154,18 +154,17 @@ export default async function HomePage() {
               <BgVideo src="/media/foresight-screens.mp4" poster="/media/foresight-screens.jpg" />
             </div>
             <div className="s-rise">
-              <p className="kicker">Mastyf Foresight-L · v98 live · 1B in development</p>
+              <p className="kicker">Mastyf Foresight-L 1B · Waitlist open</p>
               <h2 id="fl-title">See the consequence before your agent acts.</h2>
               <p className="home-copy">
                 Our own action model, trained from scratch on what agent actions actually do. It forecasts what a tool
                 call would change, where data or money would go and who would gain access, then allows, holds or blocks it
-                in about 20 milliseconds on Enterprise GPUs (pilots and the shared API run on a 2-CPU server: 0.4–1 s per
-                decision). Foresight-L v98, now live, passes all four of our release gates and catches 92% of our
-                adversarial arena attacks. Foresight-L 1B, about three times larger, is in development.
+                before it runs. Foresight-L 1B is in development; a free research preview runs today in shadow mode,
+                recording what it would do and blocking nothing.
               </p>
               <div className="s-hero__actions">
-                <Link href="/foresight" className="sbtn sbtn--primary">How Foresight-L works <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" /></Link>
-                <Link href="/foresight#waitlist" className="sbtn sbtn--line">Join the 1B waitlist</Link>
+                <Link href="/foresight#waitlist" className="sbtn sbtn--primary">Join the 1B waitlist <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" /></Link>
+                <Link href="/foresight" className="sbtn sbtn--line">How Foresight-L works</Link>
               </div>
             </div>
           </div>

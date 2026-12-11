@@ -33,7 +33,7 @@ function Upsell() {
     <section className="panel">
       <div className="empty">
         <strong>Included in the paid plans</strong>
-        Developer Pro includes 5,000 decisions a month and Team 1,000,000; both can block harmful actions before they run, with this console: a live feed of
+        Developer Pro includes 5,000 research-preview verdicts a month and Team 1,000,000, in shadow mode only (the preview never blocks), with this console: a live feed of
         every decision and why, session timelines, a shadow-mode report, signed receipts you can verify, your own rules and a playground.
         <p className="shadow-cta">
           <Link href="/pricing" className="btn btn-primary">
