@@ -12,9 +12,15 @@ import { resolve } from 'node:path';
 import { startDashboardServer, setDashboardDataSource } from '../dist/utils/dashboard-server.js';
 import { HistoryDatabase } from '../dist/database/history-db.js';
 import { PolicyWatcher } from '../dist/policy/policy-watcher.js';
+import { ensureLocalDashboardApiKey } from '../dist/utils/dashboard-api-key.js';
 
 const port = parseInt(process.env.DASHBOARD_PORT || '4000', 10);
 process.env.DASHBOARD_ENABLED = 'true';
+// Load (or create on first run) ~/.mastyf/dashboard_api_key, as the proxy does when it hosts the
+// dashboard. Without it every API request is refused and nobody can sign in.
+if (process.env.DASHBOARD_AUTH_DISABLED !== 'true') {
+  ensureLocalDashboardApiKey();
+}
 
 const policyPath = resolve(process.env.MASTYF_AI_POLICY_PATH || 'default-policy.yaml');
 let watcher;
