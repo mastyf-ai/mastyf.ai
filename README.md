@@ -88,11 +88,21 @@ Open **http://localhost:4000** and sign in as below. The repository ships prebui
 <details>
 <summary><b>Windows</b></summary>
 
-`pnpm dashboard:proxy` runs a small shell script, so start it from **Git Bash** (installed with Git for Windows). From PowerShell or Command Prompt, run the same thing directly:
+`pnpm dashboard:proxy` runs a small shell script, so start it from **Git Bash** (installed with Git for Windows). From PowerShell, run the command the script runs:
 
 ```powershell
-node dist/cli.js start --policy default-policy.yaml --blocking-mode block
+$env:MASTYF_AI_FLEET_INCLUDE_IDE = "false"
+node dist/cli.js start --policy default-policy.yaml --blocking-mode block --no-apply-ide
 ```
+
+From Command Prompt:
+
+```bat
+set MASTYF_AI_FLEET_INCLUDE_IDE=false
+node dist/cli.js start --policy default-policy.yaml --blocking-mode block --no-apply-ide
+```
+
+The first line stops startup from changing your agents' settings; agents are only routed through Mastyf when you turn [protection](#connect-your-agents) on. The dashboard key is created in `%USERPROFILE%\.mastyf\dashboard_api_key` the first time Mastyf starts.
 
 If `corepack enable` asks for administrator rights, run `corepack pnpm install` and `corepack pnpm dashboard:proxy` instead.
 
@@ -129,7 +139,7 @@ The dashboard always asks you to sign in, even on your own computer, so no other
 
 | Step | What to do |
 |---|---|
-| **1. Start Mastyf** | In the `mastyf.ai` folder, run `pnpm dashboard:proxy` (on Windows, from Git Bash, or `node dist/cli.js start --policy default-policy.yaml --blocking-mode block` from PowerShell). Leave this terminal open: the dashboard runs only while it does. |
+| **1. Start Mastyf** | In the `mastyf.ai` folder, run `pnpm dashboard:proxy` (on Windows, from Git Bash, or the PowerShell commands under **Windows** above). Leave this terminal open: the dashboard runs only while it does. |
 | **2. Get your key** | In a second terminal, in the same folder, run `pnpm dashboard:key`. It prints the key Mastyf created the first time it started, and where it is stored. Treat it like a password. |
 | **3. Create your account** | Open **http://localhost:4000**, paste the key, then choose a username, email and password (12 characters or more, with upper and lower case, a number and a symbol). You land on Home, signed in. |
 | **Next time** | Run `pnpm dashboard:proxy` again, open http://localhost:4000 and sign in with the key or your username and password. Other people can get accounts under **Settings, Users**. |
@@ -599,7 +609,7 @@ Set these in the environment before starting Mastyf. All are optional.
 | Home says protection is on but nothing appears | Restart the agent so it starts its servers through Mastyf, then use a tool. |
 | Port 4000 is already in use | Stop the other program, or start with `DASHBOARD_PORT=4100 pnpm dashboard:proxy` |
 | `pnpm: command not found` | Run `corepack enable`, or put `corepack` in front of each pnpm command |
-| `sh: command not found` on Windows | Start from Git Bash, or use `node dist/cli.js start --policy default-policy.yaml --blocking-mode block` |
+| `sh: command not found` on Windows | Start from Git Bash, or use the PowerShell or Command Prompt commands under [Quick start, Windows](#quick-start) |
 | `dist/cli.js` not found | Run `pnpm build` |
 | Threat Lab says it needs Ollama | Follow the three steps in [Threat Lab](#threat-lab). The page updates by itself when Ollama is ready. |
 | `npm install` fails | Use `pnpm install`; the npm package is not published yet |
