@@ -490,7 +490,8 @@ program
     blockingMode: string;
     buildDashboard?: boolean;
     ideManaged?: boolean;
-    noApplyIde?: boolean;
+    /** Commander stores `--no-apply-ide` as `applyIde: false` (true when the flag is absent). */
+    applyIde?: boolean;
     client?: string;
   }) => {
     const { runStart } = await import('./cli/start.js');
@@ -500,7 +501,7 @@ program
       blockingMode: opts.blockingMode,
       buildDashboard: opts.buildDashboard,
       ideManaged: opts.ideManaged,
-      noApplyIde: opts.noApplyIde,
+      noApplyIde: opts.applyIde === false,
       client: (opts.client as import('./wrap/client-wrap.js').WrapClient) ?? 'auto',
     });
   });
@@ -1453,14 +1454,15 @@ program
   .command('analyze')
   .description('Full plain-English security and health analysis (optional Ollama narrative)')
   .option('--window <days>', 'Analysis window in days', '7')
-  .option('--no-llm', 'Skip Ollama narrative (measured facts only)', false)
+  .option('--no-llm', 'Skip Ollama narrative (measured facts only)')
   .option('--output <path>', 'Save report to file')
   .option('-f, --format <format>', 'Output format: md (default) or json', 'md')
   .option('--tenant <id>', 'Tenant id (default: MASTYF_AI_TENANT_ID)')
   .option('--project-root <path>', 'Project root for default report paths', process.cwd())
   .action(async (opts: {
     window: string;
-    noLlm: boolean;
+    /** Commander stores `--no-llm` as `llm: false` (true when the flag is absent). */
+    llm: boolean;
     output?: string;
     format: string;
     tenant?: string;
@@ -1470,7 +1472,7 @@ program
     const format = opts.format === 'json' ? 'json' : 'md';
     await runAnalyze({
       window: parseInt(opts.window, 10) || 7,
-      noLlm: opts.noLlm,
+      noLlm: opts.llm === false,
       output: opts.output,
       format,
       tenantId: opts.tenant,
