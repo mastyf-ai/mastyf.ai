@@ -416,7 +416,7 @@ program
         blockingMode: opts.blockingMode,
         buildDashboard: opts.buildDashboard,
         ideManaged: opts.ideManaged,
-        noApplyIde: opts.noApplyIde,
+        noApplyIde: opts.applyIde === false,
         client: opts.client ?? 'auto',
     });
 });
@@ -1306,7 +1306,7 @@ program
     .command('analyze')
     .description('Full plain-English security and health analysis (optional Ollama narrative)')
     .option('--window <days>', 'Analysis window in days', '7')
-    .option('--no-llm', 'Skip Ollama narrative (measured facts only)', false)
+    .option('--no-llm', 'Skip Ollama narrative (measured facts only)')
     .option('--output <path>', 'Save report to file')
     .option('-f, --format <format>', 'Output format: md (default) or json', 'md')
     .option('--tenant <id>', 'Tenant id (default: MASTYF_AI_TENANT_ID)')
@@ -1316,7 +1316,7 @@ program
     const format = opts.format === 'json' ? 'json' : 'md';
     await runAnalyze({
         window: parseInt(opts.window, 10) || 7,
-        noLlm: opts.noLlm,
+        noLlm: opts.llm === false,
         output: opts.output,
         format,
         tenantId: opts.tenant,
