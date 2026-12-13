@@ -157,7 +157,7 @@ export default async function HomePage() {
               <p className="kicker">Mastyf Foresight-L 1B · Waitlist open</p>
               <h2 id="fl-title">See the consequence before your agent acts.</h2>
               <p className="home-copy">
-                Our own action model, trained from scratch on what agent actions actually do. It forecasts what a tool
+                Our action model, trained by us on what agent actions actually do, on an open pretrained base. It forecasts what a tool
                 call would change, where data or money would go and who would gain access, then allows, holds or blocks it
                 before it runs. Foresight-L 1B is in development; a free research preview runs today in shadow mode,
                 recording what it would do and blocking nothing.
