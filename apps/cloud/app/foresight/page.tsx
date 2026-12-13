@@ -24,7 +24,7 @@ export const metadata: Metadata = {
 
 const STATUS = [
   { n: '1B', l: 'parameters, in development' },
-  { n: 'Own', l: 'weights, trained from scratch by us' },
+  { n: 'Ours', l: 'training and data, on an open Qwen3 base' },
   { n: 'Before', l: 'the action runs, not after' },
   { n: 'Open', l: 'waitlist for early access' },
 ];
@@ -53,7 +53,7 @@ const BUILD = [
   { tag: '1B', t: 'Knows what was asked', d: 'Every action is weighed against the request. Deleting the retired bucket and deleting the live one look alike to a filter. Not to this model.' },
   { tag: '1B', t: 'Taught by a larger teacher', d: 'Trained on what actions actually did in sealed, instrumented systems, plus careful judgements from a much larger teacher model on hard, realistic sessions.' },
   { tag: '1B', t: 'Tuned for each kind of tool', d: 'Separate, calibrated decision lines for shell and code, business APIs and MCP tools, so it stops what is dangerous and lets the rest through.' },
-  { tag: '1B', t: 'A bigger model, our own weights', d: 'From 342 million to about a billion parameters. Trained by us and run by us. Your agents’ data never goes to another AI company.' },
+  { tag: '1B', t: 'A bigger model, trained and run by us', d: 'From our 342M model to an open pretrained base (Qwen3, Apache-2.0) that we train on what agent actions actually do. We run it ourselves: your agents’ data never goes to another AI company.' },
   { tag: 'Kept', t: 'Signed, chained receipts', d: 'Every verdict comes with a tamper-evident receipt for audit: what was judged, what was decided, by which model and policy, and when.' },
 ];
 
@@ -65,7 +65,7 @@ const BAR = [
 
 const ROAD = [
   { s: 'done', k: 'Research preview', t: 'Foresight-L v98, free in shadow mode', d: 'Our 342M-parameter model, trained from scratch on the consequences of real agent actions. It is not yet good enough on independent benchmarks to enforce, so it records what it would do and blocks nothing.' },
-  { s: 'now', k: 'In development', t: 'Teacher-guided training that reads tool results', d: 'Learning from a larger teacher and from what every tool returned. Being trained and tested at 342M now, before it goes into the 1B.' },
+  { s: 'now', k: 'In development', t: 'Foresight-L on an open pretrained base', d: 'The same action-judging training applied to the open Qwen3-1.7B base model (Apache-2.0, by the Qwen team), with a larger teacher and the results of every tool call. Being tested in shadow mode now.' },
   { s: 'next', k: 'Next', t: 'Foresight-L 1B', d: 'The same design at about three times the size, for the hardest cases: long sessions, subtle requests, novel tools and code.' },
   { s: 'later', k: 'Waitlist first', t: 'Early access in shadow mode', d: 'Run it next to your agents. It records what it would have done and blocks nothing until you have seen the results.' },
   { s: 'later', k: 'Then', t: 'General release, with a full report', d: 'Published results on every benchmark above, the misses included.' },
