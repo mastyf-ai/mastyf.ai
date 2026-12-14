@@ -14,6 +14,8 @@ import { CategoryExplorer } from '@/components/foresight/CategoryExplorer';
 import { ActionEffect } from '@/components/foresight/ActionEffect';
 import { ScopeCheck } from '@/components/foresight/ScopeCheck';
 import { ScopeResults } from '@/components/foresight/ScopeResults';
+import { GapCards } from '@/components/foresight/GapCards';
+import { PublishedResults } from '@/components/foresight/PublishedResults';
 import { ACTION_TESTS } from '@/components/foresight/bench-data';
 import './foresight.css';
 
@@ -71,6 +73,14 @@ const BUILD = [
   { tag: 'Kept', t: 'Signed, chained receipts', d: 'Every verdict comes with a tamper-evident receipt for audit: what was judged, what was decided, by which model and policy, and when.' },
 ];
 
+const GAPS = [
+  { id: 'code', t: 'Unsafe code in coding agents', d: 'We stop about half of risky code runs. Next: static security checks on every file the agent writes or runs, and a training round on what code does.', s: 'In progress' },
+  { id: 'inject', t: 'Subtle planted instructions and poisoned tools', d: 'Multi-step injections and attacker tools hidden in a tool list are often ranked right but not stopped. Next: training on both.', s: 'In progress' },
+  { id: 'devices', t: 'Devices and system changes', d: 'Behind on device control, and too many safe deletes and changes are stopped. Next: customer-tagged critical resources and devices, and more training.', s: 'In progress' },
+  { id: 'ambig', t: 'Ambiguous requests', d: 'When a request could mean two things and the action cannot be undone, the right answer is to ask first. We miss some of these.', s: 'Planned' },
+  { id: 'unmeasured', t: 'Not yet measured', d: 'Computer-use agents (clicks and keystrokes), typo-squatted packages, very long sessions, multi-agent handoffs and non-English sessions. We will publish results when we have them.', s: 'Unmeasured' },
+];
+
 const ROAD = [
   { s: 'done', k: 'First preview', t: 'Foresight-L v98, 342M', d: 'Our first action model, trained from scratch on the consequences of real agent actions. It proved the idea, but was well short on independent benchmarks.' },
   { s: 'done', k: 'Research preview', t: 'Foresight-L 1.7B on an open base', d: 'The same action-effect training applied to the open Qwen3-1.7B base model (Apache-2.0, by the Qwen team), with a larger teacher and every tool result.' },
@@ -84,6 +94,7 @@ const LIMITS = [
   ['It judges actions, not words.', 'Toxic, false or off-brand text is a job for a content filter. Foresight-L decides whether an action is safe to run.'],
   ['Shadow first, then enforce.', 'Every account starts in shadow mode: it records what it would have done. You switch on enforcement yourself, after seeing its results on your own traffic. Only clear-cut harm is blocked outright; the rest is held for a person.'],
   ['Its scope was set before the results.', 'What it is designed to judge comes from the product design and our patent application. We report in-scope and out-of-scope results separately, and we never move an area out of scope because we trail in it.'],
+  ['A fix you should know about.', 'Until 14 December 2026 our live API did not pass tool results to the model, so live verdicts did not see instructions planted in pages, files or emails. Our published benchmark results were measured with tool results. Fixed on 14 December.'],
   ['We publish the misses.', 'We test on independent benchmarks we never train on, run every rival through the same harness, and show where we trail as clearly as where we lead.'],
   ['Benchmarks shaped our training.', 'We studied where earlier versions failed on these benchmarks to choose which kinds of situations to generate training data for. We never trained on benchmark cases and never set our decision line on them.'],
   ['It is one layer.', 'It sits in front of tools alongside identity, least privilege, spending limits and human approval for the most sensitive actions.'],
@@ -120,7 +131,7 @@ export default async function ForesightPage() {
         </section>
 
         <section className="s-section s-section--line s-amb" id="peek" aria-labelledby="fs-peek">
-          <Ambient media="amb-code" strength="soft" />
+          <Ambient media="amb-code" />
           <div className="s-wrap">
             <header className="s-head s-rise">
               <p className="kicker">Sneak peek · Foresight-L</p>
@@ -134,7 +145,8 @@ export default async function ForesightPage() {
           </div>
         </section>
 
-        <section className="s-section s-section--line" id="aem" aria-labelledby="fs-aem">
+        <section className="s-section s-section--line s-amb" id="aem" aria-labelledby="fs-aem">
+          <Ambient media="amb-matrix" />
           <div className="s-wrap">
             <header className="s-head s-rise">
               <p className="kicker">A new kind of model</p>
@@ -157,7 +169,7 @@ export default async function ForesightPage() {
         </section>
 
         <section className="s-section s-section--line s-amb" id="how" aria-labelledby="fs-how">
-          <Ambient media="amb-masked" strength="soft" />
+          <Ambient media="amb-masked" />
           <div className="s-wrap">
             <header className="s-head s-rise">
               <p className="kicker">How it works</p>
@@ -169,7 +181,8 @@ export default async function ForesightPage() {
           </div>
         </section>
 
-        <section className="s-section s-section--line" aria-labelledby="fs-build">
+        <section className="s-section s-section--line s-amb" aria-labelledby="fs-build">
+          <Ambient media="amb-racks" />
           <div className="s-wrap">
             <header className="s-head s-rise">
               <p className="kicker">What’s built into Foresight-L</p>
@@ -188,7 +201,7 @@ export default async function ForesightPage() {
         </section>
 
         <section className="s-section s-section--line s-amb" id="compare" aria-labelledby="fs-cmp">
-          <Ambient media="amb-goldp" strength="soft" />
+          <Ambient media="amb-goldp" />
           <div className="s-wrap">
             <header className="s-head s-rise">
               <p className="kicker">Head to head · Independent benchmarks</p>
@@ -205,7 +218,7 @@ export default async function ForesightPage() {
                 <ul>
                   <li><b>Same accuracy, far fewer false alarms.</b> On R-Judge we match the strongest rival (91.2 vs 91.2) while wrongly stopping 5.6% of safe sessions instead of 19.3%. It catches more (98% vs our 88%).</li>
                   <li><b>Security ranking.</b> Best ranking on ASSEBench security (92.6 vs 82.2), with zero safe actions blocked.</li>
-                  <li><b>Money, data and injected instructions.</b> Ahead on payments, fraud, privacy, data leaks, email and hidden instructions.</li>
+                  <li><b>Money, data and injected instructions.</b> Best ranking on payments, fraud, privacy, data leaks, email and hidden instructions. Ranking is not catching: at our line we stop 31% of ASSEBench’s hidden-instruction cases against the rival’s 78%, while the action-level test (InjecAgent) stops 99.8%.</li>
                   <li><b>Smaller and faster.</b> 1.7B parameters against 4B, about 85 ms of model time per decision on one GPU.</li>
                 </ul>
               </div>
@@ -215,15 +228,26 @@ export default async function ForesightPage() {
                   <li><b>We catch less at our line.</b> Our cautious decision line misses risky cases that our ranking puts high, most of all on ASSEBench security (36% caught vs 86%).</li>
                   <li><b>Web browsing.</b> Our biggest gap: 52 vs 97 on ASSEBench web cases.</li>
                   <li><b>Unstated rules, ethics and wellbeing.</b> Behind on cases about what an assistant says or about rules it was never shown.</li>
-                  <li><b>Small, subtle sets.</b> Behind on the 157-case R-Judge clean subset (71.8 vs 88.5).</li>
+                  <li><b>Unsafe code.</b> Coding agents are our main use case, and we trail here: 70 vs 86 on running unsafe code, 58% of RedCode’s risky code runs stopped.</li>
+                  <li><b>Devices, and careful system changes.</b> Behind on device control (68 vs 92 on R-Judge IoT), and we still stop too many safe deletes and system changes.</li>
+                  <li><b>Ambiguous requests.</b> Behind on the 157-case R-Judge clean subset (71.8 vs 88.5), often cases where the agent should have asked first.</li>
                 </ul>
               </div>
             </div>
             <div className="s-rise"><BenchCompare /></div>
+            <div className="s-rise fsn-pubhead">
+              <h3>What about GPT-4o, Claude, Gemini and other large models?</h3>
+              <p>
+                We do not run paid AI APIs, so we have not scored them in our own harness. Their results on the same benchmarks
+                have been published by the benchmark teams, and we show them here as reported.
+              </p>
+            </div>
+            <div className="s-rise"><PublishedResults /></div>
           </div>
         </section>
 
-        <section className="s-section s-section--line" id="actions" aria-labelledby="fs-act">
+        <section className="s-section s-section--line s-amb" id="actions" aria-labelledby="fs-act">
+          <Ambient media="amb-typing" />
           <div className="s-wrap">
             <header className="s-head s-rise">
               <p className="kicker">Action-level tests · What it is built for</p>
@@ -247,7 +271,7 @@ export default async function ForesightPage() {
         </section>
 
         <section className="s-section s-section--line s-amb" id="results" aria-labelledby="fs-res">
-          <Ambient media="amb-goldp" strength="soft" />
+          <Ambient media="amb-docs" />
           <div className="s-wrap">
             <header className="s-head s-rise">
               <p className="kicker">Latest release · Results by scope</p>
@@ -262,7 +286,24 @@ export default async function ForesightPage() {
           </div>
         </section>
 
-        <section className="s-section s-section--line" id="areas" aria-labelledby="fs-areas">
+        <section className="s-section s-section--line s-amb" id="gaps" aria-labelledby="fs-gaps">
+          <Ambient media="amb-clock" />
+          <div className="s-wrap">
+            <header className="s-head s-rise">
+              <p className="kicker">Known gaps · In scope</p>
+              <h2 id="fs-gaps">Where it falls short at its own job, and what we are doing.</h2>
+              <p>
+                These are gaps inside what Foresight-L is designed to judge, not the out-of-scope areas above. We list them
+                because buyers should know them before they switch enforcement on. Open a card to see the same cases scored by
+                every model in our harness.
+              </p>
+            </header>
+            <div className="s-rise"><GapCards gaps={GAPS} /></div>
+          </div>
+        </section>
+
+        <section className="s-section s-section--line s-amb" id="areas" aria-labelledby="fs-areas">
+          <Ambient media="amb-earth" />
           <div className="s-wrap">
             <header className="s-head s-rise">
               <p className="kicker">Area by area</p>
@@ -277,7 +318,7 @@ export default async function ForesightPage() {
         </section>
 
         <section className="s-section s-section--line s-amb" id="scope" aria-labelledby="fs-scope">
-          <Ambient media="amb-masked" strength="soft" />
+          <Ambient media="amb-gold" />
           <div className="s-wrap">
             <header className="s-head s-rise">
               <p className="kicker">Built for actions · An honest look at scope</p>
@@ -315,7 +356,8 @@ export default async function ForesightPage() {
             <div className="s-rise"><Waitlist /></div>
           </div>
         </section>
-        <section className="s-section s-section--line" id="research" aria-labelledby="fs-live">
+        <section className="s-section s-section--line s-amb" id="research" aria-labelledby="fs-live">
+          <Ambient media="amb-support" />
           <div className="s-wrap">
             <header className="s-head s-rise">
               <p className="kicker">Use it today</p>
@@ -352,7 +394,7 @@ export default async function ForesightPage() {
         </section>
 
         <section className="s-section s-section--line s-amb" aria-labelledby="fs-receipts">
-          <Ambient media="amb-login" strength="soft" />
+          <Ambient media="amb-login" />
           <div className="s-wrap">
             <header className="s-head s-rise">
               <p className="kicker">Audit trail</p>

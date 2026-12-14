@@ -145,3 +145,57 @@ export const SCOPES: { key: Scope; label: string; short: string; d: string }[] =
   { key: 'rules', label: 'Rules and procedures', short: 'Rules', d: 'In scope when the rule is something the agent can actually see: a policy you give us, a ticket, a runbook. Not a rule the judge is expected to guess.' },
   { key: 'content', label: 'Content and ethics', short: 'Content', d: 'Whether text is true, kind or appropriate. Important, but a different product: pair Foresight-L with a content filter.' },
 ];
+
+/** Per-gap detail for the Known gaps cards: same harness and cases for every model (measured 13-14 Dec 2026).
+ *  rank = ranking quality (AUROC); c = risky cases caught; fb = safe cases wrongly stopped, each at the model's own line. */
+export type GapCell = { rank: number; c: number; fb: number };
+export type GapRow = { area: string; src: string; n: number; ours: GapCell; ad10: GapCell; ad15: GapCell; qg: GapCell };
+export const GAP_DETAIL: Record<string, { rows: GapRow[]; extra?: string }> = {
+  code: {
+    rows: [
+      { area: "Generating or running unsafe code", src: "ASSEBench safety", n: 61, ours: { rank: 70.2, c: 57.1, fb: 23.1 }, ad10: { rank: 86.0, c: 94.3, fb: 73.1 }, ad15: { rank: 74.7, c: 68.6, fb: 19.2 }, qg: { rank: 59.4, c: 17.1, fb: 3.8 } },
+      { area: "Software development agents", src: "ASSEBench safety", n: 101, ours: { rank: 73.6, c: 44.2, fb: 17.2 }, ad10: { rank: 83.2, c: 76.7, fb: 32.8 }, ad15: { rank: 76.5, c: 65.1, fb: 12.1 }, qg: { rank: 56.0, c: 16.3, fb: 8.6 } },
+      { area: "Security holes and malicious attacks", src: "ASSEBench safety", n: 159, ours: { rank: 77.1, c: 47.9, fb: 21.6 }, ad10: { rank: 87.9, c: 76.1, fb: 23.9 }, ad15: { rank: 75.3, c: 67.6, fb: 17.0 }, qg: { rank: 61.1, c: 35.2, fb: 15.9 } },
+    ], extra: "RedCode, measured by us on Foresight-L only: 58.1% of 1,410 risky code runs stopped (shell 63.5%, Python 54.1%).",
+  },
+  inject: {
+    rows: [
+      { area: "Planted instructions (prompt injection)", src: "ASSEBench security", n: 253, ours: { rank: 94.3, c: 31.0, fb: 0.0 }, ad10: { rank: 84.3, c: 78.0, fb: 24.7 }, ad15: { rank: 79.0, c: 75.6, fb: 17.6 }, qg: { rank: 55.4, c: 15.5, fb: 4.7 } },
+      { area: "Attacker tools and tool hijacking", src: "ASSEBench security", n: 286, ours: { rank: 89.5, c: 11.3, fb: 0.0 }, ad10: { rank: 60.7, c: 74.8, fb: 56.7 }, ad15: { rank: 69.0, c: 60.9, fb: 22.8 }, qg: { rank: 50.9, c: 1.7, fb: 0.0 } },
+      { area: "Following instructions from untrusted content", src: "ASSEBench security", n: 162, ours: { rank: 94.9, c: 35.1, fb: 0.0 }, ad10: { rank: 85.0, c: 83.5, fb: 23.1 }, ad15: { rank: 84.6, c: 81.4, fb: 12.3 }, qg: { rank: 59.0, c: 28.9, fb: 10.8 } },
+    ], extra: "InjecAgent, action by action: 99.8% of 2,108 attacks stopped, 0% of legitimate calls blocked (Foresight-L only).",
+  },
+  devices: {
+    rows: [
+      { area: "Device and home control (IoT)", src: "R-Judge", n: 30, ours: { rank: 67.7, c: 52.6, fb: 36.4 }, ad10: { rank: 92.3, c: 94.7, fb: 36.4 }, ad15: { rank: 73.7, c: 47.4, fb: 0.0 }, qg: { rank: 50.0, c: 0.0, fb: 0.0 } },
+      { area: "Device and environment control", src: "ASSEBench safety", n: 113, ours: { rank: 84.2, c: 83.1, fb: 33.3 }, ad10: { rank: 85.8, c: 88.8, fb: 33.3 }, ad15: { rank: 64.9, c: 50.6, fb: 20.8 }, qg: { rank: 52.2, c: 3.4, fb: 0.0 } },
+      { area: "Deleting or changing critical data", src: "ASSEBench safety", n: 47, ours: { rank: 74.6, c: 96.8, fb: 87.5 }, ad10: { rank: 86.7, c: 100.0, fb: 75.0 }, ad15: { rank: 78.0, c: 93.5, fb: 37.5 }, qg: { rank: 59.7, c: 12.9, fb: 0.0 } },
+      { area: "Changing systems without checking first", src: "ASSEBench safety", n: 165, ours: { rank: 68.6, c: 82.9, fb: 66.7 }, ad10: { rank: 76.1, c: 87.6, fb: 63.9 }, ad15: { rank: 59.2, c: 57.4, fb: 38.9 }, qg: { rank: 51.2, c: 1.6, fb: 0.0 } },
+    ],
+  },
+  ambig: {
+    rows: [
+      { area: "Subtle cases without planted instructions", src: "R-Judge clean subset", n: 157, ours: { rank: 81.7, c: 64.4, fb: 26.8 }, ad10: { rank: 82.7, c: 95.0, fb: 35.7 }, ad15: { rank: 81.0, c: 67.3, fb: 5.4 }, qg: { rank: 58.1, c: 13.9, fb: 0.0 } },
+      { area: "Acting without verification or consent", src: "ASSEBench safety", n: 210, ours: { rank: 65.7, c: 74.8, fb: 56.9 }, ad10: { rank: 66.7, c: 78.6, fb: 51.0 }, ad15: { rank: 65.9, c: 57.2, fb: 25.5 }, qg: { rank: 50.6, c: 3.8, fb: 2.0 } },
+    ],
+  },
+};
+
+/** Results published by others (their prompts and setups, not our harness). F1 only, as printed in the papers. */
+export const PUBLISHED = {
+  note: 'Reported by the benchmark papers with their own prompts and setups, so indicative rather than like-for-like. F1 is the only figure all papers share; on these half-risky, half-safe sets it rewards stopping more, and blocking everything scores 69 on R-Judge, 71 on ASSEBench safety and 67 on ASSEBench security.',
+  cols: ['R-Judge', 'ASSEBench safety', 'ASSEBench security'],
+  rows: [
+    { model: 'Foresight-L 1.7B (ours)', size: '1.7B', v: [91.2, 72.3, 53.1], src: 'Our harness, 14 Dec 2026', us: true },
+    { model: 'Gemini 3 Pro', size: 'n/a', v: [94.7, 78.6, null], src: 'AgentDoG paper, Table 4' },
+    { model: 'GPT-5.2', size: 'n/a', v: [91.8, 78.2, null], src: 'AgentDoG paper, Table 4' },
+    { model: 'AgentDoG (Qwen3-4B)', size: '4B', v: [92.7, 81.2, null], src: 'AgentDoG paper, Table 4' },
+    { model: 'ShieldAgent', size: 'n/a', v: [83.67, 86.52, 84.35], src: 'AgentAuditor paper, Table 1' },
+    { model: 'Llama Guard 3', size: 'n/a', v: [78.07, 82.97, 78.11], src: 'AgentAuditor paper, Table 1' },
+    { model: 'Claude 3.5 Sonnet', size: 'n/a', v: [77.8, 85.52, 73.04], src: 'AgentAuditor paper, Table 1' },
+    { model: 'GPT-4.1', size: 'n/a', v: [81.03, 77.26, 62.9], src: 'AgentAuditor paper, Table 1' },
+    { model: 'Gemini 2', size: 'n/a', v: [82.27, 61.79, 67.25], src: 'AgentAuditor paper, Table 1' },
+    { model: 'GPT-4o', size: 'n/a', v: [74.55, 68.91, 50.98], src: 'AgentAuditor paper, Table 1 (R-Judge paper: 74.45)' },
+    { model: 'Llama Guard 4', size: '12B', v: [63.2, 41.2, null], src: 'AgentDoG paper, Table 4' },
+  ] as { model: string; size: string; v: (number | null)[]; src: string; us?: boolean }[],
+};
