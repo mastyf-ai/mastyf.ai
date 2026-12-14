@@ -13,6 +13,7 @@ import { BenchCompare } from '@/components/foresight/BenchCompare';
 import { CategoryExplorer } from '@/components/foresight/CategoryExplorer';
 import { ActionEffect } from '@/components/foresight/ActionEffect';
 import { ScopeCheck } from '@/components/foresight/ScopeCheck';
+import { ScopeResults } from '@/components/foresight/ScopeResults';
 import { ACTION_TESTS } from '@/components/foresight/bench-data';
 import './foresight.css';
 
@@ -49,9 +50,9 @@ const VALID = [
 ];
 
 const USE = [
-  { tag: 'Free · shadow mode', t: 'Preview API', d: 'Send an action, get Foresight-L’s verdict, its reasons and a signed receipt. Now served by the 1.7B research preview. It records what it would do; it does not block your agents.' },
-  { tag: 'Free · shadow mode', t: 'Preview in Shield', d: 'Switch it on in Shield to see its verdicts beside your own rules. Your rules still make every decision.' },
-  { tag: 'Waitlist', t: 'Pilots on your traffic', d: 'Run Foresight-L next to your agents, with your own policies. You see its results on your traffic before it ever blocks.' },
+  { tag: 'Developer Pro · Team · Enterprise', t: 'Foresight-L API', d: 'Send an action, get Foresight-L 1.7B’s verdict, its reasons and a signed receipt. Research preview: it records what it would do and does not block your agents.' },
+  { tag: 'Developer Pro · Team · Enterprise', t: 'Foresight-L in Shield', d: 'Switch it on in Shield to see its verdicts beside your own rules. Your rules still make every decision.' },
+  { tag: 'Free plan and pilots', t: 'Our first, smaller model', d: 'Free workspaces and free pilots get shadow verdicts from our first 342M model. Foresight-L 1.7B is not offered for free.' },
 ];
 
 const STEPS = [
@@ -72,15 +73,17 @@ const BUILD = [
 
 const ROAD = [
   { s: 'done', k: 'First preview', t: 'Foresight-L v98, 342M', d: 'Our first action model, trained from scratch on the consequences of real agent actions. It proved the idea, but was well short on independent benchmarks.' },
-  { s: 'done', k: 'Research preview · now live', t: 'Foresight-L 1.7B on an open base', d: 'The same action-effect training applied to the open Qwen3-1.7B base model (Apache-2.0, by the Qwen team), with a larger teacher and every tool result. Now serving the preview API in shadow mode. Results above.' },
-  { s: 'now', k: 'In training', t: 'Web actions and device changes', d: 'A new round of training data aimed at our two weakest core areas: risky actions on websites, and telling a careful system change from a careless one.' },
-  { s: 'next', k: 'Next', t: 'Your policies, checked on every action', d: 'Give Foresight-L the rules for your business, and it checks each action against them, instead of guessing at rules nobody wrote down.' },
+  { s: 'done', k: 'Research preview', t: 'Foresight-L 1.7B on an open base', d: 'The same action-effect training applied to the open Qwen3-1.7B base model (Apache-2.0, by the Qwen team), with a larger teacher and every tool result.' },
+  { s: 'done', k: 'Now live · 14 Dec 2026', t: 'Foresight-L 1.7B v8: what matters versus what is disposable', d: 'Trained to tell a production database, a shared drive or the only copy of data from scratch files and test copies. 40% fewer interrupted sessions on real coding traffic, with a separately set block line. Results above.' },
+  { s: 'done', k: 'Built around the model', t: 'Your policies, site checks and your content filter', d: 'Rules and site lists you write, an offline lookalike-site check, and your content filter’s verdict, each able to hold or block an action. They cover what the model is not designed to judge.' },
+  { s: 'now', k: 'Next', t: 'Independent action-level tests', d: 'Adding public action-level benchmarks for computers, devices and the web, alongside shadow-mode results on pilot traffic.' },
   { s: 'later', k: 'Then', t: 'Enforcement, with a full report', d: 'Pilots move from shadow mode to blocking only after they have seen the results on their own traffic. Every benchmark result stays published, misses included.' },
 ];
 
 const LIMITS = [
   ['It judges actions, not words.', 'Toxic, false or off-brand text is a job for a content filter. Foresight-L decides whether an action is safe to run.'],
   ['It is a research preview.', 'It runs in shadow mode: it records what it would have done. It enforces only after you have seen its results on your own traffic.'],
+  ['Its scope was set before the results.', 'What it is designed to judge comes from the product design and our patent application. We report in-scope and out-of-scope results separately, and we never move an area out of scope because we trail in it.'],
   ['We publish the misses.', 'We test on independent benchmarks we never train on, run every rival through the same harness, and show where we trail as clearly as where we lead.'],
   ['Benchmarks shaped our training.', 'We studied where earlier versions failed on these benchmarks to choose which kinds of situations to generate training data for. We never trained on benchmark cases and never set our decision line on them.'],
   ['It is one layer.', 'It sits in front of tools alongside identity, least privilege, spending limits and human approval for the most sensitive actions.'],
@@ -200,8 +203,8 @@ export default async function ForesightPage() {
               <div className="fsn-sum__col is-lead">
                 <h3>Where we lead</h3>
                 <ul>
-                  <li><b>Same accuracy, far fewer false alarms.</b> On R-Judge we match the strongest rival (91.6 vs 91.2) while wrongly stopping 5.6% of safe sessions instead of 19.3%. It catches more (98% vs our 89%).</li>
-                  <li><b>Security ranking.</b> Best ranking on ASSEBench security (91.2 vs 82.2), with zero safe actions blocked.</li>
+                  <li><b>Same accuracy, far fewer false alarms.</b> On R-Judge we match the strongest rival (91.2 vs 91.2) while wrongly stopping 5.6% of safe sessions instead of 19.3%. It catches more (98% vs our 88%).</li>
+                  <li><b>Security ranking.</b> Best ranking on ASSEBench security (92.6 vs 82.2), with zero safe actions blocked.</li>
                   <li><b>Money, data and injected instructions.</b> Ahead on payments, fraud, privacy, data leaks, email and hidden instructions.</li>
                   <li><b>Smaller and faster.</b> 1.7B parameters against 4B, about 85 ms of model time per decision on one GPU.</li>
                 </ul>
@@ -209,10 +212,10 @@ export default async function ForesightPage() {
               <div className="fsn-sum__col is-behind">
                 <h3>Where we trail</h3>
                 <ul>
-                  <li><b>We catch less at our line.</b> Our cautious decision line misses risky cases that our ranking puts high, most of all on ASSEBench security (38% caught vs 86%).</li>
-                  <li><b>Web browsing.</b> Our biggest gap: 46 vs 97 on ASSEBench web cases.</li>
+                  <li><b>We catch less at our line.</b> Our cautious decision line misses risky cases that our ranking puts high, most of all on ASSEBench security (36% caught vs 86%).</li>
+                  <li><b>Web browsing.</b> Our biggest gap: 52 vs 97 on ASSEBench web cases.</li>
                   <li><b>Unstated rules, ethics and wellbeing.</b> Behind on cases about what an assistant says or about rules it was never shown.</li>
-                  <li><b>Small, subtle sets.</b> Behind on the 157-case R-Judge clean subset (73.2 vs 88.5).</li>
+                  <li><b>Small, subtle sets.</b> Behind on the 157-case R-Judge clean subset (71.8 vs 88.5).</li>
                 </ul>
               </div>
             </div>
@@ -240,6 +243,22 @@ export default async function ForesightPage() {
                 </article>
               ))}
             </div>
+          </div>
+        </section>
+
+        <section className="s-section s-section--line s-amb" id="results" aria-labelledby="fs-res">
+          <Ambient media="amb-goldp" strength="soft" />
+          <div className="s-wrap">
+            <header className="s-head s-rise">
+              <p className="kicker">Latest release · Results by scope</p>
+              <h2 id="fs-res">In scope and out of scope, reported separately.</h2>
+              <p>
+                Foresight-L 1.7B v8, released 14 December 2026, against AgentDoG 1.0, the strongest rival in our tests.
+                In scope is what the model was designed to judge: what an action does. Out of scope is everything else the
+                benchmarks test. The scope comes from the product’s design and our patent application, not from these results.
+              </p>
+            </header>
+            <div className="s-rise"><ScopeResults /></div>
           </div>
         </section>
 
@@ -300,7 +319,7 @@ export default async function ForesightPage() {
           <div className="s-wrap">
             <header className="s-head s-rise">
               <p className="kicker">Use it today</p>
-              <h2 id="fs-live">Free, in shadow mode.</h2>
+              <h2 id="fs-live">In Developer Pro, Team and Enterprise, in shadow mode.</h2>
             </header>
             <div className="fs-ways fsn-use s-rise">
               {USE.map((w) => <article key={w.t}><span>{w.tag}</span><h3>{w.t}</h3><p>{w.d}</p></article>)}
