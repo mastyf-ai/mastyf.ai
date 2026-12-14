@@ -5,6 +5,7 @@ name: Foresight-L SDKs
 # Uses the same PYPI_TOKEN and NPM_TOKEN secrets as publish.yml.
 
 on:
+  workflow_dispatch:   # re-run the publish for an existing tag (e.g. after updating NPM_TOKEN)
   pull_request:
     paths:
       - 'packages/foresight-python/**'
@@ -30,7 +31,7 @@ jobs:
       - run: cd packages/foresight-js && node --test test.js
 
   publish:
-    if: startsWith(github.ref, 'refs/tags/foresight-sdk-v')
+    if: startsWith(github.ref, 'refs/tags/foresight-sdk-v') || github.event_name == 'workflow_dispatch'
     needs: test
     runs-on: ubuntu-latest
     steps:
@@ -43,6 +44,6 @@ jobs:
           registry-url: 'https://registry.npmjs.org'
       - run: pip install build twine
       - run: cd packages/foresight-python && python -m build
-      - run: twine upload packages/foresight-python/dist/* -u __token__ -p ${{ secrets.PYPI_TOKEN }}
-      - run: cd packages/foresight-js && npm publish --access public
+      - run: twine upload --skip-existing packages/foresight-python/dist/* -u __token__ -p ${{ secrets.PYPI_TOKEN }}
+      - run: cd packages/foresight-js && npm view @mastyf_ai/foresight@$(node -p "require('./package.json').version") version >/dev/null 2>&1 || npm publish --access public
         env: { NODE_AUTH_TOKEN: '${{ secrets.NPM_TOKEN }}' }
