@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mastyf-foresight"
+version = "0.1.0"
+description = "Client for Mastyf Foresight-L, a pre-execution action judge for AI agents: allow, hold or block each tool call before it runs."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Mastyf" }]
+keywords = ["ai-agents", "guardrails", "tool-calls", "mcp", "security", "llm"]
+classifiers = ["Programming Language :: Python :: 3", "License :: OSI Approved :: MIT License", "Topic :: Security"]
+dependencies = []
+
+[project.urls]
+Homepage = "https://www.mastyf.ai/foresight"
+Source = "https://github.com/mastyf-ai/mastyf.ai/tree/main/packages/foresight-python"
+
+[tool.setuptools.packages.find]
+where = ["src"]
