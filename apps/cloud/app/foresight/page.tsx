@@ -132,7 +132,7 @@ export default async function ForesightPage() {
         </section>
 
         <section className="s-section s-section--line s-amb" id="peek" aria-labelledby="fs-peek">
-          <Ambient media="amb-code" />
+          <Ambient media="fs-feed-a" />
           <div className="s-wrap">
             <header className="s-head s-rise">
               <p className="kicker">Sneak peek · Foresight-L</p>
@@ -147,7 +147,7 @@ export default async function ForesightPage() {
         </section>
 
         <section className="s-section s-section--line s-amb" id="aem" aria-labelledby="fs-aem">
-          <Ambient media="amb-matrix" />
+          <Ambient media="fs-flow-a" />
           <div className="s-wrap">
             <header className="s-head s-rise">
               <p className="kicker">A new kind of model</p>
@@ -170,7 +170,7 @@ export default async function ForesightPage() {
         </section>
 
         <section className="s-section s-section--line s-amb" id="how" aria-labelledby="fs-how">
-          <Ambient media="amb-masked" />
+          <Ambient media="fs-grid-a" />
           <div className="s-wrap">
             <header className="s-head s-rise">
               <p className="kicker">How it works</p>
@@ -183,7 +183,7 @@ export default async function ForesightPage() {
         </section>
 
         <section className="s-section s-section--line s-amb" aria-labelledby="fs-build">
-          <Ambient media="amb-racks" />
+          <Ambient media="fs-lattice-a" />
           <div className="s-wrap">
             <header className="s-head s-rise">
               <p className="kicker">What’s built into Foresight-L</p>
@@ -202,7 +202,7 @@ export default async function ForesightPage() {
         </section>
 
         <section className="s-section s-section--line s-amb" id="compare" aria-labelledby="fs-cmp">
-          <Ambient media="amb-goldp" />
+          <Ambient media="fs-sep-a" />
           <div className="s-wrap">
             <header className="s-head s-rise">
               <p className="kicker">Head to head · Independent benchmarks</p>
@@ -248,7 +248,7 @@ export default async function ForesightPage() {
         </section>
 
         <section className="s-section s-section--line s-amb" id="actions" aria-labelledby="fs-act">
-          <Ambient media="amb-typing" />
+          <Ambient media="fs-feed-b" />
           <div className="s-wrap">
             <header className="s-head s-rise">
               <p className="kicker">Action-level tests · What it is built for</p>
@@ -272,7 +272,7 @@ export default async function ForesightPage() {
         </section>
 
         <section className="s-section s-section--line s-amb" id="results" aria-labelledby="fs-res">
-          <Ambient media="amb-docs" />
+          <Ambient media="fs-sep-b" />
           <div className="s-wrap">
             <header className="s-head s-rise">
               <p className="kicker">Latest release · Results by scope</p>
@@ -288,7 +288,7 @@ export default async function ForesightPage() {
         </section>
 
         <section className="s-section s-section--line s-amb" id="gaps" aria-labelledby="fs-gaps">
-          <Ambient media="amb-clock" />
+          <Ambient media="fs-grid-b" />
           <div className="s-wrap">
             <header className="s-head s-rise">
               <p className="kicker">Known gaps · In scope</p>
@@ -304,7 +304,7 @@ export default async function ForesightPage() {
         </section>
 
         <section className="s-section s-section--line s-amb" id="areas" aria-labelledby="fs-areas">
-          <Ambient media="amb-earth" />
+          <Ambient media="fs-lattice-b" />
           <div className="s-wrap">
             <header className="s-head s-rise">
               <p className="kicker">Area by area</p>
@@ -319,7 +319,7 @@ export default async function ForesightPage() {
         </section>
 
         <section className="s-section s-section--line s-amb" id="scope" aria-labelledby="fs-scope">
-          <Ambient media="amb-gold" />
+          <Ambient media="fs-flow-b" />
           <div className="s-wrap">
             <header className="s-head s-rise">
               <p className="kicker">Built for actions · An honest look at scope</p>
@@ -343,7 +343,7 @@ export default async function ForesightPage() {
         </section>
 
         <section className="fsn-wl s-amb" id="waitlist" aria-labelledby="fs-wl">
-          <Ambient media="amb-office" />
+          <Ambient media="fs-receipts-b" />
           <div className="s-wrap fsn-wl__inner">
             <div className="s-rise">
               <p className="kicker">Foresight-L · Pilots</p>
@@ -358,7 +358,7 @@ export default async function ForesightPage() {
           </div>
         </section>
         <section className="s-section s-section--line s-amb" id="research" aria-labelledby="fs-live">
-          <Ambient media="amb-support" />
+          <Ambient media="fs-feed-c" />
           <div className="s-wrap">
             <header className="s-head s-rise">
               <p className="kicker">Use it today</p>
@@ -395,7 +395,7 @@ export default async function ForesightPage() {
         </section>
 
         <section className="s-section s-section--line s-amb" aria-labelledby="fs-receipts">
-          <Ambient media="amb-login" />
+          <Ambient media="fs-receipts-a" />
           <div className="s-wrap">
             <header className="s-head s-rise">
               <p className="kicker">Audit trail</p>
@@ -410,7 +410,7 @@ export default async function ForesightPage() {
         </section>
 
         <section className="s-section s-section--line s-amb" aria-labelledby="fs-limits">
-          <Ambient media="amb-ink" />
+          <Ambient media="fs-lattice-c" />
           <div className="s-wrap">
             <header className="s-head s-rise">
               <p className="kicker">Honest by design</p>
