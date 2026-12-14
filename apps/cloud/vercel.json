@@ -2,6 +2,13 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
   "crons": [
-    { "path": "/api/v1/cron/certified-rescan", "schedule": "30 20 * * *" }
+    {
+      "path": "/api/v1/cron/certified-rescan",
+      "schedule": "30 20 * * *"
+    },
+    {
+      "path": "/api/v1/cron/foresight-sync",
+      "schedule": "15 21 * * *"
+    }
   ]
 }

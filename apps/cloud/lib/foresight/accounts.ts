@@ -53,14 +53,40 @@ export function betterForesightPlan(a: ForesightPlan | null, b: ForesightPlan | 
   return PLAN_QUOTA[b] > PLAN_QUOTA[a] ? b : a;
 }
 
-/** A workspace's Foresight-L plan: the better of its workspace licence's and any running standalone API plan. */
-export async function foresightPlanForOrg(orgId: string): Promise<ForesightPlan | null> {
-  const { workspaceTier } = await import('@/lib/billing/workspace-tier');
+export type ForesightEntitlement = { plan: ForesightPlan | null; paidUntil: Date | null };
+
+/**
+ * What an owner has paid for: the plan and the date it is paid through (null = no end date, e.g. an Enterprise contract).
+ * A workspace gets the better of its licence's plan and any running standalone API plan. A Shield buyer without a
+ * workspace ("customer:<id>") gets Developer Pro's allowance until their licence key's end date.
+ */
+export async function foresightEntitlement(ownerId: string): Promise<ForesightEntitlement> {
+  if (ownerId.startsWith('customer:')) {
+    const [e] = rowsOf<{ status: string; expires_at: string | Date | null }>(await getDb().execute(sql`
+      SELECT status, expires_at FROM commercial_entitlements WHERE customer_id = ${ownerId.slice('customer:'.length)}
+      ORDER BY expires_at DESC NULLS FIRST LIMIT 1`));
+    const until = e?.expires_at ? new Date(e.expires_at) : null;
+    const active = !!e && e.status === 'active' && (!until || until.getTime() > Date.now());
+    return active ? { plan: 'starter', paidUntil: until } : { plan: null, paidUntil: null };
+  }
   const { activeApiSubscription } = await import('./api-subscriptions');
   const { API_PLANS } = await import('@/lib/billing/foresight-api-plans');
-  const fromLicence = foresightPlanFor(await workspaceTier(orgId).catch(() => 'free'));
-  const sub = await activeApiSubscription(orgId).catch(() => null);
-  return betterForesightPlan(fromLicence, sub ? API_PLANS[sub.plan].tenantPlan : null);
+  const [lic] = rowsOf<{ tier: string; expires_at: string | Date | null }>(await getDb().execute(sql`
+    SELECT tier, expires_at FROM licenses WHERE org_id = ${ownerId} AND revoked_at IS NULL
+      AND (expires_at IS NULL OR expires_at > NOW())
+    ORDER BY activated_at DESC LIMIT 1`));
+  const fromLicence = lic ? foresightPlanFor(String(lic.tier).toLowerCase()) : null;
+  const sub = await activeApiSubscription(ownerId).catch(() => null);
+  const fromApi = sub ? API_PLANS[sub.plan].tenantPlan : null;
+  const plan = betterForesightPlan(fromLicence, fromApi);
+  if (!plan) return { plan: null, paidUntil: null };
+  const paidUntil = plan === fromApi && sub ? sub.expiresAt : lic?.expires_at ? new Date(lic.expires_at) : null;
+  return { plan, paidUntil };
+}
+
+/** A workspace's Foresight-L plan: the better of its workspace licence's and any running standalone API plan. */
+export async function foresightPlanForOrg(orgId: string): Promise<ForesightPlan | null> {
+  return (await foresightEntitlement(orgId)).plan;
 }
 
 export function foresightApiUrl(env: NodeJS.ProcessEnv = process.env): string {
@@ -177,7 +203,7 @@ export type EnsureResult =
  * owner's tier (plan change; suspended when the plan lapses). Safe to call on every request.
  */
 export async function ensureForesight(
-  owner: { ownerId: string; tier: string; name: string; plan?: ForesightPlan | null },
+  owner: { ownerId: string; tier: string; name: string; plan?: ForesightPlan | null; paidUntil?: Date | null },
   api: AdminFetch = adminFetch(),
 ): Promise<EnsureResult> {
   // `plan`, when given, already combines the workspace licence with any standalone API plan.
@@ -195,12 +221,18 @@ export async function ensureForesight(
     return { ok: false, reason: 'not-paid' };
   }
 
+  // The API stops a tenant GRACE_DAYS after this date, so a lapsed plan stops working even if nobody visits the site.
+  const paid = owner.paidUntil === undefined ? {} : { paid_until: owner.paidUntil ? Math.floor(owner.paidUntil.getTime() / 1000) : 0 };
+
   if (existing && existing.key_enc && existing.plan === plan && existing.status === 'active') {
+    if (owner.paidUntil !== undefined) {
+      await api(`/admin/v1/tenants/${encodeURIComponent(owner.ownerId)}`, { method: 'PATCH', body: paid }).catch(() => null);
+    }
     return { ok: true, account: view(existing), created: false };
   }
 
   if (existing) {
-    const r = await api(`/admin/v1/tenants/${encodeURIComponent(owner.ownerId)}`, { method: 'PATCH', body: { plan, status: 'active' } });
+    const r = await api(`/admin/v1/tenants/${encodeURIComponent(owner.ownerId)}`, { method: 'PATCH', body: { plan, status: 'active', ...paid } });
     if (r.status === 200) {
       await getDb().execute(sql`UPDATE foresight_accounts SET plan = ${plan}, status = 'active', updated_at = NOW() WHERE owner_id = ${owner.ownerId}`);
       if (existing.key_enc) return { ok: true, account: view((await row(owner.ownerId))!), created: false };
@@ -209,7 +241,7 @@ export async function ensureForesight(
     if (r.status !== 404) return { ok: false, reason: 'api-error', detail: `PATCH ${r.status}` };
   }
 
-  const r = await api('/admin/v1/tenants', { body: { external_id: owner.ownerId, name: owner.name.slice(0, 200) || owner.ownerId, plan } });
+  const r = await api('/admin/v1/tenants', { body: { external_id: owner.ownerId, name: owner.name.slice(0, 200) || owner.ownerId, plan, ...paid } });
   if (r.status !== 200) return { ok: false, reason: 'api-error', detail: `POST ${r.status}` };
   const t = r.body as TenantView;
   if (t.key) {
@@ -258,11 +290,40 @@ export async function syncForesightForOrg(orgId: string): Promise<void> {
   try {
     const { workspaceTier } = await import('@/lib/billing/workspace-tier');
     const tier = await workspaceTier(orgId);
-    const plan = await foresightPlanForOrg(orgId);
+    const { plan, paidUntil } = await foresightEntitlement(orgId);
     const [org] = rowsOf<{ name: string }>(await getDb().execute(sql`SELECT name FROM organizations WHERE id = ${orgId}`));
-    const r = await ensureForesight({ ownerId: orgId, tier, name: org?.name ?? orgId, plan });
+    const r = await ensureForesight({ ownerId: orgId, tier, name: org?.name ?? orgId, plan, paidUntil });
     if (!r.ok && r.reason === 'api-error') console.error(`[foresight] could not sync workspace: ${r.detail ?? ''}`);
   } catch (err) {
     console.error('[foresight] sync failed', String(err).slice(0, 200));
   }
+}
+
+
+/**
+ * Daily safety sweep: bring every Foresight-L tenant in line with what its owner has paid for (plan, paid-through
+ * date, or suspension), so a lapsed plan stops even if nobody visits the site. The website's own free shadow-verdict
+ * tenant is left alone.
+ */
+/** Same value as SERVICE_OWNER in lib/growth/foresight-shadow.ts (not imported, to avoid an import cycle). */
+export const SHADOW_SERVICE_OWNER = '__foresight_shadow_service__';
+
+export async function sweepForesightAccounts(budgetMs = 240_000): Promise<{ checked: number; failed: number }> {
+  await ensureForesightSchema();
+  const started = Date.now();
+  const owners = rowsOf<{ owner_id: string }>(await getDb().execute(sql`SELECT owner_id FROM foresight_accounts ORDER BY updated_at ASC`));
+  let checked = 0, failed = 0;
+  for (const { owner_id } of owners) {
+    if (Date.now() - started > budgetMs) break;
+    if (owner_id === SHADOW_SERVICE_OWNER) continue;   // the site's own free shadow-verdict tenant (plan "business")
+    try {
+      const { plan, paidUntil } = await foresightEntitlement(owner_id);
+      const r = await ensureForesight({ ownerId: owner_id, tier: 'free', name: owner_id, plan, paidUntil });
+      if (!r.ok && r.reason === 'api-error') failed++;
+    } catch {
+      failed++;
+    }
+    checked++;
+  }
+  return { checked, failed };
 }

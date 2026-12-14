@@ -5,7 +5,7 @@
  */
 import { NextResponse } from 'next/server';
 import { ownerForRequest } from '@/lib/activity/owner';
-import { ensureForesight, foresightApiUrl, foresightPlanForOrg, PLAN_QUOTA, revealForesightKey, SHADOW_ONLY_PLANS } from '@/lib/foresight/accounts';
+import { ensureForesight, foresightApiUrl, foresightEntitlement, PLAN_QUOTA, revealForesightKey, SHADOW_ONLY_PLANS } from '@/lib/foresight/accounts';
 import { workspaceTier } from '@/lib/billing/workspace-tier';
 
 export const dynamic = 'force-dynamic';
@@ -26,8 +26,8 @@ export async function GET(request: Request) {
       : owner.tier === 'paid' ? 'pro' : 'free';
   try {
     // A workspace's plan also counts any standalone Foresight-L API plan it bought.
-    const plan = found.role === 'workspace' || found.role === 'lead' ? await foresightPlanForOrg(owner.ownerId) : undefined;
-    const r = await ensureForesight({ ownerId: owner.ownerId, tier, name: owner.ownerId, plan });
+    const ent = await foresightEntitlement(owner.ownerId);   // plan + paid-through date; a lapsed plan is suspended
+    const r = await ensureForesight({ ownerId: owner.ownerId, tier, name: owner.ownerId, plan: ent.plan, paidUntil: ent.paidUntil });
     if (!r.ok) {
       const msg =
         r.reason === 'not-paid'

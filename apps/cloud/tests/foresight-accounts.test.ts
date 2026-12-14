@@ -101,6 +101,20 @@ describe.skipIf(!url)('Foresight-L accounts against Postgres', () => {
     expect(tenants.get(owner)!.status).toBe('active');
   });
 
+  it('sends the paid-through date on create and on every renewal, so a lapsed plan stops at the API', async () => {
+    const owner = `org-${randomUUID()}`;
+    const { api, tenants, calls } = fakeApi();
+    const until = new Date('2027-01-14T00:00:00Z');
+    await acc.ensureForesight({ ownerId: owner, tier: 'free', name: 'D', plan: 'api_growth', paidUntil: until }, api);
+    expect(tenants.get(owner)!.plan).toBe('api_growth');
+    const renewed = new Date('2027-02-13T00:00:00Z');
+    await acc.ensureForesight({ ownerId: owner, tier: 'free', name: 'D', plan: 'api_growth', paidUntil: renewed }, api);
+    expect((tenants.get(owner) as unknown as { paid_until: number }).paid_until).toBe(Math.floor(renewed.getTime() / 1000));
+    expect(calls.at(-1)).toBe(`PATCH /admin/v1/tenants/${encodeURIComponent(owner)}`);
+    await acc.ensureForesight({ ownerId: owner, tier: 'free', name: 'D', plan: null, paidUntil: null }, api);
+    expect(tenants.get(owner)!.status).toBe('suspended');
+  });
+
   it('gives a free workspace nothing and never calls the API', async () => {
     const { api } = fakeApi();
     expect(await acc.ensureForesight({ ownerId: `org-${randomUUID()}`, tier: 'free', name: 'C' }, api)).toMatchObject({ ok: false, reason: 'not-paid' });
