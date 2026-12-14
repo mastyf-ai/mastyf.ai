@@ -21,7 +21,7 @@ from dataclasses import dataclass, field
 from typing import Any, Iterable, Mapping, Optional
 
 __all__ = ["Foresight", "Decision", "ForesightError"]
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 DEFAULT_URL = "https://api.mastyf.ai"
 
 

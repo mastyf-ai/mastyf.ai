@@ -1,5 +1,5 @@
 // Mastyf Foresight-L client: ask before your agent runs a tool call. No dependencies (uses global fetch, Node 18+).
-export const VERSION = '0.1.0';
+export const VERSION = '0.1.1';
 const DEFAULT_URL = 'https://api.mastyf.ai';
 
 export class ForesightError extends Error {

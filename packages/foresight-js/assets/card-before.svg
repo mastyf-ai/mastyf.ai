@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="230" viewBox="0 0 400 230" role="img" aria-label="Decides before it runs">
+<style>.h { font: 600 20px 'Inter','Segoe UI',Helvetica,Arial,sans-serif; fill: #f7f7f3; } .p { font: 14.5px 'Inter','Segoe UI',Helvetica,Arial,sans-serif; fill: #b9b3aa; }</style>
+<rect x="1" y="1" width="398" height="228" rx="18" fill="#121214" stroke="#2a2826"/>
+<g transform="translate(20,18)"><circle cx="44" cy="44" r="22" fill="none" stroke="#c4ab70" stroke-width="2"/><line x1="44" y1="44" x2="44" y2="28" stroke="#c4ab70" stroke-width="2.5" stroke-linecap="round"><animateTransform attributeName="transform" type="rotate" from="0 44 44" to="360 44 44" dur="4s" repeatCount="indefinite"/></line><circle cx="44" cy="44" r="3" fill="#c4ab70"/></g>
+<text x="28" y="122" class="h">Decides before it runs</text>
+<text x="28" y="154" class="p">Scores the action the moment it is</text><text x="28" y="176" class="p">proposed: a real forecast of its effect,</text><text x="28" y="198" class="p">not a log of what already happened.</text>
+</svg>

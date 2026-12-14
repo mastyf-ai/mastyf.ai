@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="230" viewBox="0 0 400 230" role="img" aria-label="Signed, chained receipts">
+<style>.h { font: 600 20px 'Inter','Segoe UI',Helvetica,Arial,sans-serif; fill: #f7f7f3; } .p { font: 14.5px 'Inter','Segoe UI',Helvetica,Arial,sans-serif; fill: #b9b3aa; }</style>
+<rect x="1" y="1" width="398" height="228" rx="18" fill="#121214" stroke="#2a2826"/>
+<g transform="translate(20,18)"><rect x="18" y="34" width="18" height="20" rx="4" fill="none" stroke="#c4ab70" stroke-width="2"><animate attributeName="stroke-opacity" values=".3;1;.3" dur="2.4s" begin="0.0s" repeatCount="indefinite"/></rect><rect x="38" y="34" width="18" height="20" rx="4" fill="none" stroke="#c4ab70" stroke-width="2"><animate attributeName="stroke-opacity" values=".3;1;.3" dur="2.4s" begin="0.4s" repeatCount="indefinite"/></rect><rect x="58" y="34" width="18" height="20" rx="4" fill="none" stroke="#c4ab70" stroke-width="2"><animate attributeName="stroke-opacity" values=".3;1;.3" dur="2.4s" begin="0.8s" repeatCount="indefinite"/></rect></g>
+<text x="28" y="122" class="h">Signed, chained receipts</text>
+<text x="28" y="154" class="p">Every decision is signed (Ed25519) and</text><text x="28" y="176" class="p">hash-chained, so your audit trail</text><text x="28" y="198" class="p">cannot be quietly edited.</text>
+</svg>

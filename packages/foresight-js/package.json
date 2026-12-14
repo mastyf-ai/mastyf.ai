@@ -1,6 +1,6 @@
 {
   "name": "@mastyf_ai/foresight",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Client for Mastyf Foresight-L, a pre-execution action judge for AI agents: allow, hold or block each tool call before it runs.",
   "type": "module",
   "main": "index.js",
@@ -8,7 +8,8 @@
   "files": [
     "index.js",
     "index.d.ts",
-    "README.md"
+    "README.md",
+    "assets/*.svg"
   ],
   "engines": {
     "node": ">=18"
