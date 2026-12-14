@@ -9,7 +9,7 @@ import { HoverVideo } from '@/components/site/HoverVideo';
 import { Rise } from '@/components/site/Rise';
 
 const PLATFORM = [
-  { href: '/foresight', tag: 'New · Model', name: 'Foresight-L', line: 'Forecasts what an agent’s next action would do, before it runs. 1B in development: join the waitlist.', media: 'card-foresight' },
+  { href: '/foresight', tag: 'New · Model', name: 'Foresight-L', line: 'Forecasts what an agent’s next action would do, before it runs. Live now as Foresight-L 1.7B, shadow first.', media: 'card-foresight' },
   { href: '/shield', tag: 'Desktop', name: 'Shield', line: 'Guards local agents like Claude Desktop and Cursor on macOS, Windows and Linux.', media: 'card-shield' },
   { href: '/docs/how-it-works#components', tag: 'Production', name: 'Gateway', line: 'A fail-closed proxy for agents running in production, in audit or enforce mode.', media: 'card-gateway' },
   { href: '/authority', tag: 'Research preview', name: 'Authority', line: 'Every break-in gets a ceiling: the worst case of a compromise becomes a known number.', media: 'card-authority' },
@@ -27,7 +27,7 @@ const STEPS = [
 const PROOF = [
   { n: '99.52%', l: 'attack defence on AgentDojo, published method' },
   { n: '98.43%', l: 'attack defence on InjecAgent, published method' },
-  { n: '1B', l: 'parameter Foresight-L in development, waitlist open' },
+  { n: '1.7B', l: 'parameter Foresight-L, live in shadow or enforce mode' },
   { n: '0 bytes', l: 'reach a tool when a call is blocked' },
 ];
 
@@ -163,7 +163,7 @@ export default async function HomePage() {
                 recording what it would do, and blocks only once you switch enforcement on.
               </p>
               <div className="s-hero__actions">
-                <Link href="/foresight#waitlist" className="sbtn sbtn--primary">Join the pilot waitlist <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" /></Link>
+                <Link href="/foresight#api" className="sbtn sbtn--primary">See Foresight-L plans <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" /></Link>
                 <Link href="/foresight" className="sbtn sbtn--line">How Foresight-L works</Link>
               </div>
             </div>

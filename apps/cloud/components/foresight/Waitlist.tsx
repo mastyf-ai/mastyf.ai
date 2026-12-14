@@ -6,7 +6,7 @@ import { PILOT_CONTACT } from '@/lib/product-links';
 
 export const WAITLIST_SURFACES = ['Shell & code', 'Databases', 'Payments', 'Email', 'SaaS APIs', 'MCP servers', 'Cloud & identity', 'Browser'] as const;
 
-/** Foresight-L 1B early-access waitlist. Posts to /api/v1/waitlist, which emails the founder. Nothing is stored. */
+/** Foresight-L pilot request (enterprise / guided pilots). Posts to /api/v1/waitlist, which emails the founder. Nothing is stored. */
 export function Waitlist() {
   const [state, setState] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
   const [error, setError] = useState('');
@@ -32,8 +32,8 @@ export function Waitlist() {
     return (
       <div className="wl wl--sent" role="status">
         <span className="wl__tick"><Check size={26} strokeWidth={2} /></span>
-        <h3>You’re on the Foresight-L pilot waitlist.</h3>
-        <p>We’ll write when early access opens, starting with teams whose agents touch the systems you picked. No newsletters.</p>
+        <h3>We have your pilot request.</h3>
+        <p>{PILOT_CONTACT.name} will reply personally, usually within one working day, to plan a shadow-mode pilot on the systems you picked. No newsletters.</p>
       </div>
     );
   }
@@ -58,9 +58,9 @@ export function Waitlist() {
       {state === 'error' && <p className="wl__error" role="alert">{error}</p>}
       <div className="wl__foot">
         <button type="submit" className="sbtn sbtn--primary wl__submit" disabled={state === 'sending'}>
-          {state === 'sending' ? 'Joining…' : <>Join the 1B waitlist <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" /></>}
+          {state === 'sending' ? 'Sending…' : <>Request a pilot <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" /></>}
         </button>
-        <p>Only your email is required. Early access goes to the waitlist first. We never share your details.</p>
+        <p>Only your email is required. We never share your details. Want to start now instead? Pick an API plan above.</p>
       </div>
     </form>
   );

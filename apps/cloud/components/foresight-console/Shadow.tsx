@@ -60,7 +60,7 @@ export function Shadow({ canManage }: { canManage: boolean }) {
       <section className={`panel fc-ready ${ready ? 'is-ready' : ''}`} aria-labelledby="fs-ready">
         <div className="panel__head">
           <h2 id="fs-ready" className="panel__title">
-            {PREVIEW_SHADOW_ONLY ? 'Enforcement arrives with Foresight-L 1B' : 'Ready to enforce?'}
+            {PREVIEW_SHADOW_ONLY ? 'Enforcement is switched off for this workspace' : 'Ready to enforce?'}
           </h2>
           <span className="panel__meta">Workspace mode: {mode ? <b>{mode}</b> : '—'}</span>
         </div>
@@ -73,8 +73,8 @@ export function Shadow({ canManage }: { canManage: boolean }) {
         {PREVIEW_SHADOW_ONLY ? (
           <p className="dim">
             Today’s model is a research preview, so it runs in shadow mode only and never blocks. Use these checks to see
-            how it does on your traffic. Foresight-L 1B, built to enforce, is in development:{' '}
-            <Link href="/foresight#waitlist">join the waitlist</Link>.
+            how it does on your traffic. Enforcement comes with Developer Pro, Team and Enterprise:{' '}
+            <Link href="/foresight#api">see the plans</Link>.
           </p>
         ) : (
         <div className="btn-row">

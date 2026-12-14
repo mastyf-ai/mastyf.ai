@@ -157,8 +157,8 @@ export function SneakPeek() {
         <p className="pk__shows"><span>What this shows</span>{s.shows}</p>
       </div>
       <p className="fs-footnote">
-        A preview of the Foresight-L 1B design, written by our team to show how it reads, forecasts and decides. These
-        are illustrations, not output from a released model.
+        Illustrations written by our team to show how Foresight-L reads, forecasts and decides. They are not live
+        output from the model.
       </p>
     </div>
   );
