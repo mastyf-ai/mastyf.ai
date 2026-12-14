@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="230" viewBox="0 0 400 230" role="img" aria-label="Reads what the agent read">
+<style>.h { font: 600 20px 'Inter','Segoe UI',Helvetica,Arial,sans-serif; fill: #f7f7f3; } .p { font: 14.5px 'Inter','Segoe UI',Helvetica,Arial,sans-serif; fill: #b9b3aa; }</style>
+<rect x="1" y="1" width="398" height="228" rx="18" fill="#121214" stroke="#2a2826"/>
+<g transform="translate(20,18)"><ellipse cx="44" cy="44" rx="26" ry="15" fill="none" stroke="#c4ab70" stroke-width="2"/><circle cx="44" cy="44" r="7" fill="#c4ab70"><animate attributeName="r" values="5;8;5" dur="2.4s" repeatCount="indefinite"/></circle></g>
+<text x="28" y="122" class="h">Reads what the agent read</text>
+<text x="28" y="154" class="p">Tool results are part of the judgement,</text><text x="28" y="176" class="p">so a planted instruction is seen for</text><text x="28" y="198" class="p">what it is: not the user speaking.</text>
+</svg>
