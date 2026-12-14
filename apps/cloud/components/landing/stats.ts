@@ -337,7 +337,7 @@ export const PRICING_TIERS = [
   {
     id: 'team',
     audience: 'Teams building or shipping AI agents',
-    highlights: ['Everything in Developer Pro for up to 10 people', 'Foresight-L 1.7B: 1,000,000 decisions a month, shadow or enforce', 'Up to 15 protected agent environments', 'Shared policies and roles in the cloud Control Plane', 'Swarm attack tests in CI before every release', 'Signed audit logs kept 90 days, SIEM export, priority support'],
+    highlights: ['Everything in Developer Pro for up to 10 people', 'Foresight-L 1.7B: 250,000 decisions a month, shadow or enforce', 'Up to 15 protected agent environments', 'Shared policies and roles in the cloud Control Plane', 'Swarm attack tests in CI before every release', 'Signed audit logs kept 90 days, SIEM export, priority support'],
     shortCta: 'Buy',
     name: 'Team',
     price: formatPlanPrice('team'),
@@ -347,7 +347,7 @@ export const PRICING_TIERS = [
       'Up to 10 people in one workspace, one device each',
       'Up to 15 protected agent environments',
       PROTOCOL_X_CHECKS,
-      'Foresight-L 1.7B: 1,000,000 decisions a month, shadow or enforce',
+      'Foresight-L 1.7B: 250,000 decisions a month, shadow or enforce',
       'Compliance evidence pack for every machine: EU AI Act, DPDP, RBI FREE-AI, CERT-In, SOC 2',
       'Cloud Control Plane with team RBAC',
       'Mastyf Swarm CI/CD automated regression runner',

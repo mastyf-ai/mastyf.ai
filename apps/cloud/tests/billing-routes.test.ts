@@ -148,6 +148,22 @@ describe('POST /api/billing/create-order', () => {
     expect(developerOfferFor).not.toHaveBeenCalled();
   });
 
+  it('sells a standalone Foresight-L API plan at its server-side price, without touching the licence', async () => {
+    const sent = stubRazorpay();
+    const res = await createOrder(post({ plan: 'fapi_growth', period: 'yearly', amount: 1 }));
+    expect(res.status).toBe(200);
+    expect(sent().amount).toBe(7_999_000);
+    expect(recordOrder).toHaveBeenCalledWith(expect.objectContaining({ orgId: 'org-1', plan: 'fapi_growth:yearly', amount: 7_999_000 }));
+    expect(currentLicense).not.toHaveBeenCalled();   // an API plan never competes with the Shield licence
+    expect(developerOfferFor).not.toHaveBeenCalled();
+  });
+
+  it('only lets workspace owners and admins buy an API plan', async () => {
+    getUserOrg.mockResolvedValue({ org: { id: 'org-1' }, membership: { role: 'member' } });
+    stubRazorpay();
+    expect((await createOrder(post({ plan: 'fapi_starter' }))).status).toBe(403);
+  });
+
   it('is 400 for a billing period it does not sell', async () => {
     expect((await createOrder(post({ plan: 'developer', period: 'weekly' }))).status).toBe(400);
   });

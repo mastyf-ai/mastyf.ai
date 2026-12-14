@@ -5,7 +5,7 @@ import { redirect } from 'next/navigation';
 import { safeAuth } from '@/lib/safe-auth';
 import { getUserOrg } from '@/lib/org-context';
 import { userCanManageOrg } from '@/lib/org-rbac';
-import { ensureForesight, revealForesightKey, rotateForesightKey } from '@/lib/foresight/accounts';
+import { ensureForesight, revealForesightKey, rotateForesightKey , foresightPlanForOrg} from '@/lib/foresight/accounts';
 import { workspaceTier } from '@/lib/billing/workspace-tier';
 
 async function managedOrg() {
@@ -21,7 +21,7 @@ export type KeyResult = { key: string } | { error: string };
 /** The workspace's Foresight-L key in clear, for an admin who asked to see it. */
 export async function revealKeyAction(): Promise<KeyResult> {
   const org = await managedOrg();
-  const r = await ensureForesight({ ownerId: org.id, tier: await workspaceTier(org.id), name: org.name });
+  const r = await ensureForesight({ ownerId: org.id, tier: await workspaceTier(org.id), name: org.name, plan: await foresightPlanForOrg(org.id) });
   if (!r.ok) return { error: r.reason === 'not-paid' ? 'Foresight-L comes with the paid plans.' : 'Foresight-L could not be reached. Try again in a minute.' };
   const key = await revealForesightKey(org.id);
   return key ? { key } : { error: 'No key on file. Create a new one.' };

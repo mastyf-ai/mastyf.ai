@@ -4,19 +4,18 @@ import { requireDashboard } from '@/lib/dashboard-data';
 import { workspaceTier } from '@/lib/billing/workspace-tier';
 import { userCanManageOrg } from '@/lib/org-rbac';
 import { formatCount } from '@/lib/format';
-import { foresightAccount, foresightApiUrl, foresightConfigured, foresightPlanFor, foresightUsage, PLAN_QUOTA } from '@/lib/foresight/accounts';
+import { foresightAccount, foresightApiUrl, foresightConfigured, foresightPlanFor, foresightUsage, PLAN_QUOTA, foresightPlanForOrg } from '@/lib/foresight/accounts';
 import { ForesightKey } from '@/components/dashboard/ForesightKey';
 
 export const dynamic = 'force-dynamic';
 
-const PLAN_LABEL: Record<string, string> = { starter: 'Developer Pro', developer: 'Developer', team: 'Team', business: 'Business', enterprise: 'Enterprise', trial: 'Trial' };
+const PLAN_LABEL: Record<string, string> = { starter: 'Developer Pro', developer: 'Developer', team: 'Team', business: 'Business', enterprise: 'Enterprise', trial: 'Trial', api_starter: 'API Starter', api_growth: 'API Growth', api_scale: 'API Scale' };
 
 /** Foresight-L setup for this workspace: plan, usage, key, and how to switch it on. */
 export default async function ForesightSetupPage() {
   const { ctx } = await requireDashboard();
   const orgId = ctx.org.id;
-  const tier = await workspaceTier(orgId).catch(() => 'free');
-  const plan = foresightPlanFor(tier);
+  const plan = await foresightPlanForOrg(orgId);
   const [account, usage] = await Promise.all([foresightAccount(orgId).catch(() => null), foresightUsage(orgId).catch(() => null)]);
   const canManage = userCanManageOrg(ctx.membership);
   const quota = plan ? PLAN_QUOTA[plan] : null;
@@ -29,7 +28,7 @@ export default async function ForesightSetupPage() {
           <section className="panel">
             <div className="empty">
               <strong>Included in the paid plans</strong>
-              Developer Pro includes 5,000 Foresight-L 1.7B decisions a month and Team 1,000,000. It starts in
+              Developer Pro includes 5,000 Foresight-L 1.7B decisions a month, Team 250,000, and the standalone API plans 20,000 to 2,000,000. It starts in
               shadow mode, showing what it would do, and blocks only after a workspace admin switches enforcement on. Your key appears here as soon as the workspace is on a paid plan, and the Shield app picks it up
               by itself.
               <p className="shadow-cta">
@@ -73,12 +72,12 @@ export default async function ForesightSetupPage() {
             {usage && quota && quota < 1e12 && usage.used >= quota ? (
               <p className="notice notice--warn">
                 This month&apos;s {formatCount(quota)} decisions are used up. Calls continue with Mastyf&apos;s local checks
-                only until next month. <Link href="/pricing">Team</Link> includes 1,000,000 a month.
+                only until next month. <Link href="/foresight#api">The API plans</Link> include up to 2,000,000 a month.
               </p>
             ) : usage && quota && quota < 1e12 && usage.used >= quota * 0.8 ? (
               <p className="notice">
                 {Math.round((usage.used / quota) * 100)}% of this month&apos;s {formatCount(quota)} decisions used. When they
-                run out, calls continue with Mastyf&apos;s local checks only. <Link href="/pricing">Team</Link> includes 1,000,000.
+                run out, calls continue with Mastyf&apos;s local checks only. <Link href="/foresight#api">The API plans</Link> include up to 2,000,000.
               </p>
             ) : null}
 

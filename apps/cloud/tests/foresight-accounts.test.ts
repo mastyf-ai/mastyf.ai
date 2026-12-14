@@ -14,7 +14,7 @@ describe('Foresight-L plans and keys', () => {
     expect(PLAN_QUOTA.starter).toBe(5_000);
     expect(SHADOW_ONLY_PLANS.has('starter')).toBe(false); // Developer Pro can block
     expect(SHADOW_ONLY_PLANS.has('team')).toBe(false);
-    expect(PLAN_QUOTA.team).toBe(1_000_000);
+    expect(PLAN_QUOTA.team).toBe(250_000); // lowered from 1,000,000 on 14 Dec 2026 (standalone API plans launched)
   });
   it('stores keys encrypted and refuses a tampered or foreign one', () => {
     const env = { FORESIGHT_KEY_SECRET: 's3cret' } as unknown as NodeJS.ProcessEnv;

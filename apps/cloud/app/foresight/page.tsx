@@ -15,6 +15,7 @@ import { ActionEffect } from '@/components/foresight/ActionEffect';
 import { ScopeCheck } from '@/components/foresight/ScopeCheck';
 import { ScopeResults } from '@/components/foresight/ScopeResults';
 import { GapCards } from '@/components/foresight/GapCards';
+import { ApiPlans } from '@/components/foresight/ApiPlans';
 import { PublishedResults } from '@/components/foresight/PublishedResults';
 import { ACTION_TESTS } from '@/components/foresight/bench-data';
 import './foresight.css';
@@ -122,7 +123,7 @@ export default async function ForesightPage() {
             </p>
             <div className="s-hero__actions">
               <a href="#compare" className="sbtn sbtn--primary">See how it compares <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" /></a>
-              <a href="#waitlist" className="sbtn sbtn--ghost">Join the pilot waitlist</a>
+              <a href="#api" className="sbtn sbtn--ghost">Get the API</a>
             </div>
             <div className="s-hero__meta">
               {STATUS.map((s) => <div key={s.l}><strong>{s.n}</strong><span>{s.l}</span></div>)}
@@ -339,6 +340,21 @@ export default async function ForesightPage() {
                 ))}
               </ul>
             </div>
+          </div>
+        </section>
+
+        <section className="s-section s-section--line s-amb" id="api" aria-labelledby="fs-api">
+          <Ambient media="fs-grid-a" />
+          <div className="s-wrap">
+            <header className="s-head s-rise">
+              <p className="kicker">Foresight-L API · Standalone</p>
+              <h2 id="fs-api">A pre-execution action judge for your agents. Shadow first.</h2>
+              <p>
+                Foresight-L on its own, for any agent stack: it sees each action before it runs and allows, holds or blocks it.
+                Strongest for coding agents, MCP tool calls and instructions planted in what the agent reads.
+              </p>
+            </header>
+            <div className="s-rise"><ApiPlans signedIn={!!session} /></div>
           </div>
         </section>
 

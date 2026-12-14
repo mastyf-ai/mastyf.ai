@@ -5,7 +5,7 @@
  */
 import { NextResponse } from 'next/server';
 import { ownerForRequest } from '@/lib/activity/owner';
-import { ensureForesight, foresightApiUrl, PLAN_QUOTA, revealForesightKey, SHADOW_ONLY_PLANS } from '@/lib/foresight/accounts';
+import { ensureForesight, foresightApiUrl, foresightPlanForOrg, PLAN_QUOTA, revealForesightKey, SHADOW_ONLY_PLANS } from '@/lib/foresight/accounts';
 import { workspaceTier } from '@/lib/billing/workspace-tier';
 
 export const dynamic = 'force-dynamic';
@@ -25,11 +25,13 @@ export async function GET(request: Request) {
       ? await workspaceTier(owner.ownerId).catch(() => 'free')
       : owner.tier === 'paid' ? 'pro' : 'free';
   try {
-    const r = await ensureForesight({ ownerId: owner.ownerId, tier, name: owner.ownerId });
+    // A workspace's plan also counts any standalone Foresight-L API plan it bought.
+    const plan = found.role === 'workspace' || found.role === 'lead' ? await foresightPlanForOrg(owner.ownerId) : undefined;
+    const r = await ensureForesight({ ownerId: owner.ownerId, tier, name: owner.ownerId, plan });
     if (!r.ok) {
       const msg =
         r.reason === 'not-paid'
-          ? 'Foresight-L comes with the paid plans. See https://www.mastyf.ai/pricing'
+          ? 'Foresight-L comes with Developer Pro, Team, Enterprise and the Foresight-L API plans. See https://www.mastyf.ai/foresight#api'
           : r.reason === 'not-configured'
             ? 'Foresight-L keys are not available from this deployment yet.'
             : 'Foresight-L could not be reached. Try again in a minute.';
