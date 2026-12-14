@@ -32,7 +32,7 @@ export function Waitlist() {
     return (
       <div className="wl wl--sent" role="status">
         <span className="wl__tick"><Check size={26} strokeWidth={2} /></span>
-        <h3>You’re on the Foresight-L 1B waitlist.</h3>
+        <h3>You’re on the Foresight-L pilot waitlist.</h3>
         <p>We’ll write when early access opens, starting with teams whose agents touch the systems you picked. No newsletters.</p>
       </div>
     );
