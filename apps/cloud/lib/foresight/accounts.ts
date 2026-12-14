@@ -11,11 +11,11 @@ import { rowsOf } from '@/lib/dashboard-shared';
 import { ensureForesightSchema } from './schema';
 import { recordFunnel } from '@/lib/growth/funnel';
 
-export type ForesightPlan = 'starter' | 'team' | 'business' | 'enterprise';
+export type ForesightPlan = 'starter' | 'team' | 'business' | 'enterprise' | 'api_starter' | 'api_growth' | 'api_scale';
 
 /**
  * Workspace tier → Foresight-L API plan. Developer Pro gets "starter": 5,000 decisions a month; Team
- * 1,000,000; Enterprise unlimited. Every paid plan can block (enforce mode). Free: none.
+ * 250,000 (1,000,000 before 14 Dec 2026); the standalone API plans 20,000 / 250,000 / 2,000,000; Enterprise unlimited. Every paid plan can block (enforce mode). Free: none.
  */
 export function foresightPlanFor(tier: string | null | undefined): ForesightPlan | null {
   switch ((tier ?? '').toLowerCase()) {
@@ -38,10 +38,30 @@ export const SHADOW_ONLY_PLANS: ReadonlySet<string> = new Set();
 export const PLAN_QUOTA: Record<ForesightPlan | 'trial', number> = {
   trial: 10_000,
   starter: 5_000,
-  team: 1_000_000,
+  team: 250_000,
   business: 10_000_000,
   enterprise: 1_000_000_000_000,
+  api_starter: 20_000,
+  api_growth: 250_000,
+  api_scale: 2_000_000,
 };
+
+/** The plan with the larger monthly allowance (a workspace can hold a licence and an API plan at once). */
+export function betterForesightPlan(a: ForesightPlan | null, b: ForesightPlan | null): ForesightPlan | null {
+  if (!a) return b;
+  if (!b) return a;
+  return PLAN_QUOTA[b] > PLAN_QUOTA[a] ? b : a;
+}
+
+/** A workspace's Foresight-L plan: the better of its workspace licence's and any running standalone API plan. */
+export async function foresightPlanForOrg(orgId: string): Promise<ForesightPlan | null> {
+  const { workspaceTier } = await import('@/lib/billing/workspace-tier');
+  const { activeApiSubscription } = await import('./api-subscriptions');
+  const { API_PLANS } = await import('@/lib/billing/foresight-api-plans');
+  const fromLicence = foresightPlanFor(await workspaceTier(orgId).catch(() => 'free'));
+  const sub = await activeApiSubscription(orgId).catch(() => null);
+  return betterForesightPlan(fromLicence, sub ? API_PLANS[sub.plan].tenantPlan : null);
+}
 
 export function foresightApiUrl(env: NodeJS.ProcessEnv = process.env): string {
   return (env.FORESIGHT_API_URL?.trim() || 'https://api.mastyf.ai').replace(/\/+$/, '');
@@ -157,10 +177,11 @@ export type EnsureResult =
  * owner's tier (plan change; suspended when the plan lapses). Safe to call on every request.
  */
 export async function ensureForesight(
-  owner: { ownerId: string; tier: string; name: string },
+  owner: { ownerId: string; tier: string; name: string; plan?: ForesightPlan | null },
   api: AdminFetch = adminFetch(),
 ): Promise<EnsureResult> {
-  const plan = foresightPlanFor(owner.tier);
+  // `plan`, when given, already combines the workspace licence with any standalone API plan.
+  const plan = owner.plan !== undefined ? owner.plan : foresightPlanFor(owner.tier);
   const existing = await row(owner.ownerId);
   if (!foresightConfigured()) return { ok: false, reason: 'not-configured' };
 
@@ -237,8 +258,9 @@ export async function syncForesightForOrg(orgId: string): Promise<void> {
   try {
     const { workspaceTier } = await import('@/lib/billing/workspace-tier');
     const tier = await workspaceTier(orgId);
+    const plan = await foresightPlanForOrg(orgId);
     const [org] = rowsOf<{ name: string }>(await getDb().execute(sql`SELECT name FROM organizations WHERE id = ${orgId}`));
-    const r = await ensureForesight({ ownerId: orgId, tier, name: org?.name ?? orgId });
+    const r = await ensureForesight({ ownerId: orgId, tier, name: org?.name ?? orgId, plan });
     if (!r.ok && r.reason === 'api-error') console.error(`[foresight] could not sync workspace: ${r.detail ?? ''}`);
   } catch (err) {
     console.error('[foresight] sync failed', String(err).slice(0, 200));

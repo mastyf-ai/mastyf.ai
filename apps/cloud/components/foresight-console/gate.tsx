@@ -33,7 +33,7 @@ function Upsell() {
     <section className="panel">
       <div className="empty">
         <strong>Included in the paid plans</strong>
-        Developer Pro includes 5,000 Foresight-L 1.7B decisions a month and Team 1,000,000, starting in shadow mode with enforcement one switch away, with this console: a live feed of
+        Developer Pro includes 5,000 Foresight-L 1.7B decisions a month, Team 250,000 and the standalone API plans up to 2,000,000, starting in shadow mode with enforcement one switch away, with this console: a live feed of
         every decision and why, session timelines, a shadow-mode report, signed receipts you can verify, your own rules and a playground.
         <p className="shadow-cta">
           <Link href="/pricing" className="btn btn-primary">

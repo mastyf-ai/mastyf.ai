@@ -16,6 +16,8 @@ import {
   type Purchase,
 } from './plans';
 import { extendSeatsTo } from './workspace-seats';
+import { parseApiPurchase } from './foresight-api-plans';
+import { grantApiSubscription } from '../foresight/api-subscriptions';
 
 /**
  * Turning a paid Razorpay order into access. Called from the checkout's verify step and from
@@ -152,6 +154,11 @@ export async function fulfillOrder(orderId: string, paymentId: string): Promise<
     if (!order) {
       const existing = await tx.query.razorpayOrders.findFirst({ where: eq(razorpayOrders.id, orderId) });
       return existing ? { status: 'already_paid', order: existing } : { status: 'unknown_order' };
+    }
+    const apiPurchase = parseApiPurchase(order.plan);
+    if (apiPurchase) {   // a standalone Foresight-L API plan: an API subscription, never a Shield licence
+      const expiresAt = await grantApiSubscription(tx, order.orgId, apiPurchase.plan, apiPurchase.period);
+      return { status: 'paid', order, expiresAt, licenseKey: null, offerEnded: false, days: PERIOD_DAYS[apiPurchase.period] };
     }
     const purchase = parsePurchase(order.plan);
     if (!purchase) throw new Error(`Order ${order.id} names an unknown plan: ${order.plan}`);
