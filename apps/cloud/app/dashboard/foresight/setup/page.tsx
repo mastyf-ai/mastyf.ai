@@ -29,8 +29,8 @@ export default async function ForesightSetupPage() {
           <section className="panel">
             <div className="empty">
               <strong>Included in the paid plans</strong>
-              Developer Pro includes 5,000 research-preview verdicts a month and Team 1,000,000. The preview runs in
-              shadow mode only: it shows what it would do and never blocks. Your key appears here as soon as the workspace is on a paid plan, and the Shield app picks it up
+              Developer Pro includes 5,000 Foresight-L 1.7B decisions a month and Team 1,000,000. It starts in
+              shadow mode, showing what it would do, and blocks only after a workspace admin switches enforcement on. Your key appears here as soon as the workspace is on a paid plan, and the Shield app picks it up
               by itself.
               <p className="shadow-cta">
                 <Link href="/pricing" className="btn btn-primary">
@@ -101,7 +101,8 @@ export default async function ForesightSetupPage() {
               <ul className="fs-steps">
                 <li>
                   <b>Mastyf Shield:</b> open Shield → Foresight-L and choose <i>Use my plan&apos;s key</i>. Start in shadow mode
-                  (it logs verdicts and never blocks), then switch to enforce.
+                  (it logs verdicts and never blocks). To block, a workspace admin first switches enforcement on under
+                  Foresight-L → Shadow report; until then every call stays in shadow mode, whatever Shield asks for.
                 </li>
                 <li>
                   <b>Open-source CLI:</b> <code>mastyf-ai foresight connect</code> on a machine linked with <code>mastyf-ai login</code>,

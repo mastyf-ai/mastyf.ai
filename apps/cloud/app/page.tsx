@@ -154,13 +154,13 @@ export default async function HomePage() {
               <BgVideo src="/media/foresight-screens.mp4" poster="/media/foresight-screens.jpg" />
             </div>
             <div className="s-rise">
-              <p className="kicker">Mastyf Foresight-L 1.7B · Research preview</p>
+              <p className="kicker">Mastyf Foresight-L 1.7B · Shadow or enforce</p>
               <h2 id="fl-title">See the consequence before your agent acts.</h2>
               <p className="home-copy">
                 Our action model, trained by us on what agent actions actually do, on an open pretrained base. It forecasts what a tool
                 call would change, where data or money would go and who would gain access, then allows, holds or blocks it
-                before it runs. Foresight-L 1.7B runs today as a research preview in Developer Pro, Team and Enterprise,
-                in shadow mode: it records what it would do and blocks nothing.
+                before it runs. Foresight-L 1.7B comes with Developer Pro, Team and Enterprise. It starts in shadow mode,
+                recording what it would do, and blocks only once you switch enforcement on.
               </p>
               <div className="s-hero__actions">
                 <Link href="/foresight#waitlist" className="sbtn sbtn--primary">Join the pilot waitlist <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" /></Link>

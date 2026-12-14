@@ -6,8 +6,8 @@ import { shadowReport } from '@/lib/foresight/console/analytics';
 import { api, BarList, ErrorNote, fmt, Live, pct, Tile, usePoll, VerdictBadge, when } from './kit';
 import { useReceipts } from './useReceipts';
 
-/** Foresight-L runs as a research preview: every key is shadow-only until Foresight-L 1B is released. */
-const PREVIEW_SHADOW_ONLY = true;
+/** From 14 Dec 2026 Developer Pro, Team and Enterprise can enforce; each workspace switches it on itself. */
+const PREVIEW_SHADOW_ONLY = false;
 
 export function Shadow({ canManage }: { canManage: boolean }) {
   const { receipts, error, updated, loaded } = useReceipts(5000, 10000);
@@ -23,9 +23,10 @@ export function Shadow({ canManage }: { canManage: boolean }) {
   async function setMode(m: 'shadow' | 'enforce') {
     setMsg(null);
     try {
-      await api('policy-save', { method: 'PUT', body: { mode: m } });
+      // Enforcement is an explicit, recorded switch on the API; without it every decision stays in shadow mode.
+      await api('policy-save', { method: 'PUT', body: { mode: m, enforcement: { enabled: m === 'enforce' } } });
       await policy.reload();
-      setMsg(m === 'enforce' ? 'Enforce mode is on: harmful calls are now blocked before they run.' : 'Back in shadow mode: verdicts are logged and nothing is blocked.');
+      setMsg(m === 'enforce' ? 'Enforce mode is on: harmful calls are blocked before they run, and held calls wait for a person.' : 'Back in shadow mode: verdicts are logged and nothing is blocked.');
     } catch (e) {
       setMsg(e instanceof Error ? e.message : String(e));
     }
