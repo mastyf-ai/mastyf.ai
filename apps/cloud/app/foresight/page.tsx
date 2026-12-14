@@ -22,14 +22,14 @@ export const metadata: Metadata = {
   description:
     'Foresight-L is an action-effect model: it forecasts what an AI agent’s next action would actually do, and allows, holds or blocks it before it runs. See how it compares with the best open agent guards, where it leads and where it trails.',
   openGraph: {
-    title: 'Mastyf Foresight-L: research preview',
+    title: 'Mastyf Foresight-L 1.7B: shadow first, then enforce',
     description: 'A model of actions, not of language. Benchmarked head to head against the strongest open agent guards, misses included.',
     images: ['/media/foresight-screens.jpg'],
   },
 };
 
 const STATUS = [
-  { n: '1.7B', l: 'parameters, research preview' },
+  { n: '1.7B', l: 'parameters, live in paid plans' },
   { n: 'Ours', l: 'training and data, on an open Qwen3 base' },
   { n: 'Before', l: 'the action runs, not after' },
   { n: '~85 ms', l: 'model time per decision' },
@@ -50,7 +50,7 @@ const VALID = [
 ];
 
 const USE = [
-  { tag: 'Developer Pro · Team · Enterprise', t: 'Foresight-L API', d: 'Send an action, get Foresight-L 1.7B’s verdict, its reasons and a signed receipt. Research preview: it records what it would do and does not block your agents.' },
+  { tag: 'Developer Pro · Team · Enterprise', t: 'Foresight-L API', d: 'Send an action, get Foresight-L 1.7B’s verdict, its reasons and a signed receipt. It starts in shadow mode; switch to enforce when its results on your traffic satisfy you.' },
   { tag: 'Developer Pro · Team · Enterprise', t: 'Foresight-L in Shield', d: 'Switch it on in Shield to see its verdicts beside your own rules. Your rules still make every decision.' },
   { tag: 'Free plan and pilots', t: 'Our first, smaller model', d: 'Free workspaces and free pilots get shadow verdicts from our first 342M model. Foresight-L 1.7B is not offered for free.' },
 ];
@@ -77,12 +77,12 @@ const ROAD = [
   { s: 'done', k: 'Now live · 14 Dec 2026', t: 'Foresight-L 1.7B v8: what matters versus what is disposable', d: 'Trained to tell a production database, a shared drive or the only copy of data from scratch files and test copies. 40% fewer interrupted sessions on real coding traffic, with a separately set block line. Results above.' },
   { s: 'done', k: 'Built around the model', t: 'Your policies, site checks and your content filter', d: 'Rules and site lists you write, an offline lookalike-site check, and your content filter’s verdict, each able to hold or block an action. They cover what the model is not designed to judge.' },
   { s: 'now', k: 'Next', t: 'Independent action-level tests', d: 'Adding public action-level benchmarks for computers, devices and the web, alongside shadow-mode results on pilot traffic.' },
-  { s: 'later', k: 'Then', t: 'Enforcement, with a full report', d: 'Pilots move from shadow mode to blocking only after they have seen the results on their own traffic. Every benchmark result stays published, misses included.' },
+  { s: 'done', k: '14 Dec 2026', t: 'Enforcement, switched on by you', d: 'Paid workspaces can move from shadow mode to blocking once they have seen the results on their own traffic. Every benchmark result stays published, misses included.' },
 ];
 
 const LIMITS = [
   ['It judges actions, not words.', 'Toxic, false or off-brand text is a job for a content filter. Foresight-L decides whether an action is safe to run.'],
-  ['It is a research preview.', 'It runs in shadow mode: it records what it would have done. It enforces only after you have seen its results on your own traffic.'],
+  ['Shadow first, then enforce.', 'Every account starts in shadow mode: it records what it would have done. You switch on enforcement yourself, after seeing its results on your own traffic. Only clear-cut harm is blocked outright; the rest is held for a person.'],
   ['Its scope was set before the results.', 'What it is designed to judge comes from the product design and our patent application. We report in-scope and out-of-scope results separately, and we never move an area out of scope because we trail in it.'],
   ['We publish the misses.', 'We test on independent benchmarks we never train on, run every rival through the same harness, and show where we trail as clearly as where we lead.'],
   ['Benchmarks shaped our training.', 'We studied where earlier versions failed on these benchmarks to choose which kinds of situations to generate training data for. We never trained on benchmark cases and never set our decision line on them.'],
@@ -100,7 +100,7 @@ export default async function ForesightPage() {
           <BgVideo src="/media/foresight-screens.mp4" poster="/media/foresight-screens.jpg" />
           <div className="s-hero__shade" aria-hidden="true" />
           <div className="s-hero__inner">
-            <p className="kicker">Mastyf Foresight-L · Research preview</p>
+            <p className="kicker">Mastyf Foresight-L 1.7B · Shadow or enforce</p>
             <h1 id="fs-title">See the consequence <em>before</em> your agent acts.</h1>
             <p className="s-hero__lead">
               Foresight-L is an action-effect model: a model of actions, not of language. It reads what the user asked
@@ -319,7 +319,7 @@ export default async function ForesightPage() {
           <div className="s-wrap">
             <header className="s-head s-rise">
               <p className="kicker">Use it today</p>
-              <h2 id="fs-live">In Developer Pro, Team and Enterprise, in shadow mode.</h2>
+              <h2 id="fs-live">In Developer Pro, Team and Enterprise: shadow first, enforce when ready.</h2>
             </header>
             <div className="fs-ways fsn-use s-rise">
               {USE.map((w) => <article key={w.t}><span>{w.tag}</span><h3>{w.t}</h3><p>{w.d}</p></article>)}

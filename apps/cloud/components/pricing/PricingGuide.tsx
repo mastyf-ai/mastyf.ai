@@ -36,7 +36,7 @@ const ROWS: { name: string; what: string; href: string; cells: [Cell, Cell, Cell
   { name: 'Control Plane', what: 'Shared policies, roles, fleet view, signed audit logs', href: '/docs/how-it-works#components', cells: [false, false, true, true] },
   { name: 'Compliance evidence pack', what: 'EU AI Act, DPDP, RBI FREE-AI, CERT-In and SOC 2, provision by provision, for every machine', href: '/docs/compliance', cells: ['One machine (CLI)', 'One machine (CLI)', 'Whole workspace', 'Whole workspace'] },
   { name: 'Swarm attack tests', what: 'Recorded attacks run against your agents in CI', href: '/docs/how-it-works#components', cells: ['Community fixtures', false, true, true] },
-  { name: 'Foresight-L', what: 'Research preview: shows what it would allow, hold or block, and never blocks. Foresight-L 1B: waitlist', href: '/foresight', cells: ['200 shadow verdicts a month', '5,000 shadow verdicts a month', '1,000,000 shadow verdicts a month', '1B early access'] },
+  { name: 'Foresight-L', what: 'Forecasts what each action would do and allows, holds or blocks it. Paid plans start in shadow mode and switch to enforce when ready', href: '/foresight', cells: ['200 shadow verdicts a month (first, smaller model)', '5,000 Foresight-L 1.7B decisions a month', '1,000,000 Foresight-L 1.7B decisions a month', 'Unlimited, dedicated GPU'] },
   { name: 'Authority', what: 'Caps the damage any compromised account or agent can do', href: '/authority', cells: ['Open source', false, false, true] },
   { name: 'Private deployment', what: 'In your own cloud account or on-premises', href: '/pilot?interest=enterprise#contact', cells: [true, false, false, true] },
 ];
@@ -80,9 +80,9 @@ export function ForesightOffers() {
       cta: 'Start a free pilot', href: '/pilot?interest=pilot#contact', featured: true,
     },
     {
-      tag: 'Research preview', name: 'Foresight-L API', price: 'Shadow mode only', unit: '5,000 verdicts a month on Developer Pro, 1,000,000 on Team; the preview never blocks',
-      get: ['One API call before each tool call: the verdict the preview would give, a risk level and a short reason', 'Signed, hash-chained receipt for every decision, verifiable offline', 'Logged, never enforced: your own rules still make every decision', 'Works with the open-source proxy, Shield, LiteLLM and Portkey', 'Foresight-L 1B, built to enforce, is in development: join the waitlist'],
-      cta: 'Join the 1B waitlist', href: '/foresight#waitlist',
+      tag: 'Foresight-L 1.7B', name: 'Foresight-L API', price: 'In Developer Pro, Team and Enterprise', unit: '5,000 decisions a month on Developer Pro, 1,000,000 on Team',
+      get: ['One API call before each tool call: allow, hold or block, a risk level and a short reason', 'Signed, hash-chained receipt for every decision, verifiable offline', 'Starts in shadow mode; you switch on enforcement when its results on your traffic satisfy you', 'Your own rules, site lists and content-filter verdicts on top', 'Works with the open-source proxy, Shield, LiteLLM and Portkey'],
+      cta: 'See plans', href: '#pricing',
     },
   ];
   return (
@@ -91,7 +91,7 @@ export function ForesightOffers() {
       <header className="pr-offers__head">
         <p className="kicker">Foresight-L and Authority</p>
         <h2 id="pr-offers-title" className="pr-h2">How to get Foresight-L and Authority</h2>
-        <p>Foresight-L 1.7B runs today as a research preview in Developer Pro, Team and Enterprise, in shadow mode: it shows what it would do and blocks nothing. It is not offered for free: the free plan and free pilots use our first, smaller model. Authority, dedicated GPUs and tuning to your own tools are part of <a href="#pricing">Enterprise</a>; start with an audit or a free pilot. You never handle model weights.</p>
+        <p>Foresight-L 1.7B comes with Developer Pro, Team and Enterprise. It starts in shadow mode, showing what it would do, and blocks only once you switch enforcement on. It is not offered for free: the free plan and free pilots use our first, smaller model. Authority, dedicated GPUs and tuning to your own tools are part of <a href="#pricing">Enterprise</a>; start with an audit or a free pilot. You never handle model weights.</p>
       </header>
       <div className="pr-offers__grid">
         {offers.map((o) => (
@@ -110,7 +110,7 @@ export function ForesightOffers() {
 }
 
 const FAQ = [
-  ['Is Foresight-L included in Developer Pro or Team?', 'Yes, as a research preview: Foresight-L 1.7B comes with Developer Pro, Team and Enterprise only. Developer Pro includes 5,000 verdicts a month and Team 1,000,000. The preview runs in shadow mode only: it shows what it would have allowed, held or blocked and why, and never blocks anything; your own rules make every decision. The key appears under Foresight-L in your dashboard as soon as the payment goes through, and the Shield app can fetch it by itself. The free plan does not include Foresight-L 1.7B: switching on shadow verdicts there (mastyf-ai shadow on) has our first, smaller model judge up to 200 of your allowed calls a month after the fact, on the redacted activity you upload, and show what it would have blocked and why; it never blocks anything.'],
+  ['Is Foresight-L included in Developer Pro or Team?', 'Yes: Foresight-L 1.7B comes with Developer Pro, Team and Enterprise only. Developer Pro includes 5,000 decisions a month and Team 1,000,000. Every workspace starts in shadow mode: it shows what it would have allowed, held or blocked and why, and blocks nothing. When its results on your traffic satisfy you, a workspace admin switches on enforcement in the dashboard; only clear-cut harm is then blocked outright, and the rest is held for a person. The key appears under Foresight-L in your dashboard as soon as the payment goes through, and the Shield app can fetch it by itself. The free plan does not include Foresight-L 1.7B: switching on shadow verdicts there (mastyf-ai shadow on) has our first, smaller model judge up to 200 of your allowed calls a month after the fact, on the redacted activity you upload, and show what it would have blocked and why; it never blocks anything.'],
   ['What do I get with the free pilot?', 'Two weeks of Shield, Authority and our first Foresight model on your own agents in shadow mode (Foresight-L 1.7B comes with the paid plans), then a written head-to-head report against your current guardrail. Nothing is blocked and there is no charge. If you continue, a paid pilot follows and its fee is credited to your annual contract.'],
   ['Why is the pilot slower than ~20 ms?', 'Pilots and the shared API run Foresight-L on a 2-CPU server, so each decision takes about 0.4–1 s and throughput is low (about 1.3 decisions a second). That is enough to judge the verdicts in shadow mode, where nothing waits on them. Enterprise runs on dedicated GPUs at about 20 ms per decision, fast enough to sit inline in front of every tool call.'],
   ['Does our data leave our control?', 'For an audit, the logs you export are processed offline under NDA. With the API, decisions are logged without the payload unless you opt in, and Enterprise can run in your own cloud account.'],
