@@ -487,3 +487,20 @@
 .fsn-pubhead p { margin: 0 0 14px; color: var(--ink-2); max-width: 760px; }
 .pr-pub td { font-family: var(--font-code); color: var(--ink-2); }
 .pr-pub tr.is-us th, .pr-pub tr.is-us td { color: var(--ok); }
+
+/* Ambient footage on this page: dissolve every clip at its own top and bottom edge (the clip is one screen tall
+   and pinned while a long section scrolls, so its edge used to cut across the page), and fade each section's
+   edges further so one section's footage cross-fades through darkness into the next. */
+.fs-page .s-amb__bg {
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 clamp(140px, 22vh, 260px), #000 calc(100% - clamp(140px, 22vh, 260px)), transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0, #000 clamp(140px, 22vh, 260px), #000 calc(100% - clamp(140px, 22vh, 260px)), transparent 100%);
+}
+.fs-page .s-amb__video {
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 18%, #000 72%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0, #000 18%, #000 72%, transparent 100%);
+}
+.fs-page .s-amb .s-media > .s-media__video { transition: opacity 1.8s var(--ease); }
+.fs-page .s-amb .s-media > .s-media__poster { transition: opacity 1.8s var(--ease); }
+@media (prefers-reduced-motion: reduce) { .fs-page .s-amb .s-media > .s-media__video { transition: none; } }
+/* The Foresight footage is drawn from real decisions and scores; keep it as texture behind the text. */
+.fs-page .s-amb__bg .s-amb__video { opacity: 0.4; filter: saturate(0.9); }
