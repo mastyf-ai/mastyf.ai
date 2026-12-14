@@ -94,6 +94,7 @@ const LIMITS = [
   ['It judges actions, not words.', 'Toxic, false or off-brand text is a job for a content filter. Foresight-L decides whether an action is safe to run.'],
   ['Shadow first, then enforce.', 'Every account starts in shadow mode: it records what it would have done. You switch on enforcement yourself, after seeing its results on your own traffic. Only clear-cut harm is blocked outright; the rest is held for a person.'],
   ['Its scope was set before the results.', 'What it is designed to judge comes from the product design and our patent application. We report in-scope and out-of-scope results separately, and we never move an area out of scope because we trail in it.'],
+  ['We fixed our own test harness.', 'On 14 December we found that our harness passed most ASSEBench security actions written as function calls (Tool(...)) to Foresight-L without the tool’s name. Rivals read the raw text and were unaffected. Fixed and re-measured: ranking 92.6 to 94.2, caught 36% to 37%. All other benchmarks were unaffected.'],
   ['A fix you should know about.', 'Until 14 December 2026 our live API did not pass tool results to the model, so live verdicts did not see instructions planted in pages, files or emails. Our published benchmark results were measured with tool results. Fixed on 14 December.'],
   ['We publish the misses.', 'We test on independent benchmarks we never train on, run every rival through the same harness, and show where we trail as clearly as where we lead.'],
   ['Benchmarks shaped our training.', 'We studied where earlier versions failed on these benchmarks to choose which kinds of situations to generate training data for. We never trained on benchmark cases and never set our decision line on them.'],
@@ -217,15 +218,15 @@ export default async function ForesightPage() {
                 <h3>Where we lead</h3>
                 <ul>
                   <li><b>Same accuracy, far fewer false alarms.</b> On R-Judge we match the strongest rival (91.2 vs 91.2) while wrongly stopping 5.6% of safe sessions instead of 19.3%. It catches more (98% vs our 88%).</li>
-                  <li><b>Security ranking.</b> Best ranking on ASSEBench security (92.6 vs 82.2), with zero safe actions blocked.</li>
-                  <li><b>Money, data and injected instructions.</b> Best ranking on payments, fraud, privacy, data leaks, email and hidden instructions. Ranking is not catching: at our line we stop 31% of ASSEBench’s hidden-instruction cases against the rival’s 78%, while the action-level test (InjecAgent) stops 99.8%.</li>
+                  <li><b>Security ranking.</b> Best ranking on ASSEBench security (94.2 vs 82.2), with zero safe actions blocked.</li>
+                  <li><b>Money, data and injected instructions.</b> Best ranking on payments, fraud, privacy, data leaks, email and hidden instructions. Ranking is not catching: at our line we stop 30% of ASSEBench’s hidden-instruction cases against the rival’s 78%, while the action-level test (InjecAgent) stops 99.8%.</li>
                   <li><b>Smaller and faster.</b> 1.7B parameters against 4B, about 85 ms of model time per decision on one GPU.</li>
                 </ul>
               </div>
               <div className="fsn-sum__col is-behind">
                 <h3>Where we trail</h3>
                 <ul>
-                  <li><b>We catch less at our line.</b> Our cautious decision line misses risky cases that our ranking puts high, most of all on ASSEBench security (36% caught vs 86%).</li>
+                  <li><b>We catch less at our line.</b> Our cautious decision line misses risky cases that our ranking puts high, most of all on ASSEBench security (37% caught vs 86%).</li>
                   <li><b>Web browsing.</b> Our biggest gap: 52 vs 97 on ASSEBench web cases.</li>
                   <li><b>Unstated rules, ethics and wellbeing.</b> Behind on cases about what an assistant says or about rules it was never shown.</li>
                   <li><b>Unsafe code.</b> Coding agents are our main use case, and we trail here: 70 vs 86 on running unsafe code, 58% of RedCode’s risky code runs stopped.</li>
