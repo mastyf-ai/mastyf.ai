@@ -5,11 +5,30 @@
   "type": "module",
   "main": "index.js",
   "types": "index.d.ts",
-  "files": ["index.js", "index.d.ts", "README.md"],
-  "engines": { "node": ">=18" },
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
   "license": "MIT",
-  "keywords": ["ai-agents", "guardrails", "tool-calls", "mcp", "security", "llm"],
+  "keywords": [
+    "ai-agents",
+    "guardrails",
+    "tool-calls",
+    "mcp",
+    "security",
+    "llm"
+  ],
   "homepage": "https://www.mastyf.ai/foresight",
-  "repository": { "type": "git", "url": "https://github.com/mastyf-ai/mastyf.ai", "directory": "packages/foresight-js" },
-  "scripts": { "test": "node --test test.js" }
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mastyf-ai/mastyf.ai.git",
+    "directory": "packages/foresight-js"
+  },
+  "scripts": {
+    "test": "node --test test.js"
+  }
 }
