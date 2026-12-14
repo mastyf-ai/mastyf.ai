@@ -1,0 +1,48 @@
+name: Foresight-L SDKs
+
+# Tests the Python and JavaScript clients for the Foresight-L API on every change to them, and publishes both
+# (PyPI: mastyf-foresight, npm: @mastyf_ai/foresight) when a tag like foresight-sdk-v0.1.0 is pushed.
+# Uses the same PYPI_TOKEN and NPM_TOKEN secrets as publish.yml.
+
+on:
+  pull_request:
+    paths:
+      - 'packages/foresight-python/**'
+      - 'packages/foresight-js/**'
+      - '.github/workflows/foresight-sdk.yml'
+  push:
+    tags:
+      - 'foresight-sdk-v*'
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - run: cd packages/foresight-python && python -m unittest discover -s tests -v
+      - run: cd packages/foresight-js && node --test test.js
+
+  publish:
+    if: startsWith(github.ref, 'refs/tags/foresight-sdk-v')
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          registry-url: 'https://registry.npmjs.org'
+      - run: pip install build twine
+      - run: cd packages/foresight-python && python -m build
+      - run: twine upload packages/foresight-python/dist/* -u __token__ -p ${{ secrets.PYPI_TOKEN }}
+      - run: cd packages/foresight-js && npm publish --access public
+        env: { NODE_AUTH_TOKEN: '${{ secrets.NPM_TOKEN }}' }
