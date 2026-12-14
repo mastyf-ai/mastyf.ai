@@ -364,7 +364,7 @@ export const PRICING_TIERS = [
   {
     id: 'custom',
     audience: 'Companies with production agents, regulated data or more than 10 people',
-    highlights: ['Foresight-L 1B early access, tuned to your tools', 'Authority damage ceilings on data and irreversible actions', 'Private deployment in your cloud, or on-premises', 'Signed, tamper-evident decision receipts for audits', 'SLA and terms agreed with you, with a named contact'],
+    highlights: ['Foresight-L 1.7B, tuned to your tools', 'Authority damage ceilings on data and irreversible actions', 'Private deployment in your cloud, or on-premises', 'Signed, tamper-evident decision receipts for audits', 'SLA and terms agreed with you, with a named contact'],
     shortCta: 'Start with a free pilot',
     name: 'Enterprise',
     price: 'Annual',

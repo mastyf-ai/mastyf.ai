@@ -7,10 +7,10 @@ export const INTERESTS = [
   'Shield (protect agent tool calls)',
   'Authority (damage ceilings)',
   'Enterprise / private deployment',
-  'Just join the Foresight-L 1B waitlist',
+  'Quick Foresight-L pilot request (email only)',
 ] as const;
-/** Choosing this interest turns the form into the short waitlist sign-up (posts to /api/v1/waitlist instead). */
-export const WAITLIST_ONLY: Interest = 'Just join the Foresight-L 1B waitlist';
+/** Choosing this interest turns the form into the short pilot request (posts to /api/v1/waitlist instead). */
+export const WAITLIST_ONLY: Interest = 'Quick Foresight-L pilot request (email only)';
 export type Interest = (typeof INTERESTS)[number];
 /** ?interest= shortcuts used by product and pricing pages. */
 export const INTEREST_KEYS: Record<string, Interest> = {
@@ -22,5 +22,5 @@ export const INTEREST_KEYS: Record<string, Interest> = {
   authority: 'Authority (damage ceilings)',
   enterprise: 'Enterprise / private deployment',
   all: 'Pilot (2 weeks free, shadow mode)',
-  waitlist: 'Just join the Foresight-L 1B waitlist',
+  waitlist: 'Quick Foresight-L pilot request (email only)',
 };

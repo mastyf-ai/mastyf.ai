@@ -362,12 +362,12 @@ export default async function ForesightPage() {
           <Ambient media="fs-receipts-b" />
           <div className="s-wrap fsn-wl__inner">
             <div className="s-rise">
-              <p className="kicker">Foresight-L · Pilots</p>
-              <h2 id="fs-wl">Put Foresight-L in front of your agents, in shadow mode first.</h2>
+              <p className="kicker">Foresight-L · Guided pilots</p>
+              <h2 id="fs-wl">Want us to run the pilot with you?</h2>
               <p>
-                Pilot teams run Foresight-L beside their agents in shadow mode, starting with agents that move money,
-                touch data or change systems, and see its results on their own traffic before it ever blocks. Tell us where your agents
-                act. Nothing else is needed: just your email.
+                Foresight-L is available today through the API plans above and in Developer Pro, Team and Enterprise. If your team
+                wants help, for example a private deployment, your own tools tuned in, or a guided shadow-mode pilot on agents that
+                move money, touch data or change systems, tell us where your agents act. Just your email is needed.
               </p>
             </div>
             <div className="s-rise"><Waitlist /></div>
