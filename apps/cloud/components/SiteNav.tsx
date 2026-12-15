@@ -7,6 +7,8 @@ import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, ChevronDown, Download, Menu, X } from 'lucide-react';
 import { GITHUB_REPO_URL } from '@/lib/github-links';
 
+const GUARD_URL = 'https://github.com/mastyf-ai/claude-plugins';
+
 type Props = {
   session: boolean;
   /** Float over a full-bleed hero (no spacer, transparent until the page scrolls). */
@@ -14,20 +16,24 @@ type Props = {
 };
 
 const PRIMARY = [
-  { href: '/shield', label: 'Shield' },
   { href: '/foresight', label: 'Foresight-L' },
-  { href: '/protocol-x', label: 'Protocol X' },
-  { href: '/authority', label: 'Authority' },
-  { href: '/research', label: 'Research' },
+  { href: '/try', label: 'Try it free' },
+  { href: '/pilot', label: 'Pilot' },
   { href: '/pricing', label: 'Pricing' },
-  { href: '/certified', label: 'Certified MCPs' },
+  { href: '/shield', label: 'Shield' },
+  { href: '/research', label: 'Research' },
+  { href: '/about', label: 'About' },
 ];
 const MORE = [
   { href: '/docs', label: 'Docs', note: 'Guides and API reference' },
+  { href: '/status', label: 'Status', note: 'Live API health' },
+  { href: '/certified', label: 'Certified MCPs', note: 'Security scores for MCP packages' },
   { href: '/attack-lab', label: 'Attack Lab', note: 'Try to break an agent' },
+  { href: '/protocol-x', label: 'Protocol X', note: 'Cloud checks for Shield' },
+  { href: '/authority', label: 'Authority', note: 'Damage ceilings (research preview)' },
   { href: '/trust', label: 'Trust center', note: 'Security and compliance' },
-  { href: '/funding', label: 'Funding', note: 'Grants and support' },
-  { href: '/pilot', label: 'Pilot', note: 'Free for 2 weeks' },
+  { href: '/data', label: 'Data and retention', note: 'What we store and for how long' },
+  { href: '/funding', label: 'Funding', note: 'IIT Kharagpur seed award' },
 ];
 
 function isActive(pathname: string, href: string) {
@@ -108,10 +114,10 @@ export function SiteNav({ session, overlay = false }: Props) {
               GitHub <ArrowUpRight size={13} strokeWidth={1.75} aria-hidden="true" />
             </a>
             <Link href={account.href} className="snav__link snav__account">{account.label}</Link>
-            <Link href="/download" className="snav__cta">
+            <a href={GUARD_URL} target="_blank" rel="noopener noreferrer" className="snav__cta" data-track="nav_guard">
               <Download size={14} strokeWidth={2} aria-hidden="true" />
-              <span>Download Shield</span>
-            </Link>
+              <span>Free Claude Code plugin</span>
+            </a>
             <button type="button" className="snav__toggle" aria-expanded={open} aria-controls="snav-sheet" aria-label={open ? 'Close menu' : 'Open menu'} onClick={() => setOpen((x) => !x)}>
               {open ? <X size={20} strokeWidth={1.75} /> : <Menu size={20} strokeWidth={1.75} />}
             </button>
@@ -126,7 +132,7 @@ export function SiteNav({ session, overlay = false }: Props) {
             <Link href={account.href} className="snav__sheetlink">{account.label}</Link>
           </nav>
           <div className="snav__sheetfoot">
-            <Link href="/download" className="snav__cta snav__cta--lg"><Download size={15} strokeWidth={2} aria-hidden="true" />Download Shield</Link>
+            <a href={GUARD_URL} target="_blank" rel="noopener noreferrer" className="snav__cta snav__cta--lg" data-track="nav_guard"><Download size={15} strokeWidth={2} aria-hidden="true" />Free Claude Code plugin</a>
           </div>
         </div>
       </header>
