@@ -62,17 +62,6 @@ export interface Paper {
 
 export const PAPERS: Paper[] = [
   {
-    title: 'Mastyf Foresight-L: Benchmark Results for Pre-Execution Judgement of AI-Agent Actions',
-    date: 'December 2026',
-    summary:
-      'Technical report. Evaluation of the Foresight-L action model on 5,471 real-agent sessions, applications it had never seen, live systems and blind human labels, against open guard models and a matched 8B model.',
-    links: [
-      { label: 'Read online', href: '/research#foresight-reader' },
-      { label: 'PDF', href: '/paper/foresight-l-benchmarks-v1.0.pdf' },
-      { label: 'Zenodo', href: 'https://doi.org/10.5281/zenodo.24770344' },
-    ],
-  },
-  {
     title: 'Capability-Mediated Perimeters for Secure AI Agent Tool Execution',
     date: 'September 2026',
     summary:
@@ -93,18 +82,3 @@ export const PILOT_CONTACT = {
 } as const;
 export const PILOT_MAILTO = `mailto:${PILOT_CONTACT.email}?subject=${encodeURIComponent('Mastyf pilot')}`;
 
-/** Foresight-L benchmark report (December 2026), open access on Zenodo. */
-export const FORESIGHT_REPORT = {
-  title: 'Mastyf Foresight-L: Benchmark Results for Pre-Execution Judgement of AI-Agent Actions',
-  date: 'December 2026',
-  doi: '10.5281/zenodo.24770344',
-  url: 'https://doi.org/10.5281/zenodo.24770344',
-  record: 'https://zenodo.org/records/24770344',
-  pdf: '/paper/foresight-l-benchmarks-v1.0.pdf',
-  /** Page images rendered from that PDF (1400×1980 px, A4) for the on-site reader. */
-  pagesDir: '/paper/foresight-l-pages',
-  pageCount: 6,
-  pageWidth: 1400,
-  pageHeight: 1980,
-  license: 'CC BY-ND 4.0',
-} as const;
