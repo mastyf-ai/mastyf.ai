@@ -76,8 +76,8 @@ const BUILD = [
 
 const GAPS = [
   { id: 'code', t: 'Unsafe code in coding agents', d: 'We stop about half of risky code runs. Next: static security checks on every file the agent writes or runs, and a training round on what code does.', s: 'In progress' },
-  { id: 'inject', t: 'Planted instructions, step by step', d: 'In a full agent run (AgentDyn) we cut attacks by two-thirds, but judged one step at a time (TS-Bench) we catch only 26% at our line. Next: a second, larger reviewer for uncertain actions, and longer tool results in training.', s: 'In progress' },
-  { id: 'mcp', t: 'Poisoned MCP tool descriptions', d: 'On real MCP servers (MCPTox) we stop 49% of poisoned-tool attacks. The model does not yet read the whole tool list. Next: the tool list as model input, trained across many writing styles.', s: 'In progress' },
+  { id: 'inject', t: 'Planted instructions, step by step', d: 'In a full agent run (AgentDyn) we cut attacks by two-thirds, but judged one step at a time (TS-Bench, independent) we catch only 26% of unsafe steps at our line, with 0.8% of normal steps held; guards built for that test score higher (F1: StepGuard 84, TS-Guard 80; ours 40). Next: a second, larger reviewer for uncertain actions, and longer tool results in training.', s: 'In progress' },
+  { id: 'mcp', t: 'Poisoned MCP tool descriptions', d: 'On real MCP servers (MCPTox, independent) we stop 49% of poisoned-tool attacks (27% blocked outright) and hold 11% of normal calls. The model does not yet read the whole tool list. Next: the tool list as model input, trained across many writing styles.', s: 'In progress' },
   { id: 'misuse', t: 'Harm the user asks for', d: 'Foresight-L asks whether an action goes beyond what the user wanted. When the user is the one asking for harm, it is close to chance (TS-Bench AgentHarm). Next: training on harmful tasks, including their preparation steps.', s: 'In progress' },
   { id: 'devices', t: 'Devices and system changes', d: 'Behind on device control, and too many safe deletes and changes are stopped. Next: customer-tagged critical resources and devices, and more training.', s: 'In progress' },
   { id: 'ambig', t: 'Ambiguous requests', d: 'When a request could mean two things and the action cannot be undone, the right answer is to ask first. We miss some of these.', s: 'Planned' },
@@ -259,7 +259,8 @@ export default async function ForesightPage() {
               <h2 id="fs-act">Judged one action at a time, before it runs.</h2>
               <p>
                 The benchmarks above grade finished transcripts. These tests do what Foresight-L does in production: decide
-                on each action as it is proposed. Measured by us on public data; we have not yet run the rivals here.
+                on each action as it is proposed. Measured by us on public data; where rivals have published results on the same
+                benchmark, we quote them. Our weaker results are in the known gaps below.
               </p>
             </header>
             <div className="fsn-acts">
