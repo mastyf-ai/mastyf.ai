@@ -23,6 +23,9 @@ Get an API key at https://www.mastyf.ai/foresight#api, then add the server to yo
 }
 ```
 
+## Try the API
+Every endpoint is in the [public Postman collection](https://www.postman.com/mastyf-support-4506682/mastyf/collection/bofr8ks/mastyf-foresight-l-api).
+
 ## What it is good and not good at
 Measured results and known gaps (including MCP tool-description poisoning and harm the user asks for) are published at https://www.mastyf.ai/foresight#gaps.
 
