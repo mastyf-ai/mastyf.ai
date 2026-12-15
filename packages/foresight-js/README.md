@@ -77,6 +77,7 @@ console.log(decision.verdict, decision.reasons);              // block [ 'sends 
 - **Portkey**: attach it as a webhook guardrail.
 - **Portkey plugin**: `mastyf` guardrail (proposed upstream; meanwhile use the webhook).
 - **MCP**: run your servers behind the Mastyf gateway or the Shield app, or let agents ask Foresight-L via the MCP server `@mastyf_ai/foresight-mcp` (MCP Registry: `io.github.mastyf-ai/foresight`).
+- **Claude Code**: `/plugin marketplace add mastyf-ai/claude-plugins`, then `/plugin install mastyf-foresight@mastyf`: every tool call checked before it runs.
 - **Postman**: try every endpoint in the [public collection](https://www.postman.com/mastyf-support-4506682/mastyf/collection/bofr8ks/mastyf-foresight-l-api).
 
 See [mastyf.ai/foresight](https://www.mastyf.ai/foresight) for setup.
