@@ -15,6 +15,7 @@ const COLUMNS: { title: string; links: FooterLink[] }[] = [
     links: [
       { href: '/shield', label: 'Mastyf Shield' },
       { href: '/foresight', label: 'Foresight-L' },
+      { href: '/try', label: 'Try Guard, no signup' },
       { href: '/download', label: 'Download Shield' },
       { href: '/docs', label: 'Documentation' },
       { href: '/certified', label: 'Certified MCPs' },
