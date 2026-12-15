@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { ArrowRight, Check } from 'lucide-react';
 import { PILOT_CONTACT } from '@/lib/product-links';
+import { track } from '@vercel/analytics';
 
 export const WAITLIST_SURFACES = ['Shell & code', 'Databases', 'Payments', 'Email', 'SaaS APIs', 'MCP servers', 'Cloud & identity', 'Browser'] as const;
 
@@ -22,6 +23,7 @@ export function Waitlist() {
       const res = await fetch('/api/v1/waitlist', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
       const j = await res.json().catch(() => ({}));
       if (!res.ok) { setError(j.error || `Something went wrong. Please email ${PILOT_CONTACT.email}.`); setState('error'); return; }
+      track('pilot_request');
       setState('sent');
     } catch {
       setError(`We could not reach our server. Please email ${PILOT_CONTACT.email}.`); setState('error');

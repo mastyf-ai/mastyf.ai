@@ -7,6 +7,7 @@ import type { BillingPeriod, PaidPlanId } from '@/lib/billing/plans';
 import type { ApiPlanId } from '@/lib/billing/foresight-api-plans';
 import { formatDate } from '@/lib/format';
 import { LicenseKeyReveal } from './LicenseKeyReveal';
+import { track } from '@vercel/analytics';
 
 const CHECKOUT_SCRIPT = 'https://checkout.razorpay.com/v1/checkout.js';
 
@@ -113,6 +114,7 @@ export function RazorpayCheckoutButton({
         licenseKey: result.licenseKey,
         offerEndedDays: result.offerEndedDays ?? null,
       });
+      track('checkout_paid', { plan: String(plan) });
       router.refresh();
     } catch (error) {
       setStatus({ kind: 'error', message: messageOf(error) });
@@ -125,6 +127,7 @@ export function RazorpayCheckoutButton({
       return;
     }
     setStatus({ kind: 'opening' });
+    track('checkout_open', { plan: String(plan), period: String(period ?? '') });
     try {
       const [order] = await Promise.all([
         postJson<OrderResponse>('/api/billing/create-order', { plan, period }),

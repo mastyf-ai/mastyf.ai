@@ -8,16 +8,16 @@ import { BgVideo } from '@/components/site/BgVideo';
 import { HoverVideo } from '@/components/site/HoverVideo';
 import { Rise } from '@/components/site/Rise';
 
-const PLATFORM = [
-  { href: '/foresight', tag: 'New · Model', name: 'Foresight-L', line: 'Forecasts what an agent’s next action would do, before it runs. Live now as Foresight-L 1.7B, shadow first.', media: 'card-foresight' },
-  { href: '/shield', tag: 'Desktop', name: 'Shield', line: 'Guards local agents like Claude Desktop and Cursor. Windows today; macOS and Linux soon.', media: 'card-shield' },
-  { href: '/docs/how-it-works#components', tag: 'Production', name: 'Gateway', line: 'A fail-closed proxy for agents running in production, in audit or enforce mode.', media: 'card-gateway' },
-  { href: '/authority', tag: 'Research preview', name: 'Authority', line: 'Every break-in gets a ceiling: the worst case of a compromise becomes a known number.', media: 'card-authority' },
+const GUARD_URL = 'https://github.com/mastyf-ai/claude-plugins';
+const PATH = [
+  { href: GUARD_URL, ext: true, tag: 'Step 1 · Free', name: 'Mastyf Guard', line: 'A free Claude Code plugin that stops accidental destructive commands (rm -rf on your home folder, force-push to main, disk wipes) before they run. Offline, no account.', media: 'card-shield' },
+  { href: '/foresight', ext: false, tag: 'Step 2 · From ₹1,499/month', name: 'Foresight-L', line: 'Our 1.7B model judges every tool call, shell command and API action before it executes, in about 85 ms. Shadow mode first; switch on blocking when the results satisfy you.', media: 'card-foresight' },
+  { href: '/pilot', ext: false, tag: 'Step 3 · Two weeks free', name: 'Pilot on your agents', line: 'Shadow mode on your own agents: nothing is blocked, and you get a written report of what would have been stopped and what would have been held by mistake.', media: 'card-gateway' },
 ];
 const MORE = [
-  { href: '/docs/how-it-works#components', name: 'Swarm', line: 'Attack tests for your agents, run in CI.' },
-  { href: '/certified', name: 'Trust', line: 'Security scores for the MCP packages your agents install.' },
-  { href: '/docs/how-it-works#components', name: 'Control Plane', line: 'Fleet-wide policy, signed audit trails and SSO.' },
+  { href: '/shield', name: 'Shield', line: 'Desktop app guarding Claude Desktop and Cursor.' },
+  { href: '/docs/how-it-works#components', name: 'Gateway', line: 'Fail-closed proxy for production agents.' },
+  { href: '/certified', name: 'Trust', line: 'Security scores for MCP packages.' },
 ];
 const STEPS = [
   { t: 'Your agent proposes', d: 'The model decides to call a tool: read a file, run a command, send a request, move money.' },
@@ -25,10 +25,10 @@ const STEPS = [
   { t: 'Only safe calls execute', d: 'Approved calls reach your files, shell and network. Blocked calls send zero bytes, and every decision is signed.' },
 ];
 const PROOF = [
-  { n: '99.52%', l: 'Shield with Protocol X: AgentDojo attacks stopped (Guard paper)' },
-  { n: '98.43%', l: 'Shield guard: InjecAgent attacks stopped (Guard paper)' },
-  { n: '1.7B', l: 'parameter Foresight-L, live in shadow or enforce mode' },
-  { n: '0 bytes', l: 'reach a tool when a call is blocked' },
+  { n: '52.7% → 17.9%', l: 'attacks that succeeded on AgentDyn (independent, never trained on), keeping 74% of the agent’s usefulness' },
+  { n: '0.42', l: 'actions stopped per 100 everyday ones, on 6,118 real coding-agent actions it had never seen' },
+  { n: '58.1%', l: 'of 1,410 risky code runs stopped on RedCode-Exec' },
+  { n: '~85 ms', l: 'model time per decision on one GPU' },
 ];
 
 export default async function HomePage() {
@@ -42,20 +42,20 @@ export default async function HomePage() {
           <BgVideo src="/media/hero-datacenter.mp4" poster="/media/hero-datacenter.jpg" />
           <div className="s-hero__shade" aria-hidden="true" />
           <div className="s-hero__inner">
-            <p className="kicker">AI agent security · open source</p>
-            <h1 id="hero-title">Your agents can act. <em>Mastyf</em> decides what runs.</h1>
+            <p className="kicker">Pre-execution checks for AI agents</p>
+            <h1 id="hero-title">Stop your AI agents from <em>doing damage</em>.</h1>
             <p className="s-hero__lead">
-              AI agents now send emails, move money and change production systems. Mastyf sits between the model and
-              your infrastructure, and stops unsafe actions before they execute.
+              Starting with coding agents. Mastyf checks each command, file change and API call before it runs, and
+              holds or blocks the dangerous ones. Start free in Claude Code, add our model when your agents touch real systems.
             </p>
             <div className="s-hero__actions">
-              <Link href="/download" className="sbtn sbtn--primary"><Download size={16} strokeWidth={2} aria-hidden="true" />Download Shield</Link>
-              <Link href="/foresight" className="sbtn sbtn--ghost">Meet Foresight-L <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" /></Link>
+              <a href={GUARD_URL} target="_blank" rel="noopener noreferrer" className="sbtn sbtn--primary" data-track="home_guard"><Download size={16} strokeWidth={2} aria-hidden="true" />Free Claude Code plugin</a>
+              <Link href="/foresight" className="sbtn sbtn--ghost" data-track="home_foresight">Meet Foresight-L <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" /></Link>
             </div>
             <div className="s-hero__meta">
-              <div><strong>~1.5 ms</strong><span>policy check per tool call</span></div>
-              <div><strong>~85 ms</strong><span>Foresight-L model time per decision on one GPU (network and API overhead on top)</span></div>
-              <div><strong>AGPL-3.0</strong><span>open-source core</span></div>
+              <div><strong>~85 ms</strong><span>Foresight-L model time per decision on one GPU (network overhead on top)</span></div>
+              <div><strong>0.42</strong><span>everyday coding-agent actions stopped per 100</span></div>
+              <div><strong>Free</strong><span>Mastyf Guard for Claude Code, offline</span></div>
             </div>
           </div>
           <a href="#why" className="s-hero__scroll" aria-label="Scroll down"><ArrowDown size={18} strokeWidth={1.75} /></a>
@@ -77,19 +77,24 @@ export default async function HomePage() {
           <div className="s-wrap">
             <header className="s-head s-head--split s-rise">
               <div>
-                <p className="kicker">Platform</p>
-                <h2 id="platform-title">One policy, wherever your agents run</h2>
+                <p className="kicker">Start here</p>
+                <h2 id="platform-title">Free today, a model when it matters, proof on your own agents</h2>
               </div>
-              <Link href="/docs/how-it-works#components" className="slink">Compare the components <ArrowRight size={15} strokeWidth={1.75} aria-hidden="true" /></Link>
+              <Link href="/pricing" className="slink">Pricing <ArrowRight size={15} strokeWidth={1.75} aria-hidden="true" /></Link>
             </header>
-            <div className="s-cards s-cards--4">
-              {PLATFORM.map((p) => (
-                <Link key={p.name} href={p.href} className="s-card s-rise">
-                  <HoverVideo src={`/media/${p.media}.mp4`} poster={`/media/${p.media}.jpg`} alt="" />
-                  <h3 className="s-card__title">{p.name}<ArrowUpRight size={20} strokeWidth={1.5} aria-hidden="true" /></h3>
-                  <p><span className="home-tag">{p.tag}</span>{p.line}</p>
-                </Link>
-              ))}
+            <div className="s-cards">
+              {PATH.map((p) => {
+                const inner = (
+                  <>
+                    <HoverVideo src={`/media/${p.media}.mp4`} poster={`/media/${p.media}.jpg`} alt="" />
+                    <h3 className="s-card__title">{p.name}<ArrowUpRight size={20} strokeWidth={1.5} aria-hidden="true" /></h3>
+                    <p><span className="home-tag">{p.tag}</span>{p.line}</p>
+                  </>
+                );
+                return p.ext
+                  ? <a key={p.name} href={p.href} target="_blank" rel="noopener noreferrer" className="s-card s-rise" data-track={`home_path_${p.name}`}>{inner}</a>
+                  : <Link key={p.name} href={p.href} className="s-card s-rise" data-track={`home_path_${p.name}`}>{inner}</Link>;
+              })}
             </div>
             <ul className="home-more">
               {MORE.map((m) => (
@@ -134,11 +139,11 @@ export default async function HomePage() {
             <header className="s-head s-head--split s-rise">
               <div>
                 <p className="kicker">Evidence</p>
-                <h2 id="proof-title">Measured, with the method published</h2>
+                <h2 id="proof-title">Independent tests, weak spots included</h2>
               </div>
               <span className="home-links">
-                <Link href="/docs/performance#benchmarks" className="slink">Benchmarks <ArrowRight size={15} strokeWidth={1.75} aria-hidden="true" /></Link>
-                <Link href="/research" className="slink">Read the paper <ArrowRight size={15} strokeWidth={1.75} aria-hidden="true" /></Link>
+                <Link href="/foresight#actions" className="slink">All results <ArrowRight size={15} strokeWidth={1.75} aria-hidden="true" /></Link>
+                <Link href="/foresight#gaps" className="slink">Where it still misses <ArrowRight size={15} strokeWidth={1.75} aria-hidden="true" /></Link>
               </span>
             </header>
             <div className="s-numbers s-rise">
