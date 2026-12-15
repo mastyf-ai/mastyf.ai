@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
 import { Analytics } from '@vercel/analytics/next';
+import { TrackClicks } from '@/components/site/TrackClicks';
 import { SessionProvider } from '@/components/SessionProvider';
 import { RevealManager } from '@/components/shell/RevealManager';
 import { PRODUCTION_SITE_URL, SITE_NAME } from '@/lib/product-links';
@@ -91,6 +92,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <RevealManager />
         {content}
         <Analytics />
+        <TrackClicks />
       </body>
     </html>
   );
