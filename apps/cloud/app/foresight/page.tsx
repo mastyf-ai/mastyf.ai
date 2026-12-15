@@ -1,4 +1,3 @@
-import { FORESIGHT_POSTMAN_URL } from '@/lib/product-links';
 import type { Metadata } from 'next';
 import { ArrowDown, ArrowRight } from 'lucide-react';
 import { SiteNav } from '@/components/SiteNav';
@@ -16,6 +15,7 @@ import { ActionEffect } from '@/components/foresight/ActionEffect';
 import { ScopeCheck } from '@/components/foresight/ScopeCheck';
 import { ScopeResults } from '@/components/foresight/ScopeResults';
 import { GapCards } from '@/components/foresight/GapCards';
+import { GetForesight } from '@/components/foresight/GetForesight';
 import { ApiPlans } from '@/components/foresight/ApiPlans';
 import { PublishedResults } from '@/components/foresight/PublishedResults';
 import { ACTION_TESTS } from '@/components/foresight/bench-data';
@@ -127,7 +127,7 @@ export default async function ForesightPage() {
             </p>
             <div className="s-hero__actions">
               <a href="#compare" className="sbtn sbtn--primary">See how it compares <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" /></a>
-              <a href="#api" className="sbtn sbtn--ghost">Get the API</a>
+              <a href="#get" className="sbtn sbtn--ghost">Get the API</a>
             </div>
             <div className="s-hero__meta">
               {STATUS.map((s) => <div key={s.l}><strong>{s.n}</strong><span>{s.l}</span></div>)}
@@ -357,12 +357,12 @@ export default async function ForesightPage() {
               <p>
                 Foresight-L on its own, for any agent stack: it sees each action before it runs and allows, holds or blocks it.
                 Built for coding agents and for instructions planted in what the agent reads. Poisoned MCP tool descriptions and harm
-                the user asks for are known gaps, listed below. Try every endpoint in our{' '}
-                <a href={FORESIGHT_POSTMAN_URL} target="_blank" rel="noopener noreferrer">public Postman collection</a>, or add it to an
-                MCP client from the official MCP Registry (<code>io.github.mastyf-ai/foresight</code>).
+                the user asks for are known gaps, listed below. Python, JavaScript, MCP, Postman, LiteLLM and
+                Portkey: every way in is listed below the plans.
               </p>
             </header>
             <div className="s-rise"><ApiPlans signedIn={!!session} /></div>
+            <div className="s-rise"><GetForesight /></div>
           </div>
         </section>
 
