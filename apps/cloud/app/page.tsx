@@ -10,13 +10,13 @@ import { Rise } from '@/components/site/Rise';
 
 const PLATFORM = [
   { href: '/foresight', tag: 'New · Model', name: 'Foresight-L', line: 'Forecasts what an agent’s next action would do, before it runs. Live now as Foresight-L 1.7B, shadow first.', media: 'card-foresight' },
-  { href: '/shield', tag: 'Desktop', name: 'Shield', line: 'Guards local agents like Claude Desktop and Cursor on macOS, Windows and Linux.', media: 'card-shield' },
+  { href: '/shield', tag: 'Desktop', name: 'Shield', line: 'Guards local agents like Claude Desktop and Cursor. Windows today; macOS and Linux soon.', media: 'card-shield' },
   { href: '/docs/how-it-works#components', tag: 'Production', name: 'Gateway', line: 'A fail-closed proxy for agents running in production, in audit or enforce mode.', media: 'card-gateway' },
   { href: '/authority', tag: 'Research preview', name: 'Authority', line: 'Every break-in gets a ceiling: the worst case of a compromise becomes a known number.', media: 'card-authority' },
 ];
 const MORE = [
   { href: '/docs/how-it-works#components', name: 'Swarm', line: 'Attack tests for your agents, run in CI.' },
-  { href: '/trust', name: 'Trust', line: 'Security scores for the MCP packages your agents install.' },
+  { href: '/certified', name: 'Trust', line: 'Security scores for the MCP packages your agents install.' },
   { href: '/docs/how-it-works#components', name: 'Control Plane', line: 'Fleet-wide policy, signed audit trails and SSO.' },
 ];
 const STEPS = [
@@ -54,7 +54,7 @@ export default async function HomePage() {
             </div>
             <div className="s-hero__meta">
               <div><strong>~1.5 ms</strong><span>policy check per tool call</span></div>
-              <div><strong>~20 ms</strong><span>Foresight-L forecast on Enterprise GPUs (pilot: 0.4–1 s)</span></div>
+              <div><strong>~85 ms</strong><span>Foresight-L model time per decision on one GPU (network and API overhead on top)</span></div>
               <div><strong>AGPL-3.0</strong><span>open-source core</span></div>
             </div>
           </div>

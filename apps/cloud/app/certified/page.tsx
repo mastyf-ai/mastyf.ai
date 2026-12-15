@@ -18,6 +18,11 @@ const STEPS = [
   { title: 'Enforce', body: 'Copy a Shield policy generated from what the server actually exposed, or gate servers by score in Shield.' },
 ] as const;
 
+export const metadata = {
+  title: 'Mastyf Trust: MCP package scores — Mastyf',
+  description: 'Security scores for the MCP servers your agents install, from vulnerability data and nightly sandbox runs with planted fake credentials.',
+};
+
 export default function CertifiedDirectoryPage() {
   const cloudBase = resolveCloudBaseUrl();
 
