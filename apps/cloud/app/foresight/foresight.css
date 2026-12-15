@@ -524,3 +524,18 @@
 .fapi-list--honest b { color: var(--ink-strong); font-weight: 500; }
 @media (max-width: 1000px) { .fapi-plans { grid-template-columns: repeat(2, minmax(0, 1fr)); } .fapi-split { grid-template-columns: 1fr; } }
 @media (max-width: 560px) { .fapi-plans { grid-template-columns: 1fr; } }
+
+/* Get Foresight-L: one card per channel */
+.fsn-get { margin-top: clamp(40px, 5vw, 64px); }
+.fsn-get h3 { margin: 0 0 6px; font-size: clamp(1.3rem, 2vw, 1.6rem); color: var(--ink-strong); }
+.fsn-get__lead { margin: 0 0 20px; color: var(--ink-3); max-width: 70ch; }
+.fsn-get__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.fsn-get__card { display: flex; flex-direction: column; gap: 8px; padding: 22px; border-radius: 18px; border: 1px solid var(--line); background: var(--surface); color: inherit; text-decoration: none; transition: border-color 0.2s ease, transform 0.2s ease; }
+.fsn-get__card:hover, .fsn-get__card:focus-visible { border-color: var(--accent); transform: translateY(-2px); }
+.fsn-get__card span { font: 500 0.72rem/1 var(--font-code); letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); }
+.fsn-get__card h4 { margin: 0; font-size: 1rem; color: var(--ink-strong); }
+.fsn-get__card code { display: block; padding: 8px 10px; border-radius: 10px; background: var(--surface-2, rgba(127,127,127,0.08)); font: 0.78rem/1.4 var(--font-code); color: var(--ink-2); overflow-wrap: anywhere; }
+.fsn-get__card p { margin: 0; font-size: 0.82rem; color: var(--ink-3); }
+.fsn-get__card em { margin-top: auto; font-style: normal; font-size: 0.84rem; color: var(--accent); display: inline-flex; align-items: center; gap: 4px; }
+@media (max-width: 960px) { .fsn-get__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .fsn-get__grid { grid-template-columns: 1fr; } }
