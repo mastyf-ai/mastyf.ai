@@ -1,0 +1,20 @@
+{
+  "name": "@mastyf_ai/foresight-mcp",
+  "version": "0.1.0",
+  "description": "MCP server for Mastyf Foresight-L: ask before your agent acts. Judges a proposed tool call (allow, hold or block) with a reason and a signed receipt.",
+  "mcpName": "io.github.mastyf-ai/foresight",
+  "type": "module",
+  "bin": { "foresight-mcp": "index.js" },
+  "main": "index.js",
+  "files": ["index.js", "README.md", "LICENSE"],
+  "engines": { "node": ">=18" },
+  "scripts": { "test": "node test.js" },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^3.25.0"
+  },
+  "keywords": ["mcp", "model-context-protocol", "ai-agents", "guardrails", "tool-calls", "prompt-injection", "security", "mastyf", "foresight"],
+  "homepage": "https://www.mastyf.ai/foresight",
+  "repository": { "type": "git", "url": "git+https://github.com/mastyf-ai/mastyf.ai.git", "directory": "packages/foresight-mcp" },
+  "license": "MIT"
+}

@@ -1,0 +1,37 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.mastyf-ai/foresight",
+  "description": "Ask Foresight-L before your agent acts: allow, hold or block a proposed tool call, with reasons.",
+  "repository": {
+    "url": "https://github.com/mastyf-ai/mastyf.ai",
+    "source": "github",
+    "subfolder": "packages/foresight-mcp"
+  },
+  "websiteUrl": "https://www.mastyf.ai/foresight",
+  "version": "0.1.0",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "@mastyf_ai/foresight-mcp",
+      "version": "0.1.0",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "MASTYF_FORESIGHT_API_KEY",
+          "description": "Your Foresight-L API key (fsk_...) from https://www.mastyf.ai/foresight#api",
+          "isRequired": true,
+          "isSecret": true,
+          "format": "string"
+        },
+        {
+          "name": "MASTYF_FORESIGHT_URL",
+          "description": "Optional API base URL (default https://api.mastyf.ai)",
+          "isRequired": false,
+          "format": "string"
+        }
+      ]
+    }
+  ]
+}
