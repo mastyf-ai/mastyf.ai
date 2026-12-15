@@ -74,7 +74,9 @@ print(decision.verdict, decision.reasons)   # block ['sends secrets outside', ..
 
 - **LiteLLM**: add it as a Generic Guardrail (`api_base: https://api.mastyf.ai/v1/integrations/litellm`, modes `pre_call` + `post_call`).
 - **Portkey**: attach it as a webhook guardrail.
-- **MCP**: run your servers behind the Mastyf gateway or the Shield app.
+- **Portkey plugin**: `mastyf` guardrail (proposed upstream; meanwhile use the webhook).
+- **MCP**: run your servers behind the Mastyf gateway or the Shield app, or let agents ask Foresight-L via the MCP server `@mastyf_ai/foresight-mcp` (MCP Registry: `io.github.mastyf-ai/foresight`).
+- **Postman**: try every endpoint in the [public collection](https://www.postman.com/mastyf-support-4506682/mastyf/collection/bofr8ks/mastyf-foresight-l-api).
 
 See [mastyf.ai/foresight](https://www.mastyf.ai/foresight) for setup.
 </details>

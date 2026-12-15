@@ -3,6 +3,8 @@
  */
 
 export const SITE_NAME = 'mastyf.ai';
+/** Public Postman collection for the Foresight-L API. */
+export const FORESIGHT_POSTMAN_URL = 'https://www.postman.com/mastyf-support-4506682/mastyf/collection/bofr8ks/mastyf-foresight-l-api';
 export const CLOUD_NAME = 'mastyf.ai Cloud';
 
 /** Canonical production URL (www). Set NEXT_PUBLIC_APP_URL in Vercel to match. */

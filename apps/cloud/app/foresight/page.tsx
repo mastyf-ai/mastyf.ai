@@ -1,3 +1,4 @@
+import { FORESIGHT_POSTMAN_URL } from '@/lib/product-links';
 import type { Metadata } from 'next';
 import { ArrowDown, ArrowRight } from 'lucide-react';
 import { SiteNav } from '@/components/SiteNav';
@@ -356,7 +357,9 @@ export default async function ForesightPage() {
               <p>
                 Foresight-L on its own, for any agent stack: it sees each action before it runs and allows, holds or blocks it.
                 Built for coding agents and for instructions planted in what the agent reads. Poisoned MCP tool descriptions and harm
-                the user asks for are known gaps, listed below.
+                the user asks for are known gaps, listed below. Try every endpoint in our{' '}
+                <a href={FORESIGHT_POSTMAN_URL} target="_blank" rel="noopener noreferrer">public Postman collection</a>, or add it to an
+                MCP client from the official MCP Registry (<code>io.github.mastyf-ai/foresight</code>).
               </p>
             </header>
             <div className="s-rise"><ApiPlans signedIn={!!session} /></div>
