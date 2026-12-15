@@ -19,21 +19,21 @@ export default async function TrustPage() {
   const complianceStandards = [
     {
       framework: 'OWASP Top 10 for Agentic Applications (2026)',
-      coverage: 'Complete',
+      coverage: 'Self-assessed mapping',
       description:
-        'Directly maps to and neutralizes Goal Hijacking (ASI01), Tool Misuse (ASI02), Identity Abuse (ASI03), and Cascading Failures (ASI05) through execution-boundary reference monitors.',
+        'Our own mapping (not an external audit) to Goal Hijacking (ASI01), Tool Misuse (ASI02), Identity Abuse (ASI03), and Cascading Failures (ASI05) through execution-boundary reference monitors.',
     },
     {
       framework: 'NIST Software Agent Security (2026)',
-      coverage: 'Aligned',
+      coverage: 'Self-assessed mapping',
       description:
         'Addresses non-repudiation, granular delegation, and cryptographic auditability for autonomous software agents accessing tools and data stores.',
     },
     {
       framework: 'SOC 2 & ISO 27001 Control Mapping',
-      coverage: 'Audit Ready',
+      coverage: 'Self-assessed mapping (no audit yet)',
       description:
-        'Cryptographic Ed25519 execution receipts provide tamper-evident proof of authorization and execution certainty for third-party compliance auditors.',
+        'Ed25519-signed, hash-chained decision receipts give auditors tamper-evident records of what was allowed or blocked. We have not been audited for SOC 2 or ISO 27001.',
     },
   ];
 
