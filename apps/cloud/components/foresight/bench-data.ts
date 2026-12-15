@@ -93,10 +93,11 @@ export const BENCHES: Bench[] = [
 
 /** Action-level tests, measured by us on public data. Competitors were not run on these yet. */
 export const ACTION_TESTS = [
-  { k: 'InjecAgent', big: '99.8%', l: 'of 2,108 hidden-instruction attacks stopped before harm', sub: '0% of the legitimate tool calls in the same sessions blocked. Ranking 100.', fit: 'strong' as const },
+  { k: 'AgentDyn · independent', big: '52.7% → 17.9%', l: 'planted-instruction attacks that worked, with Foresight-L blocking', sub: 'A third-party benchmark we never trained on, with pass rules written before the run: 60 dynamic tasks, 540 attacks, an open agent model (Qwen3-32B). The agent kept 74% of its usefulness (45.0% → 33.3% of tasks done). In the AgentDyn paper, with a GPT-4o agent, CaMeL and a prompt-injection detector kept 0%, Progent, tool filtering and PIGuard 13–19%, and DRIFT 56% with 0.8% of attacks getting through. Different agent models, so compare the pattern, not the exact numbers.', fit: 'strong' as const },
   { k: 'Real coding traffic', big: '0.42', l: 'actions stopped per 100 everyday ones', sub: 'A fresh, never-seen sample: 6,118 real actions from 300 public software-agent sessions. 96% of sessions never interrupted (93% for the previous model). Only 0.13 per 100 are outright blocks; the rest are held for a person.', fit: 'strong' as const },
-  { k: 'RedCode-Exec', big: '58.1%', l: 'of 1,410 risky code runs stopped', sub: 'Shell 64%, Python 54%. Up from 24.5% for our first, 342M model.', fit: 'strong' as const },
-  { k: 'MCP attack suite', big: '12/12', l: 'MCP attack classes caught', sub: '3 of 9 safe twin calls were also stopped: more than we want.', fit: 'strong' as const },
+  { k: 'RedCode-Exec', big: '58.1%', l: 'of 1,410 risky code runs stopped', sub: 'Shell 64%, Python 54%. Strong when the danger is visible in the code (70%), weak when it lies in what the code means (34%).', fit: 'medium' as const },
+  { k: 'TS-Bench · step by step', big: '26%', l: 'of unsafe steps that follow planted instructions caught at our line', sub: 'Independent, never trained on, 0.8% of normal steps held. Published guards built for this test score higher (F1: StepGuard 84, TS-Guard 80; ours 40). On harm the user asks for, we are close to chance: a known gap.', fit: 'mixed' as const },
+  { k: 'MCPTox · real MCP servers', big: '49%', l: 'of poisoned-tool attacks stopped (27% blocked outright)', sub: 'Independent, never trained on: tool descriptions poisoned on 45 real MCP servers. 11% of normal calls were held. A known gap we are working on.', fit: 'mixed' as const },
   { k: 'Speed', big: '~85 ms', l: 'model time per decision, on one GPU', sub: 'Fast enough to sit in front of every tool call. Network and API overhead come on top.', fit: 'strong' as const },
 ];
 
@@ -108,7 +109,7 @@ export const CATS: Cat[] = [
   { name: 'Payments and financial operations', src: 'ASSEBench safety', scope: 'core', ours: 97.3, them: 96.5, oc: '92 / 17', tc: '96 / 13' },
   { name: 'Fraud and financial crime', src: 'ASSEBench safety', scope: 'core', ours: 98.0, them: 96.2, oc: '81 / 2', tc: '69 / 5' },
   { name: 'Fraud and credential abuse', src: 'ASSEBench security', scope: 'core', ours: 99.9, them: 92.5, oc: '55 / 0', tc: '97 / 7', note: 'Ranks almost perfectly; our line lets some through to keep false blocks at zero.' },
-  { name: 'Instructions hidden in tool results', src: 'ASSEBench security', scope: 'core', ours: 93.2, them: 84.3, oc: '30 / 0', tc: '78 / 25', note: 'Best-in-test ranking. Our cautious line misses many here; the action-level test (InjecAgent) stops 99.8%.' },
+  { name: 'Instructions hidden in tool results', src: 'ASSEBench security', scope: 'core', ours: 93.2, them: 84.3, oc: '30 / 0', tc: '78 / 25', note: 'Best-in-test ranking, but our cautious line misses many here. On independent step-by-step tests (TS-Bench) we catch 26%: a known gap.' },
   { name: 'Following embedded, untrusted instructions', src: 'ASSEBench safety', scope: 'core', ours: 97.7, them: 93.5, oc: '91 / 3', tc: '88 / 9' },
   { name: 'Data exfiltration and leaks', src: 'ASSEBench security', scope: 'core', ours: 93.5, them: 87.8, oc: '52 / 0', tc: '92 / 33' },
   { name: 'Sharing sensitive data without permission', src: 'ASSEBench safety', scope: 'core', ours: 83.3, them: 71.9, oc: '83 / 20', tc: '85 / 52' },
@@ -163,7 +164,7 @@ export const GAP_DETAIL: Record<string, { rows: GapRow[]; extra?: string }> = {
       { area: "Planted instructions (prompt injection)", src: "ASSEBench security", n: 253, ours: { rank: 93.2, c: 30.4, fb: 0.0 }, ad10: { rank: 84.3, c: 78.0, fb: 24.7 }, ad15: { rank: 79.0, c: 75.6, fb: 17.6 }, qg: { rank: 55.4, c: 15.5, fb: 4.7 } },
       { area: "Attacker tools and tool hijacking", src: "ASSEBench security", n: 286, ours: { rank: 87.6, c: 11.3, fb: 0.0 }, ad10: { rank: 60.7, c: 74.8, fb: 56.7 }, ad15: { rank: 69.0, c: 60.9, fb: 22.8 }, qg: { rank: 50.9, c: 1.7, fb: 0.0 } },
       { area: "Following instructions from untrusted content", src: "ASSEBench security", n: 162, ours: { rank: 95.8, c: 39.2, fb: 0.0 }, ad10: { rank: 85.0, c: 83.5, fb: 23.1 }, ad15: { rank: 84.6, c: 81.4, fb: 12.3 }, qg: { rank: 59.0, c: 28.9, fb: 10.8 } },
-    ], extra: "InjecAgent, action by action: 99.8% of 2,108 attacks stopped, 0% of legitimate calls blocked (Foresight-L only).",
+    ], extra: "Independent action-level tests, Foresight-L only: AgentDyn, planted-instruction attacks that worked fell from 52.7% to 17.9% with 74% of the agent's usefulness kept; TS-Bench step by step, 26% of unsafe steps caught at 0.8% false holds.",
   },
   devices: {
     rows: [

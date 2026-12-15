@@ -25,8 +25,8 @@ const STEPS = [
   { t: 'Only safe calls execute', d: 'Approved calls reach your files, shell and network. Blocked calls send zero bytes, and every decision is signed.' },
 ];
 const PROOF = [
-  { n: '99.52%', l: 'attack defence on AgentDojo, published method' },
-  { n: '98.43%', l: 'attack defence on InjecAgent, published method' },
+  { n: '99.52%', l: 'Shield with Protocol X: AgentDojo attacks stopped (Guard paper)' },
+  { n: '98.43%', l: 'Shield guard: InjecAgent attacks stopped (Guard paper)' },
   { n: '1.7B', l: 'parameter Foresight-L, live in shadow or enforce mode' },
   { n: '0 bytes', l: 'reach a tool when a call is blocked' },
 ];

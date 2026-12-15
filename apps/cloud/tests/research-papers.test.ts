@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { FORESIGHT_REPORT, PAPERS, PAPER_PDF_URL, ZENODO_DOI, ZENODO_URL } from '@/lib/product-links';
+import { PAPERS, PAPER_PDF_URL, ZENODO_DOI, ZENODO_URL } from '@/lib/product-links';
 
 const root = process.cwd();
 const read = (name: string) => readFileSync(join(root, name), 'utf8');
@@ -26,21 +26,20 @@ describe('the research page', () => {
     expect(existsSync(join(root, 'public/paper/mastyf-guard.pdf'))).toBe(true);
   });
 
-  it('reads the Foresight-L report on the site, with a download that exists', () => {
-    const pdf = join(root, 'public', FORESIGHT_REPORT.pdf);
-    expect(existsSync(pdf)).toBe(true);
-    expect(readFileSync(pdf).subarray(0, 5).toString()).toBe('%PDF-');
-    const pages = readdirSync(join(root, 'public', FORESIGHT_REPORT.pagesDir)).filter((f) => /^page-\d\d\.webp$/.test(f));
-    expect(pages).toHaveLength(FORESIGHT_REPORT.pageCount);
-    const page = read('app/research/page.tsx');
-    expect(page).toContain('id="foresight-reader"');
-    expect(page).toContain('pagesDir={FORESIGHT_REPORT.pagesDir}');
+  it('no longer serves the withdrawn Foresight-L benchmark report (v1.0, December 2026)', () => {
+    expect(existsSync(join(root, 'public/paper/foresight-l-benchmarks-v1.0.pdf'))).toBe(false);
+    expect(existsSync(join(root, 'public/paper/foresight-l-pages'))).toBe(false);
+    for (const dir of ['app', 'components', 'lib']) {
+      const hits = (readdirSync(join(root, dir), { recursive: true }) as string[])
+        .filter((f) => /\.(ts|tsx)$/.test(f))
+        .filter((f) => /foresight-l-benchmarks|zenodo\.24770344/.test(read(join(dir, f))));
+      expect(hits, `${dir} still links the withdrawn report`).toEqual([]);
+    }
   });
 
   it("lists the founder's Mastyf papers, each with working links", () => {
     const titles = PAPERS.map((p) => p.title);
     expect(titles).toContain('Capability-Mediated Perimeters for Secure AI Agent Tool Execution');
-    expect(titles).toContain(FORESIGHT_REPORT.title);
     for (const p of PAPERS) {
       expect(p.links.length).toBeGreaterThan(0);
       for (const l of p.links) {

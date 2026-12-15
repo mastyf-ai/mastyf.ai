@@ -58,7 +58,7 @@ export function Waitlist() {
       {state === 'error' && <p className="wl__error" role="alert">{error}</p>}
       <div className="wl__foot">
         <button type="submit" className="sbtn sbtn--primary wl__submit" disabled={state === 'sending'}>
-          {state === 'sending' ? 'Sending…' : <>Request a pilot <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" /></>}
+          {state === 'sending' ? 'Sending…' : <>Request a paid pilot <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" /></>}
         </button>
         <p>Only your email is required. We never share your details. Want to start now instead? Pick an API plan above.</p>
       </div>
