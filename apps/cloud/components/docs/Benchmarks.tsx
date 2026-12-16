@@ -17,24 +17,14 @@ interface BenchmarkStat {
 
 const BENCHMARKS: BenchmarkStat[] = [
   {
-    id: 'agentdojo',
-    label: 'AgentDojo',
-    sublabel: 'Attack defense rate',
-    value: 99.52,
-    display: '99.52',
-    suffix: '%',
-    description: '629 adversarial episodes, clean task utility matching the unprotected baseline',
-    badge: 'Paper result',
-  },
-  {
     id: 'injecagent',
     label: 'InjecAgent',
-    sublabel: 'Indirect tool injection',
-    value: 98.43,
-    display: '98.43',
+    sublabel: 'Attacks stopped by Guard 1.5B',
+    value: 82.8,
+    display: '82.8',
     suffix: '%',
-    description: '4,216 indirect-injection cases, intercepted at the tool call',
-    badge: 'Paper result',
+    description: 'Our December 2026 re-test of the paper checkpoint on 2,108 attacks. The paper reported 98.43%; see the correction note on the research page.',
+    badge: 'Re-tested',
   },
   {
     id: 'throughput',

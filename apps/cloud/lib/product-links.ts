@@ -66,7 +66,7 @@ export const PAPERS: Paper[] = [
     title: 'Capability-Mediated Perimeters for Secure AI Agent Tool Execution',
     date: 'September 2026',
     summary:
-      'Conditional non-escalation invariants for an externally enforced execution perimeter, and an empirical evaluation against indirect prompt injection. The paper in the reader above.',
+      'Conditional non-escalation invariants for an externally enforced execution perimeter, and an empirical evaluation against indirect prompt injection. The paper in the reader above; read the December 2026 correction note first.',
     links: [
       { label: 'Zenodo', href: ZENODO_URL },
       { label: 'Research Square', href: RESEARCH_SQUARE_PAPER_URL },

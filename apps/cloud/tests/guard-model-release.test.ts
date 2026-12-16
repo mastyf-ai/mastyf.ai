@@ -24,7 +24,6 @@ describe('Guard 1.5B is a free research release with one source of truth', () =>
       'apps/cloud/app/api/v1/license/renew/route.ts',
       'apps/cloud/components/landing/stats.ts',
       'apps/cloud/components/landing/PlatformShowcase.tsx',
-      'apps/cloud/components/landing/InteractiveModelExplorer.tsx',
     ]) {
       expect(read(f), f).not.toMatch(/Rudraneel93\/mastyf-guard/);
     }

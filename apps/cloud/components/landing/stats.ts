@@ -1,7 +1,6 @@
 import { DEVELOPER_OFFER_PLACES, formatPlanPrice } from '@/lib/billing/plans';
 import { SHIELD_PLATFORM_ORDER, SHIELD_PLATFORMS, shieldPlatformAvailable } from '@/lib/billing/shield-builds';
 import { SITE_NAME, ZENODO_DOI } from '@/lib/product-links';
-import { GUARD_MODEL_URL } from '@/lib/guard-model';
 
 export const HERO_HEADLINE = {
   line1: 'Your AI can reason.',
@@ -26,36 +25,6 @@ export const HERO_VALUE_PILLARS = [
     id: 'complete-mediation',
     title: 'Non-ALLOW → zero backend execution',
     body: 'Complete mediation guarantees that any blocked or uncertain action results in zero backend bytes transmitted to tools.',
-  },
-] as const;
-
-export const HERO_TRUST_ITEMS = [
-  { label: `Paper DOI: ${ZENODO_DOI}`, href: `https://doi.org/${ZENODO_DOI}` },
-  { label: 'Mastyf Guard 1.5B (Frozen V6 Checkpoint)', href: GUARD_MODEL_URL },
-  { label: '99.52% attack defense on AgentDojo, in the paper', href: '#evaluation' },
-  { label: 'Complete mediation: 0 backend bytes on block', href: '#architecture' },
-] as const;
-
-export const HERO_STATS = [
-  {
-    value: '99.52%',
-    label: 'AgentDojo defense (paper)',
-    detail: 'Reported in the paper: 629 interactive episodes, clean task utility matching the unprotected baseline',
-  },
-  {
-    value: '98.43%',
-    label: 'InjecAgent defense (paper)',
-    detail: 'Reported in the paper: 4,216 benchmark instances, 267.7 ms median on a commodity CPU',
-  },
-  {
-    value: '~1.5 ms',
-    label: 'Rule check',
-    detail: 'Median for one call on a laptop CPU (95th percentile about 5 ms)',
-  },
-  {
-    value: '0 bytes',
-    label: 'Backend transmission',
-    detail: 'Strict transport isolation on BLOCK or ESCALATE decisions',
   },
 ] as const;
 

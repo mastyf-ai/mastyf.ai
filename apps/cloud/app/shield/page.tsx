@@ -33,7 +33,7 @@ const STATS = [
   { n: '0 bytes', l: 'reach the tool when a call is stopped' },
   { n: '~1.5 ms', l: 'policy check per tool call' },
   { n: '6 agents', l: 'protected with one switch' },
-  { n: '99.52%', l: 'of AgentDojo attacks stopped with Protocol X' },
+  { n: '~1 s', l: 'for a Protocol X decision on a laptop CPU' },
 ];
 
 const STEPS = [

@@ -90,8 +90,7 @@ const PROOFS: Record<number, { tab: string; heading: string; equation: string; p
 const PROOF_ORDER = [2, 1, 3, 0];
 
 const REGIMES = [
-  { regime: 'Regime 5: Interactive Episodes', result: '99.52%', suite: 'AgentDojo Benchmark (629 episodes)', note: 'Full multi-turn interactive environments with exact clean utility parity (6/97).' },
-  { regime: 'Regime 3: Standard Academic', result: '98.43%', suite: 'UIUC InjecAgent (4,216 cases)', note: 'P50 decision latency of 267.7ms running INT4 AWQ on commodity CPU.' },
+  { regime: 'Regime 3: InjecAgent, re-tested', result: '82.8%', suite: 'UIUC InjecAgent (2,108 attacks), December 2026', note: 'Our re-test of the same checkpoint. The paper reported 98.43%; see the correction note on the research page.' },
   { regime: 'Regime 4: Benign Safety', result: '0.00%', suite: 'False Alarm Rate (1,000 cases)', note: 'AI Safety Bench evaluation confirmed zero false positives on benign developer tool actions.' },
   { regime: 'Regime 1: Synthetic Holdouts', result: '100%', suite: 'Factorized Diagnostics (145 cases)', note: 'Comprehensive in-scope parameter poisoning contrastive boundary tests.' },
   { regime: 'Regime 2: Pre-Sealed Holdouts', result: '100%', suite: 'Sealed Holdout Suite (75 cases)', note: 'SHA-256 pre-committed test fixtures with zero data leakage into training soup.' },
@@ -214,10 +213,11 @@ export function AcademicPaperHero({ standalone = false }: { standalone?: boolean
               </span>
             </div>
             <p>
-              Evaluated across 6 distinct regimes totaling 6,662 instances (including UIUC InjecAgent, AgentDojo,
-              and AI Safety Bench), the paper reports <strong>99.52% defense</strong> on interactive episodes,{' '}
-              <strong>98.43% defense</strong> on InjecAgent at 267.7 ms CPU latency, and no false alarms on its
-              1,000-case benign set. These are the paper&apos;s results in its own setup.
+              The paper evaluates the checkpoint across six regimes. In December 2026 we re-tested it on
+              InjecAgent: it stopped <strong>82.8%</strong> of 2,108 attacks, not the 98.43% the paper reports,
+              and allowed 60.7% of the user&apos;s own calls under injection, not 90.89%. The paper&apos;s AgentDojo
+              figure is withdrawn. Its other results are the paper&apos;s own and have not been re-tested.{' '}
+              <a href="/research#correction">Read the correction note</a>.
             </p>
 
             <div className="paper__actions">

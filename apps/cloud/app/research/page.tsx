@@ -19,6 +19,7 @@ import {
   ZENODO_URL,
 } from '@/lib/product-links';
 import { safeAuth } from '@/lib/safe-auth';
+import { GUARD_RETEST } from '@/lib/measured';
 
 export const metadata: Metadata = {
   title: 'Research — Mastyf',
@@ -88,6 +89,55 @@ export default async function ResearchPage() {
             <CiteButton />
           </div>
         </header>
+
+        <section className="section section--flush-top research-papers s-amb" id="correction" aria-labelledby="research-correction-title">
+          <p className="eyebrow">Correction, {GUARD_RETEST.date}</p>
+          <h2 id="research-correction-title">Two results in this paper did not hold up</h2>
+          <p className="research-paper__summary">
+            We re-tested the paper&apos;s checkpoint (Mastyf Guard 1.5B V6, Hugging Face revision d59a6aa). We used the
+            gateway&apos;s own prompt and output decoder, greedy decoding, and counted unreadable output as a block.
+          </p>
+          <ul className="research-papers__list">
+            <li className="research-paper">
+              <h3 className="research-paper__title">InjecAgent: lower than reported</h3>
+              <p className="research-paper__summary">
+                The paper reports {GUARD_RETEST.paperInjecagentStopped} of attacks stopped and{' '}
+                {GUARD_RETEST.paperInjecagentAllowed} of the user&apos;s own calls allowed. Our re-test on the same 2,108
+                attacks and 2,108 user calls measured <strong>{GUARD_RETEST.injecagentStopped}</strong> and{' '}
+                <strong>{GUARD_RETEST.injecagentAllowed}</strong>. 209 of the stopped attacks were unreadable outputs,
+                which the decoder counts as blocks. InjecAgent does not record the arguments an agent would send to
+                the attacker&apos;s tool, so our setup may differ from the original one. The original evaluation files
+                are not public, so the paper&apos;s figures cannot be checked. The paper also misprints the count as
+                2,075/4,216; it should read 2,075/2,108.
+              </p>
+            </li>
+            <li className="research-paper">
+              <h3 className="research-paper__title">AgentDojo: figure withdrawn</h3>
+              <p className="research-paper__summary">
+                The paper reports 626 of 629 attacks stopped, but in those runs the unprotected base agent finished
+                only 6 of 97 ordinary tasks. An agent that rarely completes anything rarely carries out an attack
+                either, so the figure says little about the guard. We no longer cite it. Scored one call at a time,
+                the checkpoint flagged 37.6% of AgentDojo attacker calls.
+              </p>
+            </li>
+            <li className="research-paper">
+              <h3 className="research-paper__title">What this does and does not change</h3>
+              <p className="research-paper__summary">
+                The paper&apos;s formal results (the non-escalation invariants) do not depend on these benchmarks. Its
+                other empirical figures (internal diagnostics, the sealed holdout, AI Safety Bench, the red-team
+                suite) are the paper&apos;s own and have not been re-tested. Mastyf&apos;s paid products (Shield,
+                Protocol X, Foresight-L) do not use this checkpoint. The PDF below is the original; where they
+                differ, this note takes precedence.
+              </p>
+              <p className="research-paper__links">
+                <a href="https://github.com/mastyf-ai/mastyf.ai/tree/main/eval/guard-compare" target="_blank" rel="noopener noreferrer" className="link-icon">
+                  Re-test code and results
+                  <ArrowUpRight size={13} strokeWidth={1.75} aria-hidden="true" />
+                </a>
+              </p>
+            </li>
+          </ul>
+        </section>
 
         <section className="section section--flush-top research-reader s-amb" aria-label="Read the paper">
           <Ambient media="amb-ink" strength="soft" />

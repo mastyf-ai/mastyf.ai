@@ -11,8 +11,18 @@ export const MEASURED = {
   protocolX: { median: '~1 s', how: "Protocol X's recorded runs, laptop CPU" },
 } as const;
 
-/** Results reported in the paper (Das, 2026): its own setup, not a measurement of every install. */
-export const PAPER_RESULTS = {
-  agentdojo: '99.52%',
-  injecagent: '98.43%',
+/**
+ * Mastyf Guard 1.5B (V6, revision d59a6aa) re-tested on 16 December 2026: 2,108 InjecAgent attacks and
+ * 2,108 user calls under injection, the gateway's own prompt and decoder (eval/guard-compare). The paper
+ * reported 98.43% and 90.89% for the same checkpoint; see the correction note on /research.
+ * The paper's AgentDojo figure (99.52%) is not stated anywhere: its base agent finished only 6 of 97
+ * clean tasks, so the figure says little about the guard.
+ */
+export const GUARD_RETEST = {
+  date: '16 December 2026',
+  injecagentStopped: '82.8%',
+  injecagentAllowed: '60.7%',
+  paperInjecagentStopped: '98.43%',
+  paperInjecagentAllowed: '90.89%',
+  correctionHref: '/research#correction',
 } as const;
