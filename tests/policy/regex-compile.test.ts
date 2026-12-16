@@ -49,7 +49,10 @@ describe('compilePolicyRegex', () => {
 
   it('uses worker-thread eval when enabled', () => {
     const prev = process.env.MASTYF_AI_REGEX_USE_WORKER;
+    const prevBudget = process.env.MASTYF_AI_REGEX_EVAL_TIMEOUT_MS;
     process.env.MASTYF_AI_REGEX_USE_WORKER = 'true';
+    // Production budget is 50ms. Starting a worker while other files run needs longer.
+    process.env.MASTYF_AI_REGEX_EVAL_TIMEOUT_MS = '5000';
     try {
       const re = compilePolicyRegex('secret');
       expect(safeRegexTest(re, 'my secret file', 1000)).toBe(true);
@@ -57,6 +60,8 @@ describe('compilePolicyRegex', () => {
     } finally {
       if (prev === undefined) delete process.env.MASTYF_AI_REGEX_USE_WORKER;
       else process.env.MASTYF_AI_REGEX_USE_WORKER = prev;
+      if (prevBudget === undefined) delete process.env.MASTYF_AI_REGEX_EVAL_TIMEOUT_MS;
+      else process.env.MASTYF_AI_REGEX_EVAL_TIMEOUT_MS = prevBudget;
     }
   });
 

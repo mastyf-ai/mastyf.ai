@@ -20,8 +20,11 @@ export default defineConfig({
       json: './test-results/results.json',
       junit: './test-results/junit.xml',
     },
-    maxConcurrency: 1,
-    fileParallelism: false,
+    maxConcurrency: 5,
+    fileParallelism: true,
+    // Two workers: four was enough to trip Vitest's onTaskUpdate RPC timeout
+    // and to starve the regex worker's startup budget.
+    maxWorkers: 2,
     testTimeout: 90_000,
     hookTimeout: 120_000,
     teardownTimeout: 60_000,

@@ -6,10 +6,9 @@ import { fileURLToPath } from 'node:url';
 import { MAX_POLICY_REGEX_SOURCE_LEN } from '../utils/eval-bounds.js';
 import { Logger } from '../utils/logger.js';
 
-const REGEX_EVAL_TIMEOUT_MS = parseInt(
-  process.env.MASTYF_AI_REGEX_EVAL_TIMEOUT_MS || '50',
-  10,
-);
+function regexEvalTimeoutMs(): number {
+  return parseInt(process.env.MASTYF_AI_REGEX_EVAL_TIMEOUT_MS || '50', 10);
+}
 
 const WORKER_SCRIPT = fileURLToPath(new URL('./regex-eval-worker.mjs', import.meta.url));
 
@@ -79,9 +78,10 @@ function safeRegexTestInline(regex: RegExp, input: string): boolean {
   try {
     const matched = regex.test(input);
     const elapsed = Date.now() - start;
-    if (elapsed > REGEX_EVAL_TIMEOUT_MS) {
+    const budget = regexEvalTimeoutMs();
+    if (elapsed > budget) {
       Logger.warn(
-        `[policy] Regex eval exceeded ${REGEX_EVAL_TIMEOUT_MS}ms (${elapsed}ms) — treating as non-match`,
+        `[policy] Regex eval exceeded ${budget}ms (${elapsed}ms) — treating as non-match`,
       );
       return false;
     }
@@ -105,10 +105,11 @@ function safeRegexTestWorker(regex: RegExp, input: string): boolean {
         input,
       },
     });
-    const waitResult = Atomics.wait(state, 0, 0, REGEX_EVAL_TIMEOUT_MS + 25);
+    const budget = regexEvalTimeoutMs();
+    const waitResult = Atomics.wait(state, 0, 0, budget + 25);
     if (waitResult === 'timed-out' || Atomics.load(state, 0) !== 1) {
       Logger.warn(
-        `[policy] Regex worker eval exceeded ${REGEX_EVAL_TIMEOUT_MS}ms — treating as non-match`,
+        `[policy] Regex worker eval exceeded ${budget}ms — treating as non-match`,
       );
       return false;
     }
