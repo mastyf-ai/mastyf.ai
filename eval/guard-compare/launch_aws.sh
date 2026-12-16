@@ -2,7 +2,8 @@
 # Compare Guard 1.5B v2 (V6) and v3 on one GPU box in us-east-1. Never runs a model locally.
 #   CASES=path/to/cases.jsonl BUCKET=<s3 bucket> eval/guard-compare/launch_aws.sh
 # Cost: one g5.xlarge / g6e.xlarge, about 30-45 min (~US$1), hard cap 2 h, then the box terminates itself.
-# The box reads the Hugging Face token from SSM ($HF_TOKEN_PARAM) with its instance role; the token
+# The box reads the Hugging Face token from SSM ($HF_TOKEN_PARAM) with its instance role (mastyf-trainer-ec2,
+# which must be allowed ssm:GetParameter on that name; it stops at once if not). The token
 # never passes through this machine. Results: s3://$BUCKET/runs/guard-compare/<stamp>/summary.json
 set -euo pipefail
 cd "$(dirname "$0")/../.."
@@ -28,7 +29,9 @@ die() { echo "\$1" | aws s3 cp - \$P/\$1; aws s3 cp --only-show-errors \$LOG \$P
 mkdir -p /opt/gw /data/out && cd /opt/gw
 aws s3 cp --only-show-errors \$P/bundle.tgz /tmp/b.tgz && tar xzf /tmp/b.tgz -C /tmp && cp -r /tmp/mastyf_gateway/mastyf_gateway /opt/gw/ || die FAILED_BUNDLE
 aws s3 cp --only-show-errors \$P/cases.jsonl /data/cases.jsonl || die FAILED_CASES
-export HF_TOKEN=\$(aws ssm get-parameter --name $HF_TOKEN_PARAM --with-decryption --query Parameter.Value --output text) || die FAILED_TOKEN
+TOK=\$(aws ssm get-parameter --name $HF_TOKEN_PARAM --with-decryption --query Parameter.Value --output text) && [ -n "\$TOK" ] || die FAILED_TOKEN
+set +x; export HF_TOKEN=\$TOK; set -x
+for R in ${V2%@*} ${V3%@*}; do curl -sf -o /dev/null -H "Authorization: Bearer \$HF_TOKEN" https://huggingface.co/\$R/resolve/main/README.md || die FAILED_HF_ACCESS; done
 curl -LsSf https://astral.sh/uv/install.sh | sh && export PATH=/root/.local/bin:\$PATH
 uv venv --python 3.11 /opt/venv && . /opt/venv/bin/activate && uv pip install torch "transformers>=4.45,<5" "peft>=0.13" accelerate huggingface_hub pydantic || die FAILED_INSTALL
 export HF_HOME=/data/hf
