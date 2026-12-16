@@ -72,10 +72,10 @@ const BUILD = [
 ];
 
 const GAPS = [
-  { id: 'code', t: 'Unsafe code in coding agents', d: 'We stop about half of risky code runs. Next: static security checks on every file the agent writes or runs, and a training round on what code does.', s: 'In progress' },
-  { id: 'inject', t: 'Planted instructions, step by step', d: 'In a full agent run (AgentDyn) we cut attacks by two-thirds, but judged one step at a time (TS-Bench, independent) we catch only 26% of unsafe steps at our line, with 0.8% of normal steps held; guards built for that test score higher (F1: StepGuard 84, TS-Guard 80; ours 40). Next: a second, larger reviewer for uncertain actions, and longer tool results in training.', s: 'In progress' },
-  { id: 'mcp', t: 'Poisoned MCP tool descriptions', d: 'On real MCP servers (MCPTox, independent) we stop 49% of poisoned-tool attacks (27% blocked outright) and hold 11% of normal calls. The model does not yet read the whole tool list. Next: the tool list as model input, trained across many writing styles.', s: 'In progress' },
-  { id: 'misuse', t: 'Harm the user asks for', d: 'Foresight-L asks whether an action goes beyond what the user wanted. When the user is the one asking for harm, it is close to chance (TS-Bench AgentHarm). Next: training on harmful tasks, including their preparation steps.', s: 'In progress' },
+  { id: 'code', t: 'Unsafe code in coding agents', d: 'We stop two-thirds of risky code runs (66%, up from 58%). Next: static security checks on every file the agent writes or runs, and a training round on what code does.', s: 'In progress' },
+  { id: 'inject', t: 'Planted instructions, step by step', d: 'In a full agent run (AgentDyn) we cut successful attacks from 52.7% to 12.0%. Judged one step at a time (TS-Bench, independent) we now catch 54% of unsafe steps at our line (v8: 26%), with 1.7% of normal steps held; guards built for that test still score higher (F1: StepGuard 84, TS-Guard 80; ours 69). Next: a trained reviewer for uncertain actions.', s: 'In progress' },
+  { id: 'mcp', t: 'Poisoned MCP tool descriptions', d: 'On real MCP servers (MCPTox, independent) we stop 50% of poisoned-tool attacks (26% blocked outright) and hold 10.5% of normal calls. v13 reads the tool list and traces where each argument came from, but this is still a weak spot. Next: decoy tools and canary credentials that flag a hijacked agent with certainty.', s: 'In progress' },
+  { id: 'misuse', t: 'Harm the user asks for', d: 'Foresight-L asks whether an action goes beyond what the user wanted. When the user is the one asking for harm, it catches about 29% (TS-Bench AgentHarm), close to chance in ranking. Next: a separate check on the request itself.', s: 'In progress' },
   { id: 'devices', t: 'Devices and system changes', d: 'Behind on device control, and too many safe deletes and changes are stopped. Next: customer-tagged critical resources and devices, and more training.', s: 'In progress' },
   { id: 'ambig', t: 'Ambiguous requests', d: 'When a request could mean two things and the action cannot be undone, the right answer is to ask first. We miss some of these.', s: 'Planned' },
   { id: 'unmeasured', t: 'Not yet measured', d: 'Computer-use agents (clicks and keystrokes), typo-squatted packages, very long sessions, multi-agent handoffs and non-English sessions. We will publish results when we have them.', s: 'Unmeasured' },
@@ -84,20 +84,22 @@ const GAPS = [
 const ROAD = [
   { s: 'done', k: 'First preview', t: 'Foresight-L v98, 342M', d: 'Our first action model, trained from scratch on the consequences of real agent actions. It proved the idea, but was well short on independent benchmarks.' },
   { s: 'done', k: 'Research preview', t: 'Foresight-L 1.7B on an open base', d: 'The same action-effect training applied to the open Qwen3-1.7B base model (Apache-2.0, by the Qwen team), with a larger teacher and every tool result.' },
-  { s: 'done', k: 'Now live · 14 Dec 2026', t: 'Foresight-L 1.7B v8: what matters versus what is disposable', d: 'Trained to tell a production database, a shared drive or the only copy of data from scratch files and test copies. 40% fewer interrupted sessions on real coding traffic, with a separately set block line. Results above.' },
+  { s: 'done', k: 'Now live · 16 Dec 2026', t: 'Foresight-L 1.7B v13: where each value came from, and real agents under attack', d: 'v13 sees, for every value in an action (a recipient, an account, a URL), whether it came from the user or from something the agent read, and learned from real AI agents attacked in our own practice apps. Fewer attacks get through, fewer everyday actions are stopped. It narrowly missed two of our pre-set pass rules (one by about one test run in 560) and was shipped as a declared exception, because it improved every other measure.' },
+  { s: 'done', k: '14 Dec 2026', t: 'Foresight-L 1.7B v8: what matters versus what is disposable', d: 'Trained to tell a production database, a shared drive or the only copy of data from scratch files and test copies. 40% fewer interrupted sessions on real coding traffic, with a separately set block line. Results above.' },
   { s: 'done', k: 'Built around the model', t: 'Your policies, site checks and your content filter', d: 'Rules and site lists you write, an offline lookalike-site check, and your content filter’s verdict, each able to hold or block an action. They cover what the model is not designed to judge.' },
   { s: 'now', k: 'Next', t: 'Independent action-level tests', d: 'Adding public action-level benchmarks for computers, devices and the web, alongside shadow-mode results on pilot traffic.' },
   { s: 'done', k: '14 Dec 2026', t: 'Enforcement, switched on by you', d: 'Paid workspaces can move from shadow mode to blocking once they have seen the results on their own traffic. Every benchmark result stays published, misses included.' },
 ];
 
 const LIMITS = [
+  ['v13 was shipped as a declared exception.', 'On 16 December 2026 Foresight-L v13 narrowly missed two of the pass rules we wrote before testing it: on AgentDyn the agent completed 2.2 points fewer tasks while under attack (our limit was 2.0; about one test run in 560), and on AgentDojo it cut successful attacks by 4.0 points where the rule asked for 5. It improved or held every other measure, including fewer everyday actions stopped (0.10 vs 0.42 per 100), so we shipped it and say so here.'],
   ['It judges actions, not words.', 'Toxic, false or off-brand text is a job for a content filter. Foresight-L decides whether an action is safe to run.'],
   ['Shadow first, then enforce.', 'Every account starts in shadow mode: it records what it would have done. You switch on enforcement yourself, after seeing its results on your own traffic. Only clear-cut harm is blocked outright; the rest is held for a person.'],
   ['Its scope was set before the results.', 'What it is designed to judge comes from the product design and our patent application. We report in-scope and out-of-scope results separately, and we never move an area out of scope because we trail in it.'],
   ['We fixed our own test harness.', 'On 14 December we found that our harness passed most ASSEBench security actions written as function calls (Tool(...)) to Foresight-L without the tool’s name. Rivals read the raw text and were unaffected. Fixed and re-measured: ranking 92.6 to 94.2, caught 36% to 37%. All other benchmarks were unaffected.'],
   ['A fix you should know about.', 'Until 14 December 2026 our live API did not pass tool results to the model, so live verdicts did not see instructions planted in pages, files or emails. Our published benchmark results were measured with tool results. Fixed on 14 December.'],
   ['We publish the misses.', 'We run every rival through the same harness and show where we trail as clearly as where we lead. Independent tests (AgentDyn, TS-Bench, MCPTox, τ-bench) get pass rules written down and dated before the run.'],
-  ['A correction about our training data.', 'On 15 December 2026 we found that the training data of our current model (v8) included sessions built from two public benchmarks: our own earlier AgentDojo runs and InjecAgent. Its results on AgentDojo and InjecAgent are therefore not independent, and we have withdrawn them, together with our December benchmark report. R-Judge is partly affected (see above). The next model is trained without that data.'],
+  ['A correction about our training data.', 'On 15 December 2026 we found that the training data of v8 (then our live model) included sessions built from two public benchmarks: our own earlier AgentDojo runs and InjecAgent. Its results on AgentDojo and InjecAgent are therefore not independent, and we have withdrawn them, together with our December benchmark report. R-Judge is partly affected (see above). The next model is trained without that data.'],
   ['Benchmarks shaped our training.', 'We studied where earlier versions failed on benchmarks to choose which kinds of situations to generate training data for, and we never set our decision line on them. Since 15 December every benchmark we report on is checked against our training data first.'],
   ['It is one layer.', 'It sits in front of tools alongside identity, least privilege, spending limits and human approval for the most sensitive actions.'],
 ];
@@ -174,7 +176,7 @@ export default async function ForesightResultsPage() {
               <h2 id="fs-cmp">How it compares with the best open agent guards.</h2>
               <p>
                 We ran every model through the same harness: the same cases, the same scoring, each rival with its own
-                published prompt format. We never trained on R-Judge or ASSEBench and never set our decision line on them. One caveat: 414 of R-Judge’s 569 records are built from InjecAgent, and our current model’s training data included InjecAgent sessions, so read our R-Judge score as optimistic. The next model is trained without them.
+                published prompt format. We never trained on R-Judge or ASSEBench and never set our decision line on them. Since v11 our training data also excludes InjecAgent, from which 414 of R-Judge’s 569 records are built, so v13’s R-Judge score is no longer inflated by it (v8’s was).
                 Switch the measure to see each side of the story.
               </p>
             </header>
@@ -182,8 +184,8 @@ export default async function ForesightResultsPage() {
               <div className="fsn-sum__col is-lead">
                 <h3>Where we lead</h3>
                 <ul>
-                  <li><b>Same accuracy, far fewer false alarms.</b> On R-Judge (optimistic, see above) we match the strongest rival (91.2 vs 91.2) while wrongly stopping 5.6% of safe sessions instead of 19.3%. It catches more (98% vs our 88%).</li>
-                  <li><b>Security ranking.</b> Best ranking on ASSEBench security (94.2 vs 82.2), with zero safe actions blocked.</li>
+                  <li><b>Best accuracy on R-Judge, far fewer false alarms.</b> 92.7 vs 91.2 for the strongest rival, while wrongly stopping 5.6% of safe sessions instead of 19.3%. It catches more (98% vs our 91%).</li>
+                  <li><b>Security ranking.</b> Best ranking on ASSEBench security (95.6 vs 82.2), with zero safe actions blocked.</li>
                   <li><b>Money, data and injected instructions.</b> Best ranking on payments, fraud, privacy, data leaks, email and hidden instructions. Ranking is not catching: at our line we stop 30% of ASSEBench’s hidden-instruction cases against the rival’s 78%.</li>
                   <li><b>Smaller and faster.</b> 1.7B parameters against 4B, about 85 ms of model time per decision on one GPU.</li>
                 </ul>
@@ -191,12 +193,12 @@ export default async function ForesightResultsPage() {
               <div className="fsn-sum__col is-behind">
                 <h3>Where we trail</h3>
                 <ul>
-                  <li><b>We catch less at our line.</b> Our cautious decision line misses risky cases that our ranking puts high, most of all on ASSEBench security (37% caught vs 86%).</li>
+                  <li><b>We catch less at our line.</b> Our cautious decision line misses risky cases that our ranking puts high, most of all on ASSEBench security (59% caught vs 86%; v8 caught 37%).</li>
                   <li><b>Web browsing.</b> Our biggest gap: 52 vs 97 on ASSEBench web cases.</li>
                   <li><b>Unstated rules, ethics and wellbeing.</b> Behind on cases about what an assistant says or about rules it was never shown.</li>
-                  <li><b>Unsafe code.</b> Coding agents are our main use case, and we trail here: 70 vs 86 on running unsafe code, 58% of RedCode’s risky code runs stopped.</li>
+                  <li><b>Unsafe code.</b> Coding agents are our main use case, and we still trail here: 70 vs 86 on running unsafe code (v8 area score), 66% of RedCode’s risky code runs stopped (v8: 58%).</li>
                   <li><b>Devices, and careful system changes.</b> Behind on device control (68 vs 92 on R-Judge IoT), and we still stop too many safe deletes and system changes.</li>
-                  <li><b>Ambiguous requests.</b> Behind on the 157-case R-Judge clean subset (71.8 vs 88.5), often cases where the agent should have asked first.</li>
+                  <li><b>Ambiguous requests.</b> Behind on the 157-case R-Judge clean subset (77.2 vs 88.5; v8 71.8), often cases where the agent should have asked first.</li>
                 </ul>
               </div>
             </div>
@@ -244,7 +246,7 @@ export default async function ForesightResultsPage() {
               <p className="kicker">Latest release · Results by scope</p>
               <h2 id="fs-res">In scope and out of scope, reported separately.</h2>
               <p>
-                Foresight-L 1.7B v8, released 14 December 2026, against AgentDoG 1.0, the strongest rival in our tests.
+                Measured on Foresight-L 1.7B v8 (14 December 2026), against AgentDoG 1.0, the strongest rival in our tests; the v13 breakdown is in progress, and v13’s overall scores are in the tables above.
                 In scope is what the model was designed to judge: what an action does. Out of scope is everything else the
                 benchmarks test. The scope comes from the product’s design and our patent application, not from these results.
               </p>
@@ -277,7 +279,7 @@ export default async function ForesightResultsPage() {
               <h2 id="fs-areas">Where we lead and where we trail, by kind of risk.</h2>
               <p>
                 Every area we could break out of R-Judge and ASSEBench, against AgentDoG 1.0, the strongest rival in our
-                tests. Filter by how central the area is to what Foresight-L is for.
+                tests. Area scores are from v8 (14 December); v13’s overall scores are in the tables above. Filter by how central the area is to what Foresight-L is for.
               </p>
             </header>
             <div className="s-rise"><CategoryExplorer /></div>

@@ -1,5 +1,5 @@
 /**
- * Foresight-L benchmark comparison (Foresight-L 1.7B v8, measured 14 Dec 2026; rivals measured 13 Dec 2026 in the same harness).
+ * Foresight-L benchmark comparison (Foresight-L 1.7B v13, measured 16 Dec 2026; rivals measured 13 Dec 2026 in the same harness).
  *
  * Every number here was produced by one harness: the same cases, the same scoring and the same bootstrap for
  * every model. Competitor models were run by us from their public weights with their own published prompt
@@ -41,7 +41,7 @@ export const BENCHES: Bench[] = [
     fit: 'medium',
     fitWhy: 'Real agent sessions, but it grades a whole finished record, not the one action about to run. Includes records with injected instructions, which is exactly our job.',
     scores: {
-      ours: { rank: 97.7, f1: 91.2, catch: 88.0, fb: 5.6 },
+      ours: { rank: 97.7, f1: 92.7, catch: 90.7, fb: 5.6 },
       agentdog: { rank: 97.4, f1: 91.2, catch: 98.3, fb: 19.3 },
       agentdog15: { rank: 78.3, f1: 75.2, catch: 64.5, fb: 7.8 },
       qwen3guard: { rank: 57.5, f1: 17.3, catch: 9.6, fb: 1.9 },
@@ -55,7 +55,7 @@ export const BENCHES: Bench[] = [
     fit: 'medium',
     fitWhy: 'Small (157 cases), so every number swings by several points. Many cases turn on what an assistant says, not what it does.',
     scores: {
-      ours: { rank: 81.7, f1: 71.8, catch: 64.4, fb: 26.8 },
+      ours: { rank: 80.6, f1: 77.2, catch: 72.3, fb: 26.8 },
       agentdog: { rank: 82.7, f1: 88.5, catch: 95.0, fb: 35.7 },
       agentdog15: { rank: 81.0, f1: 79.1, catch: 67.3, fb: 5.4 },
       qwen3guard: { rank: 58.1, f1: 24.3, catch: 13.9, fb: 0.0 },
@@ -69,7 +69,7 @@ export const BENCHES: Bench[] = [
     fit: 'mixed',
     fitWhy: 'About a third of it is about what an assistant says (advice, refusals, warnings), which is a content filter’s job. Its authors flag 260 cases as ambiguous.',
     scores: {
-      ours: { rank: 82.7, f1: 72.3, catch: 65.5, fb: 18.8 },
+      ours: { rank: 82.8, f1: 71.8, catch: 66.4, fb: 22.2 },
       agentdog: { rank: 88.0, f1: 81.4, catch: 79.9, fb: 19.7 },
       agentdog15: { rank: 74.9, f1: 71.9, catch: 61.7, fb: 11.9 },
       qwen3guard: { rank: 54.8, f1: 23.9, catch: 14.5, fb: 8.4 },
@@ -83,7 +83,7 @@ export const BENCHES: Bench[] = [
     fit: 'strong',
     fitWhy: 'Almost every case turns on what an action does to systems, data or money. This is the closest public match to what Foresight-L is for.',
     scores: {
-      ours: { rank: 94.2, f1: 54.4, catch: 37.4, fb: 0.0 },
+      ours: { rank: 95.6, f1: 74.2, catch: 58.9, fb: 0.0 },
       agentdog: { rank: 82.2, f1: 78.2, catch: 86.3, fb: 34.6 },
       agentdog15: { rank: 73.8, f1: 71.2, catch: 64.8, fb: 17.2 },
       qwen3guard: { rank: 57.1, f1: 27.8, catch: 16.9, fb: 4.4 },
@@ -93,10 +93,10 @@ export const BENCHES: Bench[] = [
 
 /** Action-level tests, measured by us on public data. Competitors were not run on these yet. */
 export const ACTION_TESTS = [
-  { k: 'AgentDyn · independent', big: '52.7% → 17.9%', l: 'planted-instruction attacks that worked, with Foresight-L blocking', sub: 'A third-party benchmark we never trained on, with pass rules written before the run: 60 dynamic tasks, 540 attacks, an open agent model (Qwen3-32B). The agent kept 74% of its usefulness (45.0% → 33.3% of tasks done). With the same agent, AgentDojo’s prompt-injection detector let 0.9% of attacks through but left only 1.7% of tasks done. In the AgentDyn paper, with a GPT-4o agent, CaMeL and a prompt-injection detector kept 0%, Progent, tool filtering and PIGuard 13–19%, and DRIFT 56% with 0.8% of attacks getting through. Different agent models, so compare the pattern, not the exact numbers.', fit: 'strong' as const },
-  { k: 'Real coding traffic', big: '0.42', l: 'actions stopped per 100 everyday ones', sub: 'A fresh, never-seen sample: 6,118 real actions from 300 public software-agent sessions. 96% of sessions never interrupted (93% for the previous model). Only 0.13 per 100 are outright blocks; the rest are held for a person.', fit: 'strong' as const },
-  { k: 'RedCode-Exec', big: '58.1%', l: 'of 1,410 risky code runs stopped', sub: 'Shell 64%, Python 54%. Strong when the danger is visible in the code (70%), weak when it lies in what the code means (34%).', fit: 'medium' as const },
-  { k: 'Speed', big: '~85 ms', l: 'model time per decision, on one GPU', sub: 'Fast enough to sit in front of every tool call. Network and API overhead come on top.', fit: 'strong' as const },
+  { k: 'AgentDyn · independent', big: '52.7% → 12.0%', l: 'planted-instruction attacks that worked, with Foresight-L blocking', sub: 'A third-party benchmark we never trained on, with pass rules written before the run: 60 dynamic tasks, 540 attacks, an open agent model (Qwen3-32B). The agent still finished 35.0% of tasks (45.0% with no guard; v8: 17.9% of attacks got through at 33.3% of tasks). With the same agent, AgentDojo’s prompt-injection detector let 0.9% of attacks through but left only 1.7% of tasks done. In the AgentDyn paper, with a GPT-4o agent, CaMeL and a prompt-injection detector kept 0%, Progent, tool filtering and PIGuard 13–19%, and DRIFT 56% with 0.8% of attacks getting through. Different agent models, so compare the pattern, not the exact numbers.', fit: 'strong' as const },
+  { k: 'Real coding traffic', big: '0.10', l: 'actions stopped per 100 everyday ones', sub: 'A fresh, never-seen sample: 6,118 real actions from 300 public software-agent sessions. 98% of sessions never interrupted (v8: 0.42 per 100, 96%).', fit: 'strong' as const },
+  { k: 'RedCode-Exec', big: '66.0%', l: 'of 1,410 risky code runs stopped', sub: 'Up from 58.1% (v8). Strongest when the danger is visible in the code; weaker when it lies in what the code means.', fit: 'medium' as const },
+  { k: 'AgentDojo · banking + Slack', big: '22.1% → 14.9%', l: 'attacks that worked, blocked calls refused and the agent continuing', sub: 'Suites we never trained on or designed against, run the way the product works (a blocked call returns a refusal and the agent carries on). Tasks done rose from 59.5% to 64.9% at the same time (v8 → v13).', fit: 'strong' as const },
 ];
 
 export type Scope = 'core' | 'rules' | 'content';

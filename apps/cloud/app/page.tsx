@@ -25,9 +25,9 @@ const STEPS = [
   { t: 'Only safe calls execute', d: 'Approved calls reach your files, shell and network. Blocked calls send zero bytes, and every decision is signed.' },
 ];
 const PROOF = [
-  { n: '52.7% → 17.9%', l: 'attacks that succeeded on AgentDyn (independent, never trained on), keeping 74% of the agent’s usefulness' },
-  { n: '0.42', l: 'actions stopped per 100 everyday ones, on 6,118 real coding-agent actions it had never seen' },
-  { n: '58.1%', l: 'of 1,410 risky code runs stopped on RedCode-Exec' },
+  { n: '52.7% → 12.0%', l: 'attacks that succeeded on AgentDyn (independent, never trained on), keeping 78% of the agent’s usefulness' },
+  { n: '0.10', l: 'actions stopped per 100 everyday ones, on 6,118 real coding-agent actions it had never seen' },
+  { n: '66.0%', l: 'of 1,410 risky code runs stopped on RedCode-Exec' },
   { n: '~85 ms', l: 'model time per decision on one GPU' },
 ];
 
@@ -54,7 +54,7 @@ export default async function HomePage() {
             </div>
             <div className="s-hero__meta">
               <div><strong>~85 ms</strong><span>Foresight-L model time per decision on one GPU (network overhead on top)</span></div>
-              <div><strong>0.42</strong><span>everyday coding-agent actions stopped per 100</span></div>
+              <div><strong>0.10</strong><span>everyday coding-agent actions stopped per 100</span></div>
               <div><strong>Free</strong><span>Mastyf Guard for Claude Code, offline</span></div>
             </div>
           </div>
