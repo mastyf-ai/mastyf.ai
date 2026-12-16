@@ -4,6 +4,8 @@
   HF_TOKEN=... python distribution/huggingface/publish_card.py            # v2 card + licence, auto-approve
   HF_TOKEN=... python distribution/huggingface/publish_card.py --v3 superseded
   HF_TOKEN=... python distribution/huggingface/publish_card.py --dry-run
+  HF_TOKEN=... python distribution/huggingface/publish_card.py --pr       # token without write access:
+                                                                          # open an HF pull request instead
 
 --v3 superseded   prepends a "superseded / experimental" notice to the v3 card
                   (use only when eval/guard-compare says promote_v3 = false).
@@ -40,20 +42,26 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--v3", choices=["superseded"])
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--pr", action="store_true", help="open a Hugging Face pull request instead of committing")
     a = ap.parse_args()
     token = os.environ.get("HF_TOKEN")
     if not token and not a.dry_run:
         sys.exit("set HF_TOKEN")
     api = HfApi(token=token)
-    for name in ("README.md", "LICENSE.md"):
-        src = HERE / name
-        print(f"upload {src} -> {V2}/{name}")
-        if not a.dry_run:
-            api.upload_file(path_or_fileobj=str(src), path_in_repo=name, repo_id=V2,
-                            commit_message=f"{name}: free open research release, no payment or licence key")
+    from huggingface_hub import CommitOperationAdd
+    ops = [CommitOperationAdd(path_in_repo=n, path_or_fileobj=str(HERE / n)) for n in ("README.md", "LICENSE.md")]
+    print(f"{'open PR' if a.pr else 'commit'}: README.md, LICENSE.md -> {V2}")
+    if not a.dry_run:
+        info = api.create_commit(repo_id=V2, operations=ops, create_pr=a.pr,
+                                 commit_message="Free open research release: no payment or licence key",
+                                 commit_description="Removes the Lemon Squeezy checkout, the Rs 2,500 Guard Pro offer and a local file:// link; adds LICENSE.md.")
+        print(info.pr_url or info.commit_url)
     print(f"set {V2} gated=auto")
     if not a.dry_run:
-        api.update_repo_settings(repo_id=V2, gated="auto")
+        try:
+            api.update_repo_settings(repo_id=V2, gated="auto")
+        except Exception as e:  # needs a token with write access to the repo settings
+            print(f"could not set gated=auto ({type(e).__name__}); set it under Settings > Access requests")
     if a.v3 == "superseded":
         if a.dry_run:
             print(f"would prepend superseded notice to {V3}/README.md")
