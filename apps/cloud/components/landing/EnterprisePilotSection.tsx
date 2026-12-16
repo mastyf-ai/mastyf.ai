@@ -168,7 +168,7 @@ export function EnterprisePilotSection() {
             Deploy with white-glove engineering support and custom policy formulation.
           </span>
           <a
-            href="mailto:mastyf.support@gmail.com?subject=Enterprise%20Pilot%20Inquiry"
+            href="mailto:rudraneel.das@mastyf.ai?subject=Enterprise%20Pilot%20Inquiry"
             className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full text-xs font-semibold text-black bg-gradient-to-r from-cyan-400 to-blue-400 hover:from-cyan-300 hover:to-blue-300 transition-colors shadow-[0_0_20px_rgba(6,182,212,0.3)]"
           >
             <span>Request 30-Day Pilot</span>

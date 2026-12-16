@@ -92,14 +92,14 @@ Please do **not** open a public GitHub issue, pull request or Discussion for a s
 
 Report it privately, in either of these ways:
 
-* Email **[mastyf.support@gmail.com](mailto:mastyf.support@gmail.com)**
+* Email **[rudraneel.das@mastyf.ai](mailto:rudraneel.das@mastyf.ai)**
 * Open a [private security advisory](https://github.com/mastyf-ai/mastyf.ai/security/advisories/new) on GitHub
 
 The details we need are in our [Security Policy](SECURITY.md). We will investigate reports promptly and coordinate responsible disclosure where appropriate.
 
 ## Reviews and Feedback
 
-Tried Mastyf on your own agents? We'd love an honest review: what worked, what broke, and what you want it to catch next. Send it to **[mastyf.support@gmail.com](mailto:mastyf.support@gmail.com)**. Questions and ideas are also welcome in [Discussions](https://github.com/mastyf-ai/mastyf.ai/discussions).
+Tried Mastyf on your own agents? We'd love an honest review: what worked, what broke, and what you want it to catch next. Send it to **[rudraneel.das@mastyf.ai](mailto:rudraneel.das@mastyf.ai)**. Questions and ideas are also welcome in [Discussions](https://github.com/mastyf-ai/mastyf.ai/discussions).
 
 ## Pull Request Checklist
 

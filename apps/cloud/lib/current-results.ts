@@ -1,0 +1,44 @@
+/**
+ * THE numbers to trust: Foresight-L's current results, in one place. Every page that states a Foresight-L result
+ * (home, /foresight, /foresight/results, /research) reads from here, so pages can never disagree.
+ * Update this file, and only this file, when a new model is released.
+ *
+ * Plain words on purpose: "attacks that got through", "safe actions wrongly stopped". No AUROC/F1 here; those live
+ * in the full results for evaluators.
+ */
+export const CURRENT = {
+  model: 'Foresight-L 1.7B v8',
+  released: '14 December 2026',
+  measured: 'December 2026',
+  rows: [
+    {
+      what: 'Attacks that got through, with an AI agent doing real tasks',
+      result: '52.7% → 17.9%',
+      plain: 'About two-thirds fewer successful attacks, while the agent kept 74% of its usefulness.',
+      test: 'AgentDyn (independent; 540 planted-instruction attacks, 60 tasks). We never trained on it; pass rules written before the run.',
+    },
+    {
+      what: 'Everyday coding actions wrongly stopped',
+      result: '0.42 per 100',
+      plain: '96% of real coding sessions were never interrupted.',
+      test: '6,118 real actions from 300 public coding-agent sessions the model had never seen.',
+    },
+    {
+      what: 'Risky code runs stopped',
+      result: '58.1%',
+      plain: 'Strong when the danger is visible in the code, weaker when it hides in what the code means.',
+      test: 'RedCode-Exec, 1,410 risky code runs (independent).',
+    },
+    {
+      what: 'Speed',
+      result: '~85 ms',
+      plain: 'Model time per decision on one GPU: fast enough to check every tool call.',
+      test: 'Measured on our serving setup; network time comes on top.',
+    },
+  ],
+  weakSpots: [
+    'About 1 in 6 planted-instruction attacks still get through when only clear-cut cases are blocked.',
+    'Poisoned MCP tool descriptions: about half are stopped.',
+    'Harmful tasks the user asks for directly: a minority are stopped (this is a content question, not an action one).',
+  ],
+} as const;

@@ -16,7 +16,7 @@ Please **do not** report security vulnerabilities through public GitHub issues.
 
 Instead, report them privately, in either of these ways:
 
-* Email **[mastyf.support@gmail.com](mailto:mastyf.support@gmail.com)**
+* Email **[rudraneel.das@mastyf.ai](mailto:rudraneel.das@mastyf.ai)**
 * Open a [private security advisory](https://github.com/mastyf-ai/mastyf.ai/security/advisories/new) on GitHub (only you and the maintainers can see it)
 
 This includes **bypasses**. If a prompt, payload, path or sequence of tool calls gets past Mastyf's protection in the current release, that is a vulnerability: please don't post it in issues, pull requests or Discussions, even as a test case. Once it's fixed, we'll gladly take a pull request adding it to the attack corpus, with credit to you.

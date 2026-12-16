@@ -142,8 +142,8 @@ export default async function HomePage() {
                 <h2 id="proof-title">Independent tests, weak spots included</h2>
               </div>
               <span className="home-links">
-                <Link href="/foresight#actions" className="slink">All results <ArrowRight size={15} strokeWidth={1.75} aria-hidden="true" /></Link>
-                <Link href="/foresight#gaps" className="slink">Where it still misses <ArrowRight size={15} strokeWidth={1.75} aria-hidden="true" /></Link>
+                <Link href="/foresight/results#actions" className="slink">All results <ArrowRight size={15} strokeWidth={1.75} aria-hidden="true" /></Link>
+                <Link href="/foresight/results#gaps" className="slink">Where it still misses <ArrowRight size={15} strokeWidth={1.75} aria-hidden="true" /></Link>
               </span>
             </header>
             <div className="s-numbers s-rise">

@@ -539,3 +539,20 @@
 .fsn-get__card em { margin-top: auto; font-style: normal; font-size: 0.84rem; color: var(--accent); display: inline-flex; align-items: center; gap: 4px; }
 @media (max-width: 960px) { .fsn-get__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 600px) { .fsn-get__grid { grid-template-columns: 1fr; } }
+
+/* Current results: the one table of numbers to trust (lib/current-results.ts) */
+.cr { display: grid; gap: 20px; }
+.cr__meta { margin: 0; color: var(--ink-2); font-size: .95rem; }
+.cr__grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.cr__row { border: 1px solid var(--line); border-radius: 14px; padding: 18px; display: grid; gap: 6px; align-content: start; }
+.cr__what { font-size: .85rem; color: var(--ink-2); }
+.cr__num { font-size: 1.9rem; line-height: 1.1; }
+.cr__plain { margin: 0; font-size: .95rem; }
+.cr__test { margin: 0; font-size: .8rem; color: var(--ink-3); }
+.cr__weak { border-left: 3px solid var(--warn); padding: 4px 0 4px 16px; }
+.cr__weak h3 { margin: 0 0 6px; font-size: 1rem; }
+.cr__weak ul { margin: 0; padding-left: 18px; }
+.cr__more { margin: 0; }
+@media (max-width: 1000px) { .cr__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .cr__grid { grid-template-columns: 1fr; } }
+.research-archive > summary { cursor: pointer; padding: 18px 0; color: var(--ink-2); }
