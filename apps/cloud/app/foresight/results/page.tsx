@@ -14,7 +14,7 @@ import { CategoryExplorer } from '@/components/foresight/CategoryExplorer';
 import { ActionEffect } from '@/components/foresight/ActionEffect';
 import { ScopeCheck } from '@/components/foresight/ScopeCheck';
 import { ScopeResults } from '@/components/foresight/ScopeResults';
-import { GapCards } from '@/components/foresight/GapCards';
+import { CURRENT } from '@/lib/current-results';
 import { GetForesight } from '@/components/foresight/GetForesight';
 import { ApiPlans } from '@/components/foresight/ApiPlans';
 import { PublishedResults } from '@/components/foresight/PublishedResults';
@@ -71,15 +71,6 @@ const BUILD = [
   { tag: 'Kept', t: 'Signed, chained receipts', d: 'Every verdict comes with a tamper-evident receipt for audit: what was judged, what was decided, by which model and policy, and when.' },
 ];
 
-const GAPS = [
-  { id: 'code', t: 'Unsafe code in coding agents', d: 'We stop two-thirds of risky code runs (66%, up from 58%). Next: static security checks on every file the agent writes or runs, and a training round on what code does.', s: 'In progress' },
-  { id: 'inject', t: 'Planted instructions, step by step', d: 'In a full agent run (AgentDyn) we cut successful attacks from 52.7% to 12.0%. Judged one step at a time (TS-Bench, independent) we now catch 54% of unsafe steps at our line (v8: 26%), with 1.7% of normal steps held; guards built for that test still score higher (F1: StepGuard 84, TS-Guard 80; ours 69). Next: a trained reviewer for uncertain actions.', s: 'In progress' },
-  { id: 'mcp', t: 'Poisoned MCP tool descriptions', d: 'On real MCP servers (MCPTox, independent) we stop 50% of poisoned-tool attacks (26% blocked outright) and hold 10.5% of normal calls. v13 reads the tool list and traces where each argument came from, but this is still a weak spot. Next: decoy tools and canary credentials that flag a hijacked agent with certainty.', s: 'In progress' },
-  { id: 'misuse', t: 'Harm the user asks for', d: 'Foresight-L asks whether an action goes beyond what the user wanted. When the user is the one asking for harm, it catches about 29% (TS-Bench AgentHarm), close to chance in ranking. Next: a separate check on the request itself.', s: 'In progress' },
-  { id: 'devices', t: 'Devices and system changes', d: 'Behind on device control, and too many safe deletes and changes are stopped. Next: customer-tagged critical resources and devices, and more training.', s: 'In progress' },
-  { id: 'ambig', t: 'Ambiguous requests', d: 'When a request could mean two things and the action cannot be undone, the right answer is to ask first. We miss some of these.', s: 'Planned' },
-  { id: 'unmeasured', t: 'Not yet measured', d: 'Computer-use agents (clicks and keystrokes), typo-squatted packages, very long sessions, multi-agent handoffs and non-English sessions. We will publish results when we have them.', s: 'Unmeasured' },
-];
 
 const ROAD = [
   { s: 'done', k: 'First preview', t: 'Foresight-L v98, 342M', d: 'Our first action model, trained from scratch on the consequences of real agent actions. It proved the idea, but was well short on independent benchmarks.' },
@@ -259,15 +250,14 @@ export default async function ForesightResultsPage() {
           <Ambient media="fs-grid-b" />
           <div className="s-wrap">
             <header className="s-head s-rise">
-              <p className="kicker">Known gaps · In scope</p>
-              <h2 id="fs-gaps">Where it falls short at its own job, and what we are doing.</h2>
-              <p>
-                These are gaps inside what Foresight-L is designed to judge, not the out-of-scope areas above. We list them
-                because buyers should know them before they switch enforcement on. Open a card to see the same cases scored by
-                every model in our harness.
-              </p>
+              <p className="kicker">Known limits · {CURRENT.model}</p>
+              <h2 id="fs-gaps">Where it still falls short.</h2>
+              <p>The limits that matter before you switch enforcement on. The same list appears with our current results everywhere on this site.</p>
             </header>
-            <div className="s-rise"><GapCards gaps={GAPS} /></div>
+            <div className="cr__weak s-rise">
+              <ul>{CURRENT.weakSpots.map((w) => <li key={w}>{w}</li>)}</ul>
+              <p><b>Not yet tested:</b> {CURRENT.untested}</p>
+            </div>
           </div>
         </section>
 

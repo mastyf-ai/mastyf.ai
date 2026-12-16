@@ -36,6 +36,7 @@ export const CURRENT = {
       test: 'Measured on our serving setup; network time comes on top.',
     },
   ],
+  untested: 'Computer-use agents (clicks and keystrokes), non-English sessions and multi-agent handoffs.',
   weakSpots: [
     'About 1 in 8 planted-instruction attacks still get through when only clear-cut cases are blocked.',
     'Poisoned MCP tool descriptions: about half are stopped.',

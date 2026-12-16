@@ -78,11 +78,11 @@ export function ApiPlans({ signedIn }: { signedIn: boolean }) {
           <h3>Be clear about what you are buying</h3>
           <ul className="fapi-list fapi-list--honest">
             <li>
-              <b>Strongest</b> for coding agents, MCP tool calls and instructions planted in what the agent reads.
+              <b>Strongest</b> for coding agents and instructions planted in what the agent reads.
             </li>
             <li>
-              <b>Known gaps</b> at its own job are published <a href="#gaps">above</a>: unsafe code, subtle injections at our
-              decision line, devices and ambiguous requests.
+              <b>Known limits</b> are published with our <a href="/foresight/results#gaps">results</a>: some planted instructions
+              still get through, poisoned MCP tool descriptions are only partly stopped, and harmful tasks the user asks for are mostly a content filter&apos;s job.
             </li>
             <li>
               <b>No uptime commitment yet.</b> The hosted API runs on a single server today; we will offer one once there is a
