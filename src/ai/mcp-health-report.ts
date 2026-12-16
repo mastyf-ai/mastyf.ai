@@ -63,7 +63,7 @@ function isHealthReportLlmEnabled(useLlm: boolean): boolean {
 }
 
 function defaultPolicyPath(): string {
-  return process.env.MASTYF_AI_POLICY_PATH || process.env.MASTYF_AI_POLICY_PATH || 'default-policy.yaml';
+  return process.env.MASTYF_AI_POLICY_PATH || 'default-policy.yaml';
 }
 
 async function loadPolicySnapshot(): Promise<{ mode: string; ruleSummary: string }> {

@@ -2263,7 +2263,7 @@ export async function startDashboardServer(
           tenantId: tenantCtx.tenantId,
           tenantSource: tenantCtx.source,
           multiTenantMode: isMultiTenantModeEnabled(),
-          policyPath: process.env['MASTYF_AI_POLICY_PATH'] || process.env['MASTYF_AI_POLICY_PATH'] || 'default-policy.yaml',
+          policyPath: process.env['MASTYF_AI_POLICY_PATH'] || 'default-policy.yaml',
         });
         return;
       }
@@ -3888,7 +3888,7 @@ export async function startDashboardServer(
         }
         const { buildApprovalPreview } = await import('../ai/autopilot-approval.js');
         const { recordSuggestionOutcome } = await import('../ai/suggestion-engine.js');
-        const policyPath = process.env['MASTYF_AI_POLICY_PATH'] || process.env['MASTYF_AI_POLICY_PATH'] || 'default-policy.yaml';
+        const policyPath = process.env['MASTYF_AI_POLICY_PATH'] || 'default-policy.yaml';
         const preview = buildApprovalPreview({
           suggestionId: String(b.suggestionId || ''),
           source: (b.source as 'baseline' | 'cost' | 'threat' | 'assist' | 'pattern' | 'attack') || 'baseline',
@@ -3976,7 +3976,7 @@ export async function startDashboardServer(
           writeJson(res, 400, { error: 'ruleName is required' });
           return;
         }
-        const policyPath = process.env['MASTYF_AI_POLICY_PATH'] || process.env['MASTYF_AI_POLICY_PATH'] || 'default-policy.yaml';
+        const policyPath = process.env['MASTYF_AI_POLICY_PATH'] || 'default-policy.yaml';
         const { removeSuggestionRuleFromPolicy } = await import('../ai/policy-applier.js');
         const { appendRollbackLedger } = await import('../ai/autopilot-approval.js');
         const removed = removeSuggestionRuleFromPolicy(ruleName, policyPath, policyWatcher ?? null);

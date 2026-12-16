@@ -57,7 +57,7 @@ function defaultReportPath(): string {
 }
 
 function defaultPolicyPath(): string {
-  return process.env.MASTYF_AI_POLICY_PATH || process.env.MASTYF_AI_POLICY_PATH || 'default-policy.yaml';
+  return process.env.MASTYF_AI_POLICY_PATH || 'default-policy.yaml';
 }
 
 function loadPolicyEngine(): PolicyEngine | null {
