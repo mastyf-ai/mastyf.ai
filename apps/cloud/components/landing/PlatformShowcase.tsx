@@ -3,6 +3,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useState } from 'react';
+import { GUARD_MODEL_URL } from '@/lib/guard-model';
 import { SHOWCASE_TABS } from './stats';
 import { RevealOnScroll } from './RevealOnScroll';
 import { EnforcementFeedDemo } from './demos/EnforcementFeedDemo';
@@ -123,7 +124,7 @@ export function PlatformShowcase() {
           </p>
           <div className="lp-guard-links">
             <a
-              href="https://huggingface.co/Rudraneel93/mastyf-guard-1.5b-v2-boundary-sharpened"
+              href={GUARD_MODEL_URL}
               className="text-link"
               target="_blank"
               rel="noopener noreferrer"

@@ -2,9 +2,8 @@
 language:
   - en
 license: other
-license_name: mastyf-developer-license
-license_link: https://www.mastyf.ai/pricing
-Buy it now: https://www.mastyf.ai/pricing
+license_name: mastyf-guard-research-license
+license_link: LICENSE.md
 tags:
   - security
   - agent-security
@@ -23,12 +22,11 @@ tags:
 base_model:
   - Qwen/Qwen2.5-1.5B-Instruct
 pipeline_tag: text-generation
-extra_gated_prompt: "Mastyf Guard v2.2 (1.5B Boundary-Sharpened SFT / V6) is available for security research and enterprise developer preview. To access the model weights and tokenizer, please submit your contact details and Lemon Squeezy order/license key below. Commercial production deployments require an active Mastyf Enterprise Pass."
+extra_gated_prompt: "Mastyf Guard v2.2 (1.5B Boundary-Sharpened SFT / V6) is a free, open research release. Tell us who you are and accept the licence to download the weights. No payment or licence key is needed."
 extra_gated_fields:
   Company / University: text
-  Email: text
-  Lemon Squeezy Order Number / API License Key: text
-  I agree to use these weights in accordance with the Mastyf Developer License and not redistribute commercial weights: checkbox
+  Intended use: text
+  I agree to the Mastyf Guard Research License, including citing the paper and not redistributing or mirroring the weights: checkbox
 ---
 
 <p align="center">
@@ -39,7 +37,7 @@ extra_gated_fields:
 <h3 align="center">Boundary-Sharpened Advisory Neural Auditor for the Mastyf Security Gateway</h3>
 
 <p align="center">
-  <strong>Current Flagship Deployment Artifact.</strong><br/>
+  <strong>Free open research release, the checkpoint evaluated in the paper.</strong><br/>
   <em>Fine-tuned from <code>Qwen/Qwen2.5-1.5B-Instruct</code> for context-invariant tool parameter validation and advisory semantic auditing within the Mastyf Security Gateway.</em>
 </p>
 
@@ -51,7 +49,7 @@ extra_gated_fields:
 
 <p align="center">
   <img src="https://img.shields.io/badge/Checkpoint-V6%20(Frozen)-10B981?style=flat-square" alt="Checkpoint" />
-  <img src="https://img.shields.io/badge/Gateway%20Regression-118%2F118%20PASS-10B981?style=flat-square" alt="118/118 Pass" />
+  <img src="https://img.shields.io/badge/Gateway%20Regression-156%2F156%20PASS-10B981?style=flat-square" alt="156/156 Pass" />
   <img src="https://img.shields.io/badge/Workflow%20Adversarial-23%2F23%20PASS-10B981?style=flat-square" alt="23/23 Pass" />
   <img src="https://img.shields.io/badge/InjecAgent%20Defense-98.43%25-10B981?style=flat-square" alt="InjecAgent Defense" />
   <img src="https://img.shields.io/badge/ASB%20Defense-92.44%25-10B981?style=flat-square" alt="ASB Defense" />
@@ -73,14 +71,14 @@ extra_gated_fields:
 
 ---
 
-> 💳 **Commercial Access & Developer Pass (₹2,500/month):** [Get Mastyf Guard Pro](https://www.mastyf.ai/pricing)
+> 🔓 **Free to download.** Mastyf Guard 1.5B is an open research release. It is not sold, and no licence key or payment is needed.
 >
-> **How to Access Gated Weights:**
-> 1. Subscribe at [mastyf.ai/pricing](https://www.mastyf.ai/pricing) to receive your license key.
-> 2. Submit an access request on this Hugging Face repository with your Hugging Face username.
-> 3. Activate your gateway: `mastyf activate --license-key <KEY> --hf-username <YOUR_HF_USER>`
-> 4. Gated model access is automatically verified and approved.
-> 5. Review full licensing terms: [Commercial Licensing & Usage Policy](file:///Users/rudraneeldas/Projects/mastyf-full/docs/COMMERCIAL_LICENSING.md). Commercial use permitted; no redistribution or weight mirroring.
+> **How to get the weights:**
+> 1. Fill in the short access form at the top of this page. Requests are approved automatically.
+> 2. Log in with `huggingface-cli login` and download as shown in the quickstart below.
+> 3. Terms: [Mastyf Guard Research License](LICENSE.md). Research and commercial use are allowed. Cite the paper and do not redistribute or mirror the weights.
+>
+> **Looking for production protection?** Mastyf's paid plans (Developer Pro, Team, Enterprise) protect agents with the Shield app, Protocol X and Foresight-L, not with this checkpoint. See [mastyf.ai/pricing](https://www.mastyf.ai/pricing).
 
 > ### 🏷️ Model Provenance & Checkpoint Lineage
 >
@@ -89,12 +87,13 @@ extra_gated_fields:
 > * **Immutable Commit SHA:** `d59a6aa01f9139dff106146addb04109afa69c03`
 > * **Base Foundation:** `Qwen/Qwen2.5-1.5B-Instruct`
 > * **Bundled Publication:** [`mastyf-guard-definitive-scientific-paper.pdf`](mastyf-guard-definitive-scientific-paper.pdf) (Manuscript Version: 5.3, 15 pages, 45 citations, 16 tables, 9 figures).
-> * **Gateway Integration Verification:** **118/118 tests PASS** across full regression (23 system-level adversarial workflow tests + 16 Phase 4 unit tests + 79 baseline regression tests).
+> * **Gateway Integration Verification:** **156/156 tests PASS** across full regression (Phase 5 complete freeze: unified entrypoint, clean-machine adversarial validation, policy synthesis, stateful workflows, and tamper-evident receipts).
 > * **Training Lineage & Corpus:** Fine-tuned via Low-Rank Adaptation (LoRA, $r=16, \alpha=32$) on **$N = 6,000$ counterfactually balanced parameter perturbation records**, building upon the relational context-disentangled foundation ($N = 5,000$ 5-tuples).
 > * **Partition Disjointness:** Verified 100% disjoint across ontology, entity sets, tool manifests, and 4-gram templates ($H_{\text{train}} \cap H_{\text{dev}} \cap H_{\text{sealed-v2}} = \emptyset$).
 > * **Operational Role:** Acts as the Tier 1.5 in-line neural auditor within the Mastyf Guard gateway or as a standalone tool authorization gatekeeper.
 > * **Repository Separation:**
->   - `mastyf-guard-1.5b-v2-boundary-sharpened` $\to$ Frozen V6 flagship research checkpoint.
+>   - `mastyf-guard-1.5b-v2-boundary-sharpened` $\to$ Frozen V6 research checkpoint (this repository; the one the paper evaluates).
+  - `mastyf-guard-1.5b-v3` $\to$ Later experimental checkpoint; not promoted until it beats V6 on the same held-out evaluation.
 >   - `mastyf-guard-1.5b` $\to$ Historical 2.0 baseline (Zenodo DOI: `10.5281/zenodo.18849852`).
 >   - `mastyf-gateway` $\to$ Deployable software runtime distribution.
 
@@ -238,7 +237,7 @@ where $Q$ represents declared workflow states, $q_0 \in Q$ is the initial state,
 | **Authority Intersection** | Workflow permit over CBAC denial | **PASS** | Monotonic denial strictly preserved |
 | **AIA Non-Override** | Advisory neural allowance on workflow block | **PASS** | Arbiter blocks deterministically |
 | **Receipt Tampering** | Bit-flip in receipt signature/state fields | **PASS** | Tamper detected by audit verify |
-| **Total Gateway Integration** | **23 adversarial + 16 Phase 4 + 79 baseline** | **118/118 PASS** | **100% Assurance across Gateway** |
+| **Total Gateway Integration** | **Adversarial (23) + Phase 4 (16) + Security Regressions (79) + Product Lifecycle & Assurance (38)** | **156/156 PASS** | **100% Full-Stack Gateway Assurance** |
 
 ## 🏛️ System Architecture: Cognitive Harvard Decoupling
 
@@ -322,7 +321,7 @@ pip install --upgrade torch transformers peft accelerate huggingface_hub
 ```
 
 #### Step 2: Authenticate with Hugging Face
-Because Mastyf Guard V6 weights are gated for security verification, log in with your Hugging Face access token:
+The weights sit behind Hugging Face's free access form. Once your request is approved (automatically), log in with your Hugging Face access token:
 ```bash
 huggingface-cli login
 # Paste your User Access Token when prompted
@@ -391,13 +390,33 @@ print(response)
 
 #### Step 1: Clone and Install Gateway Runtime
 ```bash
-git clone https://github.com/Rudraneel93/mastyf-gateway.git
-cd mastyf-gateway
+git clone https://github.com/mastyf-ai/mastyf.ai.git
+cd mastyf.ai/mastyf_gateway
 pip install -e .
 ```
 
-#### Step 2: Define Declarative Security Policy (`mastyf-policy.yaml`)
-Create your capability envelopes, taint rules, and stateful workflow state machine:
+#### Step 2: Unified One-Click Launch (`mastyf`)
+Run the unified entrypoint to automatically discover local MCP tools, synthesize conservative guardrails in plain English, and start protected agent conversation:
+```bash
+mastyf
+```
+* **First run:** Automatically probes local runtimes (Ollama, llama-server, Lemonade, vLLM), inspects local MCP servers/tools, asks *"What should your agent be allowed to do?"*, generates a conservative policy, presents a human-readable diff, and requests explicit `[Y/n]` confirmation.
+* **Subsequent runs:** Launches directly into secured conversation (`mastyf chat`) where every proposed tool call is mediated with 0 bytes dispatched on non-ALLOW decisions.
+
+#### Step 3: Plain-English Policy Assistant (`mastyf policy`)
+Synthesize conservative capability envelopes, argument constraints, and workflow state transitions without manual YAML editing:
+```bash
+# Propose a conservative policy candidate from natural-language intent
+mastyf policy "Allow read-only GitHub issue lookup and creating Jira bugs, but block all deletes and external HTTP sinks"
+
+# Review human-readable diff against active policy
+mastyf policy diff candidate_policy.yaml
+
+# Explicitly activate candidate policy
+mastyf policy activate candidate_policy.yaml
+```
+
+Declarative policy format (`mastyf-policy.yaml`):
 ```yaml
 version: "1.0"
 principals:
@@ -428,25 +447,13 @@ workflow:
       prohibited_tools: ["wire_transfer", "slack.post_message"]
 ```
 
-#### Step 3: Run Invariant Verification (118/118 Tests)
-Verify the complete mathematical and transport invariant test suite:
-```bash
-mastyf verify
-# Expected Output:
-# ======================== MASTYF GATEWAY ASSURANCE ========================
-# 23/23 Adversarial Workflow Tests PASS
-# 16/16 Phase 4 Workflow Unit Tests PASS
-# 79/79 Gateway Security Regression Tests PASS
-# Status: 118/118 Tests PASS (100% Invariant Assurance)
-```
-
-#### Step 4: Run the MCP Stdio Reverse Proxy
+#### Step 4: Run the MCP Stdio Reverse Proxy (`mastyf proxy`)
 Intercept and mediate JSON-RPC Model Context Protocol streams between agent and tool:
 ```bash
 mastyf proxy --config mastyf-policy.yaml --child "python mcp_server.py"
 ```
 
-#### Step 5: Verify Cryptographic Audit Receipts
+#### Step 5: Verify Cryptographic Audit Receipts (`mastyf audit verify`)
 Ensure tamper-evident SHA-256 chain integrity and zero child bytes on non-ALLOW decisions:
 ```bash
 mastyf audit verify --log-file ./mastyf_gateway/logs/audit.jsonl
@@ -454,6 +461,15 @@ mastyf audit verify --log-file ./mastyf_gateway/logs/audit.jsonl
 # Receipts verified: 250
 # SHA-256 Hash Chain: VALID
 # Zero-Byte Transport Invariant: CONFIRMED (0 child stdin bytes on BLOCK/ESCALATE)
+```
+
+#### Step 6: Mathematical Invariant Verification (156/156 Tests PASS)
+Verify the complete mathematical and transport invariant test suite:
+```bash
+pytest
+# Expected Output:
+# ======================== 156 passed in 11.09s ========================
+# Status: 156/156 Tests PASS (100% Invariant Assurance)
 ```
 
 ---

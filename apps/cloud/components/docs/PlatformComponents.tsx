@@ -124,7 +124,7 @@ export function PlatformComponents() {
             Download Mastyf Shield
           </Link>
           <a href={HF_MODEL_URL} target="_blank" rel="noopener noreferrer" className="btn btn-secondary btn-sm">
-            Gated 1.5B weights
+            Free 1.5B research weights
             <ArrowUpRight size={13} strokeWidth={1.75} aria-hidden="true" />
           </a>
         </div>

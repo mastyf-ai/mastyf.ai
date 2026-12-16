@@ -2,15 +2,12 @@ import { NextResponse } from 'next/server';
 import { eq } from 'drizzle-orm';
 import { randomUUID } from 'crypto';
 import { issuedLicenseActivation } from '@/lib/billing/license-keys';
-import { bindAndGrantHFAccess } from '@/lib/hf-binding-service';
 import { signEntitlement } from '@/lib/ed25519-signer';
 import { getDb, cloudDbAvailable } from '@/lib/db';
 import { commercialEntitlements, commercialCustomers } from '@/lib/db/schema';
 import { hashProLicenseKey } from '@/lib/pro-license-keys';
+import { GATEWAY_VERSION, GUARD_MODEL_REPO, GUARD_MODEL_REVISION } from '@/lib/guard-model';
 
-const FROZEN_MODEL_REPO = 'Rudraneel93/mastyf-guard-1.5b-v2-boundary-sharpened';
-const FROZEN_MODEL_REVISION = 'd59a6aa01f9139dff106146addb04109afa69c03';
-const GATEWAY_VERSION = '0.1.1';
 
 export async function POST(request: Request) {
   let body: any = {};
@@ -21,7 +18,6 @@ export async function POST(request: Request) {
   }
 
   const licenseKey = typeof body.licenseKey === 'string' ? body.licenseKey.trim() : '';
-  const hfUsername = typeof body.hfUsername === 'string' ? body.hfUsername.trim() : '';
   const instanceName = typeof body.instanceName === 'string' ? body.instanceName.trim() : '';
   // Shield 0.5 and later ask for a device secret and send it back on every check after.
   const deviceSecret = typeof body.deviceSecret === 'string' ? body.deviceSecret.trim() || undefined : undefined;
@@ -31,7 +27,8 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'licenseKey is required' }, { status: 400 });
   }
 
-  // Shield-only activations omit hfUsername. Guard model bind still requires it.
+  // Older gateways also send hfUsername; it is ignored. Guard 1.5B weights are an open
+  // research release, requested on Hugging Face, not granted by a licence.
 
   // 1. Only keys issued for Razorpay payments count, checked against our own records.
   const activation = (await issuedLicenseActivation(licenseKey, instanceName, { secret: deviceSecret, wantsSecret: wantsDeviceSecret })) ?? {
@@ -56,7 +53,7 @@ export async function POST(request: Request) {
     activation.customerEmail ||
     (typeof body.customerEmail === 'string' ? body.customerEmail.trim().toLowerCase() : '');
 
-  // 2. Resolve Customer and Enforce Permanent HF Identity Binding
+  // 2. Record the customer and entitlement in the local projection
   if (cloudDbAvailable() && customerEmail) {
     const db = getDb();
     const keyHash = hashProLicenseKey(licenseKey);
@@ -107,29 +104,7 @@ export async function POST(request: Request) {
     }
   }
 
-  // 3. Bind Identity and Grant Hugging Face Access (Guard installs only)
-  if (customerEmail && hfUsername) {
-    const bindRes = await bindAndGrantHFAccess({
-      customerEmail,
-      licenseKey,
-      hfUsername,
-      repoId: FROZEN_MODEL_REPO,
-    });
-
-    if (!bindRes.success && bindRes.statusCode === 409) {
-      // Hard identity conflict
-      return NextResponse.json(
-        {
-          success: false,
-          error: bindRes.message,
-          code: bindRes.code,
-        },
-        { status: 409 },
-      );
-    }
-  }
-
-  // 4. Issue Asymmetric Ed25519 Signed Entitlement Token (Zero PII)
+  // 3. Issue Asymmetric Ed25519 Signed Entitlement Token (Zero PII)
   const now = new Date();
   const issuedAt = now.toISOString();
 
@@ -151,8 +126,8 @@ export async function POST(request: Request) {
     license_id: activation.licenseKeyId || 'lic_active',
     instance_id: activation.instanceId || 'inst_default',
     activation_id: activationId,
-    model_repo: FROZEN_MODEL_REPO,
-    model_revision: FROZEN_MODEL_REVISION,
+    model_repo: GUARD_MODEL_REPO,
+    model_revision: GUARD_MODEL_REVISION,
     gateway_version: GATEWAY_VERSION,
     issued_at: issuedAt,
     expires_at: expiresDate.toISOString(),

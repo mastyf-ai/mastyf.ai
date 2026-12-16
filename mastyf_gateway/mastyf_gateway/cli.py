@@ -187,10 +187,10 @@ def cmd_activate(args):
         print("[!] Error: --license-key flag or MASTYF_LICENSE_KEY environment variable is required", file=sys.stderr)
         sys.exit(1)
 
-    hf_user = args.hf_username or os.getenv("MASTYF_HF_USERNAME")
-    if not hf_user:
-        print("[!] Error: --hf-username flag or MASTYF_HF_USERNAME environment variable is required", file=sys.stderr)
-        sys.exit(1)
+    # Guard 1.5B weights are a free research release requested on Hugging Face, so the
+    # licence no longer binds a Hugging Face account. The flag is accepted and ignored.
+    if args.hf_username or os.getenv("MASTYF_HF_USERNAME"):
+        print("[i] --hf-username is no longer needed: the Guard 1.5B weights are free on Hugging Face. Ignoring it.")
 
     endpoint = args.endpoint or os.getenv("MASTYF_LICENSING_ENDPOINT", "https://cloud.mastyf.ai/api/v1/activate")
     instance_name = args.instance_name or f"{socket.gethostname()}-node"
@@ -199,10 +199,9 @@ def cmd_activate(args):
     masked_key = f"MG-****-{license_key[-4:].upper()}" if len(license_key) >= 8 else "MG-****-PRO"
 
     print("\n" + "=" * 65)
-    print("         Mastyf Guard Pro Commercial License Activation")
+    print("              Mastyf Commercial License Activation")
     print("=" * 65)
     print(f"  [+] License Key:         {masked_key} (Protected in memory)")
-    print(f"  [+] Hugging Face User:   @{hf_user}")
     print(f"  [+] Machine Instance:    {instance_name}")
     print(f"  [+] Licensing Endpoint:  {endpoint}")
     print("  [*] Contacting licensing server...")
@@ -212,7 +211,6 @@ def cmd_activate(args):
 
     req_data = json.dumps({
         "licenseKey": license_key,
-        "hfUsername": hf_user,
         "instanceName": instance_name
     }).encode("utf-8")
 
@@ -251,9 +249,9 @@ def cmd_activate(args):
 
     print(f"\n[✓] ACTIVATION SUCCESSFUL!")
     print(f"  - Product:            {entitlement.get('product')}")
-    print(f"  - Lemon Instance ID:  {entitlement.get('instance_id')}")
+    print(f"  - Instance ID:        {entitlement.get('instance_id')}")
     print(f"  - Ed25519 Key ID:     {entitlement.get('key_id')}")
-    print(f"  - Gated Model Repo:   {entitlement.get('model_repo')}")
+    print(f"  - Guard Model Repo:   {entitlement.get('model_repo')}")
     print(f"  - Status:             {status.value} ({detail})")
     print(f"  - Entitlement Cached: {home / 'entitlement.json'}")
     print(f"\nNext Steps:")
@@ -1150,7 +1148,7 @@ def main():
     # mastyf activate
     activate_parser = subparsers.add_parser("activate", help="Activate commercial license and fetch Ed25519 signed entitlement")
     activate_parser.add_argument("--license-key", help="Commercial license key (or MASTYF_LICENSE_KEY env)")
-    activate_parser.add_argument("--hf-username", help="Hugging Face username to authorize (or MASTYF_HF_USERNAME env)")
+    activate_parser.add_argument("--hf-username", help=argparse.SUPPRESS)
     activate_parser.add_argument("--instance-name", help="Human-readable instance identifier (default: hostname)")
     activate_parser.add_argument("--endpoint", help="Licensing server endpoint URL")
 

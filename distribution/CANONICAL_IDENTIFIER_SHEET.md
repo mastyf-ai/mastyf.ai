@@ -8,7 +8,7 @@
 
 | Repository Name | Role / Classification | Pinned Commit SHA | Access Mode | Live URL |
 | :--- | :--- | :--- | :--- | :--- |
-| **`Rudraneel93/mastyf-guard-1.5b-v2-boundary-sharpened`** | **Current Flagship Deployment Checkpoint** (Advisory Semantic Auditor) | `74d569a21c5be477a798f44011fdb5b3ce96eb0c` (Root README) / Weight Rev `d59a6aa01f9139dff106146addb04109afa69c03` | **Gated** (Requires Lemon Squeezy license key via `/api/v1/activate`) | [Hugging Face Model Page](https://huggingface.co/Rudraneel93/mastyf-guard-1.5b-v2-boundary-sharpened) |
+| **`Rudraneel93/mastyf-guard-1.5b-v2-boundary-sharpened`** | **Open research checkpoint** (Advisory Semantic Auditor; evaluated in the paper) | `74d569a21c5be477a798f44011fdb5b3ce96eb0c` (Root README) / Weight Rev `d59a6aa01f9139dff106146addb04109afa69c03` | **Free, behind HF access form** (auto-approved; no licence key) | [Hugging Face Model Page](https://huggingface.co/Rudraneel93/mastyf-guard-1.5b-v2-boundary-sharpened) |
 | **`Rudraneel93/mastyf-guard-1.5b`** | **Historical Research Baseline** (Superseded by V6 for active deployments) | `94cafec8cd8a0717d0a9ef079f064316f83b2c8d` (Root README) | **Gated** (Archival research / developer preview) | [Hugging Face Model Page](https://huggingface.co/Rudraneel93/mastyf-guard-1.5b) |
 
 ### Flagship V6 Architecture & Framing Disclosures
@@ -61,9 +61,10 @@
 
 | Parameter | Specification | Posture |
 | :--- | :--- | :--- |
-| **Commercial Tier** | Mastyf Guard Pro (₹2,500/month) / Enterprise Custom | Active |
-| **Billing Platform** | Lemon Squeezy (Store ID 136279) | Live Webhooks Verified |
-| **Licensing Engine** | `POST /api/v1/activate` | Cryptographic permanent identity binding |
+| **Guard 1.5B weights** | Free open research release (Mastyf Guard Research License) | Not sold |
+| **Paid plans** | Developer Pro, Team, Enterprise (Shield, Protocol X, Foresight-L) | Active |
+| **Billing Platform** | Razorpay (Lemon Squeezy retired Oct 2026) | Active |
+| **Licensing Engine** | `POST /api/v1/activate` | Razorpay-issued keys only; no Hugging Face binding |
 | **Entitlement Crypto** | Asymmetric Ed25519 Token | Server Private / Client Public (`mastyf-prod-2026-01`) |
 | **Offline Resilience** | 7-Day Grace Window | Non-blocking background renewal |
 | **Local Privacy** | Zero PII in `~/.mastyf/entitlement.json` | Fully Compliant |

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { GUARD_MODEL_URL } from '@/lib/guard-model';
 import Link from 'next/link';
 import { 
   Cpu, 
@@ -56,7 +57,7 @@ const CHECKPOINTS: ModelCheckpoint[] = [
     size: '986 MB (Q4_K_M GGUF)',
     fpr: 0.0,
     description: 'Fine-tuned with hard-negative contrastive gap parameters to audit in-scope relational parameter poisoning without over-refusing benign enterprise calls.',
-    huggingFaceUrl: 'https://huggingface.co/Rudraneel93/mastyf-guard-1.5b-v2-boundary-sharpened',
+    huggingFaceUrl: GUARD_MODEL_URL,
     ollamaCommand: 'ollama run mastyf-guard:v2',
     strengths: [
       'Eliminates 94.7% of in-scope parameter poisoning evasion',

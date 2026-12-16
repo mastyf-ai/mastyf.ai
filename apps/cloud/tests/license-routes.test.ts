@@ -8,7 +8,6 @@ vi.mock('@/lib/billing/license-keys', async (importOriginal) => ({
   issuedLicenseActivation: mocks.issuedLicenseActivation,
   findIssuedEntitlement: mocks.findIssuedEntitlement,
 }));
-vi.mock('@/lib/hf-binding-service', () => ({ bindAndGrantHFAccess: vi.fn() }));
 vi.mock('@/lib/pro-license-keys', () => ({ hashProLicenseKey: (k: string) => `hash:${k}` }));
 vi.mock('@/lib/db/schema', () => ({ commercialEntitlements: {}, commercialCustomers: {} }));
 vi.mock('@/lib/db', () => ({

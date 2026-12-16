@@ -8,10 +8,8 @@ import {
   entitlementActive,
   findIssuedEntitlement,
 } from '@/lib/billing/license-keys';
+import { GATEWAY_VERSION, GUARD_MODEL_REPO, GUARD_MODEL_REVISION } from '@/lib/guard-model';
 
-const FROZEN_MODEL_REPO = 'Rudraneel93/mastyf-guard-1.5b-v2-boundary-sharpened';
-const FROZEN_MODEL_REVISION = 'd59a6aa01f9139dff106146addb04109afa69c03';
-const GATEWAY_VERSION = '0.1.1';
 
 function renewedEntitlement(expiresDate: Date, instanceId: string | undefined) {
   const graceDate = new Date(expiresDate.getTime() + 7 * 24 * 60 * 60 * 1000);
@@ -21,8 +19,8 @@ function renewedEntitlement(expiresDate: Date, instanceId: string | undefined) {
     license_id: 'lic_renewed',
     instance_id: instanceId || 'inst_default',
     activation_id: `act_${randomUUID().replace(/-/g, '')}`,
-    model_repo: FROZEN_MODEL_REPO,
-    model_revision: FROZEN_MODEL_REVISION,
+    model_repo: GUARD_MODEL_REPO,
+    model_revision: GUARD_MODEL_REVISION,
     gateway_version: GATEWAY_VERSION,
     issued_at: new Date().toISOString(),
     expires_at: expiresDate.toISOString(),
