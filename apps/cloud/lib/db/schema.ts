@@ -218,6 +218,10 @@ export const razorpayOrders = pgTable('razorpay_orders', {
   createdAt: timestamp('created_at', { mode: 'date', withTimezone: true }).notNull().defaultNow(),
 });
 
+/**
+ * Unused since Guard 1.5B became an open research release (no licence grants HF access).
+ * Kept so existing rows and migration 014 stay valid; drop it in a migration of its own.
+ */
 export const hfEntitlements = pgTable('hf_entitlements', {
   id: text('id').primaryKey(),
   customerId: text('customer_id')

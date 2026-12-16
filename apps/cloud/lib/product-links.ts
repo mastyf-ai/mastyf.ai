@@ -23,8 +23,7 @@ export const CLI_ONBOARD_CMD = `mastyf-ai onboard --apply`;
 export const CLI_START_CMD = `mastyf-ai start`;
 
 /** Research & distribution */
-export const HF_MODEL_URL = 'https://huggingface.co/Rudraneel93/mastyf-guard-1.5b';
-export const HF_MODEL_ID = 'Rudraneel93/mastyf-guard-1.5b';
+export { GUARD_MODEL_URL as HF_MODEL_URL, GUARD_MODEL_REPO as HF_MODEL_ID } from './guard-model';
 /** The newest Zenodo version of the paper (the concept DOI below always resolves to the newest). */
 export const ZENODO_URL = 'https://zenodo.org/records/22895043';
 export const ZENODO_DOI = '10.5281/zenodo.22895043';

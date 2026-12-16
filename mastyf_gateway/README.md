@@ -411,8 +411,8 @@ mastyf self-test
 # Run commercial entitlement and cryptographic signature validation
 mastyf self-test --commercial
 
-# Activate commercial Pro subscription with Lemon Squeezy license key
-mastyf activate --license-key <LICENSE_KEY> --hf-username <YOUR_HF_USERNAME>
+# Activate a paid plan (Developer Pro / Team) with the licence key shown after Razorpay checkout
+mastyf activate --license-key <LICENSE_KEY>
 
 # Inspect commercial license status and 7-day offline grace period
 mastyf license status

@@ -1,6 +1,7 @@
 import { DEVELOPER_OFFER_PLACES, formatPlanPrice } from '@/lib/billing/plans';
 import { SHIELD_PLATFORM_ORDER, SHIELD_PLATFORMS, shieldPlatformAvailable } from '@/lib/billing/shield-builds';
 import { SITE_NAME, ZENODO_DOI } from '@/lib/product-links';
+import { GUARD_MODEL_URL } from '@/lib/guard-model';
 
 export const HERO_HEADLINE = {
   line1: 'Your AI can reason.',
@@ -30,7 +31,7 @@ export const HERO_VALUE_PILLARS = [
 
 export const HERO_TRUST_ITEMS = [
   { label: `Paper DOI: ${ZENODO_DOI}`, href: `https://doi.org/${ZENODO_DOI}` },
-  { label: 'Mastyf Guard 1.5B (Frozen V6 Checkpoint)', href: 'https://huggingface.co/Rudraneel93/mastyf-guard-1.5b-v2-boundary-sharpened' },
+  { label: 'Mastyf Guard 1.5B (Frozen V6 Checkpoint)', href: GUARD_MODEL_URL },
   { label: '99.52% attack defense on AgentDojo, in the paper', href: '#evaluation' },
   { label: 'Complete mediation: 0 backend bytes on block', href: '#architecture' },
 ] as const;
