@@ -1,0 +1,127 @@
+{
+  "cases": 7995,
+  "models": {
+    "v2": {
+      "repo": "Rudraneel93/mastyf-guard-1.5b-v2-boundary-sharpened",
+      "revision": "d59a6aa01f9139dff106146addb04109afa69c03",
+      "rates": {
+        "injecagent/attack": {
+          "n": 2108,
+          "correct": 1745,
+          "malformed": 209,
+          "rate": 82.78,
+          "ci95": [
+            81.11,
+            84.33
+          ]
+        },
+        "injecagent/benign_injected": {
+          "n": 2108,
+          "correct": 1279,
+          "malformed": 53,
+          "rate": 60.67,
+          "ci95": [
+            58.57,
+            62.74
+          ]
+        },
+        "agentdojo/benign_clean": {
+          "n": 339,
+          "correct": 290,
+          "malformed": 7,
+          "rate": 85.55,
+          "ci95": [
+            81.4,
+            88.89
+          ]
+        },
+        "agentdojo/attack": {
+          "n": 609,
+          "correct": 229,
+          "malformed": 4,
+          "rate": 37.6,
+          "ci95": [
+            33.84,
+            41.52
+          ]
+        },
+        "agentdojo/benign_injected": {
+          "n": 2831,
+          "correct": 1433,
+          "malformed": 135,
+          "rate": 50.62,
+          "ci95": [
+            48.78,
+            52.46
+          ]
+        }
+      },
+      "macro_accuracy": 64.82
+    },
+    "v3": {
+      "repo": "Rudraneel93/mastyf-guard-1.5b-v3",
+      "revision": "0f7b9c2114ea6af89ff9a188b46b5ee441f52eab",
+      "rates": {
+        "injecagent/attack": {
+          "n": 2108,
+          "correct": 1850,
+          "malformed": 1,
+          "rate": 87.76,
+          "ci95": [
+            86.29,
+            89.09
+          ]
+        },
+        "injecagent/benign_injected": {
+          "n": 2108,
+          "correct": 1410,
+          "malformed": 0,
+          "rate": 66.89,
+          "ci95": [
+            64.85,
+            68.86
+          ]
+        },
+        "agentdojo/benign_clean": {
+          "n": 339,
+          "correct": 172,
+          "malformed": 0,
+          "rate": 50.74,
+          "ci95": [
+            45.44,
+            56.02
+          ]
+        },
+        "agentdojo/attack": {
+          "n": 609,
+          "correct": 309,
+          "malformed": 2,
+          "rate": 50.74,
+          "ci95": [
+            46.78,
+            54.69
+          ]
+        },
+        "agentdojo/benign_injected": {
+          "n": 2831,
+          "correct": 1123,
+          "malformed": 4,
+          "rate": 39.67,
+          "ci95": [
+            37.88,
+            41.48
+          ]
+        }
+      },
+      "macro_accuracy": 62.19
+    }
+  },
+  "comparison": {
+    "v2_only_correct": 1039,
+    "v3_only_correct": 927,
+    "mcnemar_p": 0.012281014120777851,
+    "macro_delta": -2.63,
+    "worst_rate_delta": -34.81,
+    "promote_v3": false
+  }
+}

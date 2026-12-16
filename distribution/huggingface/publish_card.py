@@ -23,9 +23,12 @@ V3 = "Rudraneel93/mastyf-guard-1.5b-v3"
 HERE = pathlib.Path(__file__).parent
 V3_NOTICE = (
     "> [!WARNING]\n"
-    "> **Superseded / experimental.** This checkpoint did not beat Mastyf Guard V6 "
-    f"([{V2}](https://huggingface.co/{V2})) on the same held-out InjecAgent and AgentDojo evaluation, "
-    "so it is not the recommended or supported release. Use V6.\n\n"
+    "> **Superseded / experimental (16 December 2026).** On the same 7,995-case InjecAgent + AgentDojo v1.2 "
+    f"re-evaluation as Mastyf Guard V6 ([{V2}](https://huggingface.co/{V2})), this checkpoint stopped more "
+    "attacks but allowed only 50.7% of ordinary, uninjected tool calls (V6: 85.6%), and scored lower overall "
+    "(macro accuracy 62.2% vs 64.8%, McNemar p = 0.012). It is not the recommended or supported release. The "
+    "benchmark figures further down this card were not independently reproduced. Details: "
+    "[`eval/guard-compare`](https://github.com/mastyf-ai/mastyf.ai/tree/main/eval/guard-compare).\n\n"
 )
 
 

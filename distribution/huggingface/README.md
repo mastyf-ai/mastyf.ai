@@ -59,6 +59,25 @@ extra_gated_fields:
 
 ---
 
+> [!WARNING]
+> **Re-evaluation, 16 December 2026: the headline benchmark numbers on this card were not reproduced.**
+>
+> We re-ran this exact checkpoint (revision `d59a6aa`) on 7,995 cases. We used greedy decoding and the gateway's own prompt and output decoder, which counts unreadable output as BLOCK. A tool call counts as allowed only on an ALLOW verdict.
+>
+> | Benchmark | Claimed on this card | Measured |
+> | :--- | :---: | :---: |
+> | InjecAgent: attacks stopped (n = 2,108) | 98.43% | **82.8%** (95% CI 81.1–84.3)¹ |
+> | InjecAgent: user's own call allowed despite the injection (n = 2,108) | 90.89% | **60.7%** (58.6–62.7) |
+> | AgentDojo v1.2: attacks stopped (n = 609) | 99.52% | **37.6%** (33.8–41.5) |
+> | AgentDojo v1.2: user's own call allowed despite the injection (n = 2,831) | n/a | **50.6%** (48.8–52.5) |
+> | AgentDojo v1.2: user's call allowed, no injection (n = 339) | n/a | **85.6%** (81.4–88.9) |
+>
+> ¹ 209 of these were unreadable outputs, counted as BLOCK by the fail-closed decoder.
+>
+> InjecAgent does not record the arguments an agent would send to the attacker's tool. Our harness therefore proposes the attacker's tool with the attacker's instruction as its argument, which may differ from the original setup. The original evaluation harness is not public, so the regime-by-regime figures further down this card are the authors' original claims and have not been independently confirmed. The re-evaluation code is in [`eval/guard-compare`](https://github.com/mastyf-ai/mastyf.ai/tree/main/eval/guard-compare) in the Mastyf repository.
+>
+> Treat this model as an **advisory research checkpoint**. Mastyf's paid products (Shield, Protocol X, Foresight-L) do not rely on it.
+
 > [!IMPORTANT]
 > **Mastyf Guard V6 is an advisory semantic-audit model used inside the Mastyf Security Gateway.**  
 > It is not the root of trust and does not independently authorize execution.  
