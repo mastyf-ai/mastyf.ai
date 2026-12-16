@@ -1054,11 +1054,12 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
 
     case 'ab_test_policy': {
       const proposed = (args?.proposedPolicyYaml as string) || '';
-      const { simulatePolicyChange } = await import('./utils/policy-simulator.js');
+      const { simulatePolicyChange, readExistingPolicyYaml } = await import('./utils/policy-simulator.js');
+      const policyPath = process.env['MASTYF_AI_POLICY_PATH'] || 'default-policy.yaml';
       const report = await simulatePolicyChange({
         generatedPolicyYaml: proposed,
-        existingPolicyYaml: proposed,
-        policyPath: process.env.MASTYF_AI_POLICY_PATH || 'default-policy.yaml',
+        existingPolicyYaml: readExistingPolicyYaml(policyPath),
+        policyPath,
       });
       return {
         content: [{

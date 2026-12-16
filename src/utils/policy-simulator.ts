@@ -8,6 +8,20 @@ import { simulatePolicyCounterfactual, type CounterfactualReport } from '../ai/p
 import { runMastyfAiBenchScorecard, type BenchmarkScorecard } from './mastyf-ai-bench.js';
 import type { PolicyRule } from '../policy/policy-types.js';
 
+/**
+ * Read the currently active policy YAML from disk, if it exists.
+ * Returns `undefined` when no path is given, the file is missing, or it cannot
+ * be read, so callers can fall back to "no existing policy".
+ */
+export function readExistingPolicyYaml(policyPath?: string): string | undefined {
+  if (!policyPath) return undefined;
+  try {
+    return existsSync(policyPath) ? readFileSync(policyPath, 'utf-8') : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 function draftPolicyForDiff(yaml: string): SynthesizedPolicy {
   return {
     yaml,
