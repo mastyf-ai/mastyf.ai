@@ -30,7 +30,10 @@ function unixAllowedPrefixes(home: string, cwd: string): string[] {
     '/root/',
     '/srv/',
     '/data/',
-    '/Users/',
+    // The current user's home (from `homedir()`) is already listed above and
+    // covers macOS (/Users/<name>), Linux (/home/<name>) and Windows. A
+    // hardcoded '/Users/' prefix would be macOS-only and would also let any
+    // other user's home directory through, so it is intentionally omitted.
     '/github/workspace/',
     '/runner/',
   ].map(comparePath);
