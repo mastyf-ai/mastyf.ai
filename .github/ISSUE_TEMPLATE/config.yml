@@ -2,10 +2,10 @@ blank_issues_enabled: false
 contact_links:
   - name: Report a security vulnerability or a bypass (private)
     url: https://github.com/mastyf-ai/mastyf.ai/security/advisories/new
-    about: Never in a public issue. Report it privately here, or email mastyf.support@gmail.com. See SECURITY.md.
+    about: Never in a public issue. Report it privately here, or email rudraneel.das@mastyf.ai. See SECURITY.md.
   - name: Ask a question or share an idea
     url: https://github.com/mastyf-ai/mastyf.ai/discussions
     about: Questions, setup help and early ideas go in Discussions.
   - name: Send us a review or feedback
     url: https://github.com/mastyf-ai/mastyf.ai/blob/main/CONTRIBUTING.md#reviews-and-feedback
-    about: Tried Mastyf? Email your review to mastyf.support@gmail.com. What worked, what broke, and what you want it to catch next.
+    about: Tried Mastyf? Email your review to rudraneel.das@mastyf.ai. What worked, what broke, and what you want it to catch next.

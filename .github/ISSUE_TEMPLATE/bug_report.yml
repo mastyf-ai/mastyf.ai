@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        **Is this a security issue?** If an attack gets past Mastyf, a secret leaks, or the dashboard can be reached or changed without signing in, **do not file it here.** Report it privately: [open a private advisory](https://github.com/mastyf-ai/mastyf.ai/security/advisories/new) or email mastyf.support@gmail.com. See [SECURITY.md](https://github.com/mastyf-ai/mastyf.ai/blob/main/SECURITY.md).
+        **Is this a security issue?** If an attack gets past Mastyf, a secret leaks, or the dashboard can be reached or changed without signing in, **do not file it here.** Report it privately: [open a private advisory](https://github.com/mastyf-ai/mastyf.ai/security/advisories/new) or email rudraneel.das@mastyf.ai. See [SECURITY.md](https://github.com/mastyf-ai/mastyf.ai/blob/main/SECURITY.md).
   - type: checkboxes
     id: not-security
     attributes:

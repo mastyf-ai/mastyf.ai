@@ -78,7 +78,7 @@ export function SiteFooter() {
         <div className="sfoot__shade" aria-hidden="true" />
         <div className="sfoot__cta-inner">
           <p className="kicker">Built in India · for agents everywhere</p>
-          <h2 id="sfoot-cta-title">Put a boundary between your AI agents and the systems they can change.</h2>
+          <h2 id="sfoot-cta-title">Stop your AI agents from doing damage.</h2>
           <div className="sfoot__cta-actions">
             <Link href="/pilot" className="sbtn sbtn--primary">Start a pilot <ArrowUpRight size={15} strokeWidth={2} aria-hidden="true" /></Link>
             <Link href="/pilot#contact" className="sbtn sbtn--ghost">Talk to us</Link>
@@ -92,7 +92,7 @@ export function SiteFooter() {
             <Image src="/brand/mark-64.png" alt="" width={28} height={28} className="brand-mark" />
             <span>mastyf.ai</span>
           </div>
-          <p>Your AI can reason. Mastyf controls what it can execute: an externally enforced security layer for AI agent tool execution.</p>
+          <p>Mastyf checks every action your AI agent is about to take, and stops the damaging one, without stopping the agent.</p>
           <a href={SUPPORT_MAILTO} className="sfoot__email">{SUPPORT_EMAIL}</a>
         </div>
         {COLUMNS.map((column) => (

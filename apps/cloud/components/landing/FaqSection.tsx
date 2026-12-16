@@ -27,7 +27,7 @@ const FAQ_ITEMS = [
   },
   {
     q: 'How do I get help?',
-    a: 'Email mastyf.support@gmail.com for support, or open an issue on GitHub.',
+    a: 'Email rudraneel.das@mastyf.ai for support, or open an issue on GitHub.',
   },
 ];
 

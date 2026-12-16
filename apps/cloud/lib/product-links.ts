@@ -48,7 +48,7 @@ export const PAPER_BIBTEX = `@misc{das2026capability,
   doi={${ZENODO_DOI}},
   url={https://doi.org/${ZENODO_DOI}}
 }`;
-export const CONTACT_EMAIL = 'mastyf.support@gmail.com';
+export const CONTACT_EMAIL = 'rudraneel.das@mastyf.ai';
 export const SHIELD_DOWNLOAD_PATH = '/download';
 
 export const RESEARCH_SQUARE_PAPER_URL = 'https://doi.org/10.21203/rs.3.rs-10889863/v1';

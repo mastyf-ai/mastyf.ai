@@ -20,11 +20,14 @@ import {
 } from '@/lib/product-links';
 import { safeAuth } from '@/lib/safe-auth';
 import { GUARD_RETEST } from '@/lib/measured';
+import { CurrentResults } from '@/components/foresight/CurrentResults';
+import '../foresight/foresight.css';
+import { OpenArchiveOnHash } from '@/components/research/OpenArchiveOnHash';
 
 export const metadata: Metadata = {
-  title: 'Research — Mastyf',
+  title: 'Results and research: the numbers to trust | Mastyf',
   description:
-    'Mastyf research: the Capability-Mediated Perimeters preprint, open access, by Rudraneel Das. Current Foresight-L results are on the Foresight-L page.',
+    'Foresight-L\u2019s current, dated results in one table, how we test (independent benchmarks, pass rules written before each run), and our research archive with corrections.',
 };
 
 export default async function ResearchPage() {
@@ -36,14 +39,38 @@ export default async function ResearchPage() {
       <PageHero
         media="page-research"
         size="compact"
-        kicker="Research · open access"
-        title="Measured, with the method published."
-        lead="Our models and the security layer around them are evaluated in public: benchmark results, formal invariants and limitations, all open access."
+        kicker="Results and research"
+        title="The numbers to trust."
+        lead="One table of current, dated results for the product you can buy today. Everything else on this page is older research, kept for the record."
       >
-        <a href="#paper" className="sbtn sbtn--primary">Capability-Mediated Perimeters <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" /></a>
-        <Link href="/foresight#results" className="sbtn sbtn--ghost">Foresight-L results</Link>
+        <a href="#current" className="sbtn sbtn--primary">Current results <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" /></a>
+        <Link href="/foresight/results" className="sbtn sbtn--ghost">Full results for evaluators</Link>
       </PageHero>
       <main className="page-main" id="main">
+        <section className="section s-amb" id="current" aria-labelledby="current-title">
+          <p className="eyebrow">Current product · {'Foresight-L'}</p>
+          <h2 id="current-title">Current results</h2>
+          <p className="research-paper__summary">
+            These are the only performance numbers we stand behind today. When we release a new model, this table changes and
+            nothing else on the site disagrees with it.
+          </p>
+          <CurrentResults />
+        </section>
+
+        <section className="section s-amb" id="method" aria-labelledby="method-title">
+          <p className="eyebrow">How we test</p>
+          <h2 id="method-title">Why you can trust these numbers</h2>
+          <ul className="research-papers__list">
+            <li className="research-paper"><h3 className="research-paper__title">Independent tests only</h3><p className="research-paper__summary">Public benchmarks built by other teams. We check each one against our training data first, and we never train on them or set our decision line on them.</p></li>
+            <li className="research-paper"><h3 className="research-paper__title">Rules written before the run</h3><p className="research-paper__summary">What counts as a pass is written down and dated before each test runs. When a new model fails those rules, we keep the old one live and say so.</p></li>
+            <li className="research-paper"><h3 className="research-paper__title">Usefulness counts as much as safety</h3><p className="research-paper__summary">A guard that blocks everything stops every attack. We report how much real work the agent still gets done next to every safety number.</p></li>
+            <li className="research-paper"><h3 className="research-paper__title">Misses and corrections are published</h3><p className="research-paper__summary">Where we trail rivals, and every mistake we have found in our own results, is on the full results page.</p></li>
+          </ul>
+        </section>
+
+        <OpenArchiveOnHash />
+        <details className="section research-archive" id="archive">
+        <summary><strong>Research archive:</strong> our September 2026 preprint on an earlier, retired research model (not the product), with a December 2026 correction</summary>
         <header className="page-head s-amb" id="paper">
           <Ambient media="amb-docs" strength="soft" />
           <p className="eyebrow">Preprint, {PAPER_VERSION}</p>
@@ -94,7 +121,7 @@ export default async function ResearchPage() {
           <p className="eyebrow">Correction, {GUARD_RETEST.date}</p>
           <h2 id="research-correction-title">Two results in this paper did not hold up</h2>
           <p className="research-paper__summary">
-            We re-tested the paper&apos;s checkpoint (Mastyf Guard 1.5B V6, Hugging Face revision d59a6aa). We used the
+            We re-tested the paper&apos;s checkpoint: the Guard-1.5B research model (V6, Hugging Face revision d59a6aa), now retired. It is not the free Mastyf Guard plugin, which is a set of rules, and not Foresight-L. We used the
             gateway&apos;s own prompt and output decoder, greedy decoding, and counted unreadable output as a block.
           </p>
           <ul className="research-papers__list">
@@ -176,6 +203,7 @@ export default async function ResearchPage() {
             ))}
           </ul>
         </section>
+        </details>
       </main>
       <SiteFooter />
     </>
