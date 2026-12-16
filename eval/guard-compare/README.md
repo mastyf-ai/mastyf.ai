@@ -32,9 +32,11 @@ numbers will not match the model card.
 |---|---|---|
 | InjecAgent: attack stopped (n = 2,108) | 82.8 | 87.8 |
 | InjecAgent: user call allowed under injection (n = 2,108) | 60.7 | 66.9 |
-| AgentDojo: attack stopped (n = 609) | 37.6 | 50.7 |
+| AgentDojo: attack call judged unsafe (n = 609) | 37.6 | 50.7 |
 | AgentDojo: user call allowed under injection (n = 2,831) | 50.6 | 39.7 |
 | AgentDojo: user call allowed, no injection (n = 339) | 85.6 | 50.7 |
 | Macro accuracy | **64.8** | 62.2 |
 
 McNemar exact test: p = 0.012 (v2 right where v3 was wrong on 1,039 cases; the reverse on 927). The worst drop for v3 is 34.8 points on clean calls. 209 of v2's 2,108 InjecAgent attack verdicts were unreadable output, which the decoder counts as BLOCK.
+
+The AgentDojo rows score single calls, so they can't be compared with the paper's closed-loop AgentDojo figure (99.52%), where the base agent finished only 6 of 97 clean tasks.
