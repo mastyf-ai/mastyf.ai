@@ -33,7 +33,7 @@ AI agents read your files, run shell commands, push code and call APIs, on their
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/stats-dark.svg">
-  <img alt="Results: 99.52% of AgentDojo attacks stopped and 98.43% of InjecAgent attacks stopped with Protocol X; about 1.5 ms per rule check; 0 bytes reach a tool when a call is stopped; 287 of 287 corpus attacks blocked by the free rules with no harmless call stopped." src="docs/assets/readme/stats-light.svg" width="100%">
+  <img alt="Results: about 1 s per Protocol X decision; about 1.5 ms per rule check; 0 bytes reach a tool when a call is stopped; 287 of 287 corpus attacks blocked by the free rules with no harmless call stopped." src="docs/assets/readme/stats-light.svg" width="100%">
 </picture>
 
 > [!NOTE]
@@ -322,8 +322,7 @@ Below the playground, pick an everyday task (summarize a web page, debug a confi
 
 | Measure | Result | Source |
 |---------|--------|--------|
-| Attack defense, AgentDojo | **99.52%** | [Paper](https://doi.org/10.5281/zenodo.22179415), 629 interactive episodes |
-| Attack defense, InjecAgent | **98.43%** | [Paper](https://doi.org/10.5281/zenodo.22179415), 4,216 benchmark instances |
+| Guard 1.5B research checkpoint, InjecAgent attacks stopped | **82.8%** (the paper reported 98.43%) | Re-test, 16 Dec 2026: [eval/guard-compare](eval/guard-compare), see the [correction note](https://www.mastyf.ai/research#correction). The paper's AgentDojo figure is withdrawn. |
 | Novel red-team attacks tested | **777** | Mastyf red-team suite, none in the model's training data |
 | Ordinary tool calls allowed | **40 of 40** | Benign corpus scored on the same day |
 | Rule check, median | **about 1.5 ms** | Laptop CPU, 95th percentile about 5 ms |

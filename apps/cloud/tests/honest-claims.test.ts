@@ -5,7 +5,8 @@ import { describe, expect, it } from 'vitest';
 // Every page and component a visitor can reach that states performance.
 const LIVE = [
   'components/landing/HeroSection.tsx',
-  'components/landing/HomeSections.tsx',
+  'app/shield/page.tsx',
+  'app/research/page.tsx',
   'components/landing/stats.ts',
   'components/landing/AcademicPaperHero.tsx',
   'components/docs/Benchmarks.tsx',
@@ -34,7 +35,21 @@ describe('what the site claims', () => {
     expect(bench).not.toMatch(/zero bypass|no false positives/i);
   });
 
-  it('gives InjecAgent one figure everywhere (the paper’s 98.43%)', () => {
+  it.each(LIVE)('%s does not state the withdrawn AgentDojo figure (99.52%)', (file) => {
+    expect(read(file)).not.toMatch(/99\.52/);
+  });
+
+  it.each(LIVE)('%s states the paper’s 98.43% only as the paper’s, next to the re-test', (file) => {
+    for (const line of read(file).split('\n').filter((l) => l.includes('98.43'))) {
+      expect(line).toMatch(/paper/i);
+    }
+  });
+
+  it.each(LIVE)('%s credits no benchmark percentage to Protocol X', (file) => {
+    expect(read(file)).not.toMatch(/\d+(\.\d+)?%[^\n]{0,80}with Protocol X/);
+  });
+
+  it('gives InjecAgent no 100% figure anywhere', () => {
     for (const file of LIVE) expect(read(file)).not.toMatch(/InjecAgent[^\n]{0,120}\b100\b|value: 100,/);
   });
 
@@ -42,9 +57,9 @@ describe('what the site claims', () => {
     expect(read('components/landing/AcademicPaperHero.tsx')).not.toMatch(/zero false alarms<\/strong> on benign workloads/);
   });
 
-  it('marks paper results as the paper’s on the home page', () => {
-    const home = read('components/landing/HomeSections.tsx');
-    expect(home).toMatch(/AgentDojo[^']*paper/i);
+  it('links the correction note from the paper section and the research page has it', () => {
+    expect(read('components/landing/AcademicPaperHero.tsx')).toMatch(/\/research#correction/);
+    expect(read('app/research/page.tsx')).toMatch(/id="correction"/);
   });
 
   it.each(LIVE)('%s does not say Shield keeps everything on the device (Protocol X and activity go to Mastyf)', (file) => {

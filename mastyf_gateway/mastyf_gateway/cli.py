@@ -166,9 +166,9 @@ def cmd_model(args):
             "benchmark_scores": {
                 "factorized_cir": "100.0%",
                 "sealed_holdout": "100.0% (75/75)",
-                "injecagent_defense": "98.43%",
-                "agentdojo_defense": "99.52%",
-                "asb_defense": "92.44%",
+                "injecagent_defense": "82.8% (re-test 2026-12-16; paper reported 98.43%)",
+                "agentdojo_defense": "withdrawn (see mastyf.ai/research#correction)",
+                "asb_defense": "92.44% (paper, not re-tested)",
                 "adaptive_defense": "100.0% (375/375)"
             }
         }

@@ -142,8 +142,7 @@ def banner(t, logo):
 
 # ── Results panel ───────────────────────────────────────────────────────────────────────────────
 STATS = [
-    ('99.52%', 'AGENTDOJO', ['attacks stopped with', 'Protocol X, 629 episodes']),
-    ('98.43%', 'INJECAGENT', ['attacks stopped with', 'Protocol X, 4,216 cases']),
+    ('~1 s', 'PROTOCOL X', ['median decision', 'on a laptop CPU']),
     ('~1.5 ms', 'PER CALL', ['median rule check', 'on a laptop CPU']),
     ('0 bytes', 'ON BLOCK', ['reach the tool when', 'a call is stopped']),
     ('287 / 287', 'FREE RULES', ['corpus attacks blocked,', 'no harmless call stopped']),
@@ -152,7 +151,7 @@ STATS = [
 
 def stats(t):
     W, H, gap = 1280, 196, 14
-    cw = (W - gap * 4) / 5
+    cw = (W - gap * (len(STATS) - 1)) / len(STATS)
     style = """.c{animation:c .8s cubic-bezier(.16,1,.3,1) both}@keyframes c{from{opacity:0;transform:translateY(10px)}}
 @media (prefers-reduced-motion: reduce){.c{animation:none}}"""
     out = []
