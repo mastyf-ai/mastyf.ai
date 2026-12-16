@@ -2,15 +2,31 @@ import { createHash, randomBytes, randomUUID, timingSafeEqual } from 'crypto';
 import { and, eq, inArray, isNull } from 'drizzle-orm';
 import { cloudDbAvailable, getDb } from '../db';
 import { commercialCustomers, commercialEntitlements } from '../db/schema';
-import type { LemonLicenseActivateResult } from '../lemon-license-client';
 import { hashProLicenseKey } from '../pro-license-keys';
 
 /**
  * License keys we issue when a Razorpay payment succeeds. Shield and the gateway send the key
- * to /api/v1/activate and /api/v1/license/renew exactly as they did with Lemon Squeezy keys;
- * those routes ask this module first and only fall back to Lemon Squeezy for keys it doesn't
- * know. Only a hash of each key is stored, so a key is shown once and replaced, not recovered.
+ * to /api/v1/activate and /api/v1/license/renew; a key this module doesn't know is refused.
+ * Only a hash of each key is stored, so a key is shown once and replaced, not recovered.
+ * (Some column names still say "lemon": they predate Razorpay and now hold our own device ids.)
  */
+
+/** What /api/v1/activate gets back for a key. */
+export type LicenseActivateResult = {
+  valid: boolean;
+  status: 'active' | 'inactive' | 'expired' | 'disabled' | 'rate_limited' | 'network_error' | 'mismatch' | 'device_limit';
+  message: string;
+  licenseKeyId?: string;
+  instanceId?: string;
+  customerEmail?: string;
+  customerId?: string;
+  productId?: string;
+  variantId?: string;
+  storeId?: string;
+  expiresAt?: string | null;
+  activationLimit?: number;
+  instancesCount?: number;
+};
 
 type Db = ReturnType<typeof getDb>;
 export type Tx = Parameters<Parameters<Db['transaction']>[0]>[0];
@@ -186,7 +202,7 @@ export async function issuedLicenseSummary(email: string): Promise<IssuedLicense
 
 /**
  * The issued entitlement behind a key, or null when the key isn't one of ours. A database error
- * also gives null (logged), so Lemon Squeezy keys keep working while the database is down.
+ * also gives null (logged), so the key is refused rather than trusted while the database is down.
  */
 export async function findIssuedEntitlement(licenseKey: string): Promise<Entitlement | null> {
   if (!cloudDbAvailable()) return null;
@@ -200,7 +216,7 @@ export async function findIssuedEntitlement(licenseKey: string): Promise<Entitle
       })) ?? null
     );
   } catch (error) {
-    console.warn('[license] issued-key lookup failed; falling back to Lemon Squeezy', error);
+    console.warn('[license] issued-key lookup failed; refusing the key', error);
     return null;
   }
 }
@@ -243,14 +259,14 @@ async function deviceMayActivate(entitlement: Entitlement, device: string, opts:
 }
 
 /**
- * /api/v1/activate for a key we issued, in the Lemon Squeezy result shape the route already
- * handles. Null means the key isn't ours (try Lemon Squeezy). `device` names the machine asking.
+ * /api/v1/activate for a key we issued. Null means the key isn't ours, and the route refuses it.
+ * `device` names the machine asking.
  */
 export async function issuedLicenseActivation(
   licenseKey: string,
   device: string,
   opts: DeviceOptions = {},
-): Promise<(LemonLicenseActivateResult & { deviceSecret?: string }) | null> {
+): Promise<(LicenseActivateResult & { deviceSecret?: string }) | null> {
   const entitlement = await findIssuedEntitlement(licenseKey);
   if (!entitlement) return null;
   const expiresAt = entitlement.expiresAt?.toISOString() ?? null;

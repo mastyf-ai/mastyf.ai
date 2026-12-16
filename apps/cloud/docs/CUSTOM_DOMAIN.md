@@ -76,7 +76,6 @@ See `apps/cloud/docs/OAUTH_CLOUD_SETUP.md` for details.
 
 ## Step 6 — Webhooks & billing
 
-- **Lemon Squeezy**: webhook URL `https://www.mastyf.ai/api/webhooks/lemonsqueezy`
 - Run DB migrations: `DATABASE_URL=... pnpm cloud:migrate:prod`
 
 ## Step 7 — Self-hosted MCP Guardian proxies

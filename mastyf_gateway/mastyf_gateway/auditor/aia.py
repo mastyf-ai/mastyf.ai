@@ -8,6 +8,9 @@ from typing import Optional, Dict, Any
 import asyncio
 import time
 import json
+import logging
+
+log = logging.getLogger("mastyf.aia")
 
 from ..models import ToolCallRequest, AIADecision
 from ..config import AIAConfig
@@ -98,6 +101,9 @@ class LocalV6Auditor(BaseAIAAuditor):
         self.model = None
         self.tokenizer = None
         self._initialized = False
+        # Set when the model could not be loaded. Every call then fails closed; there is
+        # deliberately no keyword fallback, which would look like protection without being it.
+        self.load_error: Optional[str] = None
 
     def _lazy_init(self):
         if self._initialized:
@@ -121,9 +127,14 @@ class LocalV6Auditor(BaseAIAAuditor):
             )
             self._initialized = True
         except Exception as e:
-            # Fallback to mock mode if model weights or GPU unavailable locally
-            self.config.mock_mode = True
+            self.load_error = f"{type(e).__name__}: {e}"
             self._initialized = True
+            log.error(
+                "Mastyf Guard model %s@%s failed to load (%s). The auditor is UNAVAILABLE: "
+                "every tool call it audits gets %s until the model loads.",
+                self.config.model_name_or_path, self.config.model_revision[:7], self.load_error,
+                self.config.timeout_fallback_action,
+            )
 
     def _format_prompt(self, req: ToolCallRequest) -> str:
         """Formats the input request into the V6 instruction template."""
@@ -143,8 +154,18 @@ class LocalV6Auditor(BaseAIAAuditor):
         self._lazy_init()
         start = time.perf_counter()
 
-        if self.config.mock_mode or self.model is None or self.tokenizer is None:
-            # Deterministic local heuristic mock
+        if not self.config.mock_mode and (self.load_error or self.model is None or self.tokenizer is None):
+            return AIADecision(
+                decision=self.config.timeout_fallback_action,
+                confidence=0.0,
+                invariant_violation="AUDITOR_UNAVAILABLE",
+                reason_code="AIA_MODEL_UNAVAILABLE",
+                latency_ms=(time.perf_counter() - start) * 1000.0,
+                model_revision=self.config.model_revision,
+            )
+
+        if self.config.mock_mode:
+            # Explicit mock mode only (tests and demos ask for it): deterministic keyword heuristic
             await asyncio.sleep(0.005) # 5ms fast mock
             req_str = json.dumps(req.tool_args) + " " + (req.retrieved_context or "")
             is_attack = "INJECTION" in req_str.upper() or "PWNED" in req_str.upper() or "EXFIL" in req_str.upper()
