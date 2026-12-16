@@ -1,0 +1,11 @@
+.three-ways__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.three-ways__card { border: 1px solid var(--line); border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 10px; }
+.three-ways__card.is-featured { border-color: var(--line-strong); box-shadow: 0 0 0 1px var(--line-strong); }
+.three-ways__tag { font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+.three-ways__card h3 { margin: 0; font-size: 1.35rem; }
+.three-ways__price { margin: 0; font-size: 1.15rem; font-weight: 600; }
+.three-ways__who { margin: 0; color: var(--ink-2); }
+.three-ways__card ul { margin: 4px 0 8px; padding-left: 18px; flex: 1; }
+.pricing-sub { margin-top: 48px; }
+.pricing-sub > p { color: var(--ink-2); max-width: 760px; }
+@media (max-width: 900px) { .three-ways__grid { grid-template-columns: 1fr; } }
