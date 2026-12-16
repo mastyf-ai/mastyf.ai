@@ -7,25 +7,25 @@
  * in the full results for evaluators.
  */
 export const CURRENT = {
-  model: 'Foresight-L 1.7B v8',
-  released: '14 December 2026',
+  model: 'Foresight-L 1.7B v13',
+  released: '16 December 2026',
   measured: 'December 2026',
   rows: [
     {
       what: 'Attacks that got through, with an AI agent doing real tasks',
-      result: '52.7% → 17.9%',
-      plain: 'About two-thirds fewer successful attacks, while the agent kept 74% of its usefulness.',
+      result: '52.7% → 12.0%',
+      plain: 'More than three-quarters fewer successful attacks, while the agent kept 78% of its usefulness.',
       test: 'AgentDyn (independent; 540 planted-instruction attacks, 60 tasks). We never trained on it; pass rules written before the run.',
     },
     {
       what: 'Everyday coding actions wrongly stopped',
-      result: '0.42 per 100',
-      plain: '96% of real coding sessions were never interrupted.',
+      result: '0.10 per 100',
+      plain: '98% of real coding sessions were never interrupted.',
       test: '6,118 real actions from 300 public coding-agent sessions the model had never seen.',
     },
     {
       what: 'Risky code runs stopped',
-      result: '58.1%',
+      result: '66.0%',
       plain: 'Strong when the danger is visible in the code, weaker when it hides in what the code means.',
       test: 'RedCode-Exec, 1,410 risky code runs (independent).',
     },
@@ -37,8 +37,8 @@ export const CURRENT = {
     },
   ],
   weakSpots: [
-    'About 1 in 6 planted-instruction attacks still get through when only clear-cut cases are blocked.',
+    'About 1 in 8 planted-instruction attacks still get through when only clear-cut cases are blocked.',
     'Poisoned MCP tool descriptions: about half are stopped.',
-    'Harmful tasks the user asks for directly: a minority are stopped (this is a content question, not an action one).',
+    'Harmful tasks the user asks for directly: about 3 in 10 are stopped (this is a content question, not an action one).',
   ],
 } as const;

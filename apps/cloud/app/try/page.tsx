@@ -31,7 +31,7 @@ export default function TryPage() {
           <p>
             That model is <Link href="/foresight">Foresight-L</Link>: it judges every action in about 85 ms, including the
             &ldquo;not clear-cut&rdquo; ones Guard passes on, and on the independent AgentDyn test it cut successful attacks from 52.7% to
-            17.9% while the agent kept 74% of its usefulness.
+            12.0% while the agent kept 78% of its usefulness.
           </p>
           <p style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
             <a href={GUARD_URL} target="_blank" rel="noopener noreferrer" className="sbtn sbtn--primary" data-track="try_install_guard">Install Guard in Claude Code (free)</a>
