@@ -65,7 +65,7 @@ export default async function PilotPage({ searchParams }: { searchParams: Promis
             <header className="s-head s-rise">
               <p className="kicker">How the products fit together</p>
               <h2 id="layers-title">Connect, judge, report.</h2>
-              <p>You do not need to choose up front. The pilot runs all three side by side and tells you which ones your setup needs. Prefer no integration at all? An <Link href="/pricing#foresight-access">Agent Action Audit</Link> runs your exported logs through Foresight-L offline.</p>
+              <p>Use whichever connection fits your stack; we help you set it up on day 1. Prefer no integration at all? Send us exported agent logs and we review them offline with Foresight-L (an Agent Action Audit); <Link href="#contact">ask us here</Link>.</p>
             </header>
             <div className="pl-layers">
               {LAYERS.map((l, i) => (
