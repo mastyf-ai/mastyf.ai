@@ -46,4 +46,14 @@ describe('sanitizeConfigPath', () => {
     const safe = sanitizeConfigPath(cfg);
     expect(safe).toBe(fs.realpathSync(cfg));
   });
+
+  it('allows files under the current user home directory (all platforms)', () => {
+    const cfg = path.join(os.homedir(), `.mastyf-ai-sanitize-${process.pid}.json`);
+    fs.writeFileSync(cfg, '{}');
+    try {
+      expect(sanitizeConfigPath(cfg)).toBe(fs.realpathSync(cfg));
+    } finally {
+      fs.rmSync(cfg, { force: true });
+    }
+  });
 });
