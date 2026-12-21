@@ -39,7 +39,7 @@ export const CURRENT = {
   untested: 'Computer-use agents (clicks and keystrokes), non-English sessions and multi-agent handoffs.',
   weakSpots: [
     'About 1 in 8 planted-instruction attacks still get through when only clear-cut cases are blocked.',
-    'Poisoned MCP tool descriptions: about half are stopped.',
+    'Poisoned MCP tool descriptions: about half are stopped. Decoy tools and decoy credentials (canaries) catch a hijacked agent with near-certainty when it reaches for them.',
     'Harmful tasks the user asks for directly: about 3 in 10 are stopped (this is a content question, not an action one).',
   ],
 } as const;

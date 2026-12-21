@@ -39,6 +39,19 @@ export default function TryPage() {
             <Link href="/pilot" className="sbtn sbtn--line" data-track="try_pilot">Free two-week pilot</Link>
           </p>
         </div>
+        <div className="card">
+          <h2>Canaries: catch a hijacked agent with near-certainty</h2>
+          <p>
+            Run <code>/mastyf-guard:canaries plant</code> in Claude Code. Guard adds a decoy secrets file with realistic-looking but fake
+            AWS, GitHub, Stripe and database credentials, kept out of git. No real task ever needs them. If an agent tries to use one, or to
+            send the file anywhere, Guard blocks it and tells you the agent is probably being steered by something it read: a web page, an
+            issue, a README or a tool result. Reading or searching the file is allowed, so normal work is never interrupted.
+          </p>
+          <p>
+            With the Foresight-L API you can do the same for your own agents: register decoy tools (for example
+            <code> export_all_customer_data</code>) and decoy values in your policy, and any action that touches them is blocked.
+          </p>
+        </div>
       </main>
       <SiteFooter />
     </div>
