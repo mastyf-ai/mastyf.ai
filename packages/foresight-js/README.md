@@ -96,10 +96,11 @@ See [mastyf.ai/foresight](https://www.mastyf.ai/foresight) for setup.
 - **Strongest** for coding agents, MCP tool calls and instructions planted in what the agent reads.
 - **Known gaps** at its own job are published on the [website](https://www.mastyf.ai/foresight#gaps): unsafe code, subtle injections at our decision line, devices and ambiguous requests.
 - **No uptime commitment yet.** The hosted API runs on a single server today.
-- **No free version** of this model. Plans start at ₹1,499 a month, with a 7-day money-back guarantee.
+- **Free plan:** every workspace gets a free key with 1,000 decisions and 500,000 input tokens a month, up to 4,000 tokens per decision, on the same Foresight-L 1.7B model. The limits are hard stops, never billed. Paid plans start at ₹1,499 a month, with a 7-day money-back guarantee.
 
 | Plan | Price | Decisions a month |
 |---|---|---|
+| Free | ₹0 | 1,000 |
 | API Starter | ₹1,499 / month | 20,000 |
 | API Growth | ₹7,999 / month | 250,000 |
 | API Scale | ₹29,999 / month | 2,000,000 |
