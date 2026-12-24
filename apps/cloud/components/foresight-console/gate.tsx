@@ -1,15 +1,14 @@
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { requireDashboard } from '@/lib/dashboard-data';
-import { workspaceTier } from '@/lib/billing/workspace-tier';
 import { userCanManageOrg } from '@/lib/org-rbac';
-import { foresightAccount, foresightConfigured, foresightPlanFor, PLAN_QUOTA } from '@/lib/foresight/accounts';
+import { foresightAccount, foresightConfigured, foresightPlanForOrg, PLAN_QUOTA } from '@/lib/foresight/accounts';
 
 /** The workspace's Foresight-L standing for a console page: either ready (with role and quota) or a panel to show instead. */
 export async function consoleGate() {
   const { ctx } = await requireDashboard();
-  const tier = await workspaceTier(ctx.org.id).catch(() => 'free');
-  const plan = foresightPlanFor(tier);
+  // Every workspace has a plan: its paid one, or the free tier.
+  const plan = await foresightPlanForOrg(ctx.org.id).catch(() => null);
   const canManage = userCanManageOrg(ctx.membership);
   if (!plan) return { ready: false as const, panel: <Upsell /> };
   if (!foresightConfigured()) return { ready: false as const, panel: <p className="notice notice--warn">Foresight-L keys are not available from this deployment yet. Contact support.</p> };
