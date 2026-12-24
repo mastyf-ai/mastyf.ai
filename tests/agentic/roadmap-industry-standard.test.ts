@@ -146,11 +146,15 @@ describe('C2 threat modeling', () => {
   });
 
   it('generates proxy-filesystem golden threat model deterministically', () => {
-    const configPath = 'scenarios/real-life/proxy-filesystem-config.json';
+    // The tracked template; proxy-filesystem-config.json is generated from it and gitignored.
+    const configPath = 'scenarios/real-life/proxy-filesystem-config.template.json';
     const report = generateThreatModelFromConfig(configPath, ['deny-curl']);
     const md = threatModelToMarkdown(report).replace(/^Generated:.*$/m, 'Generated: FIXED').trim();
     const goldenPath = join(process.cwd(), 'tests/fixtures/THREATS.proxy-filesystem.golden.md');
-    const golden = readFileSync(goldenPath, 'utf-8').replace(/^Generated:.*$/m, 'Generated: FIXED').trim();
+    const golden = readFileSync(goldenPath, 'utf-8')
+      .replace(/\r\n/g, '\n') // Git checks the fixture out with CRLF on Windows
+      .replace(/^Generated:.*$/m, 'Generated: FIXED')
+      .trim();
     expect(md).toBe(golden);
   });
 });

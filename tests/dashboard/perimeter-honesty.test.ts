@@ -2,8 +2,9 @@
  * Golden-path / honesty gates for the MCP firewall console.
  * Canonical stack: pnpm dashboard:proxy (gateway-routes on :4000).
  */
+import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
+import type { AddressInfo } from 'node:net';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { SocApiServerHandle } from '../../src/soc-api-server.js';
 import {
   blockedKpiSecondary,
   isContradictingEmptyAggregate,
@@ -31,8 +32,12 @@ describe('perimeter honesty helpers', () => {
   });
 });
 
-describe('soc-api gateway golden path BFF', () => {
-  let handle: SocApiServerHandle | null = null;
+type ServerHandle = { port: number; close: () => Promise<void> };
+
+// The dashboard server (pnpm dashboard:proxy) mounts these routes. The test serves them the same
+// way, through handleGatewayApiRoutes, on a throwaway local port.
+describe('dashboard gateway golden path BFF', () => {
+  let handle: ServerHandle | null = null;
 
   afterEach(async () => {
     await handle?.close();
@@ -42,7 +47,7 @@ describe('soc-api gateway golden path BFF', () => {
     vi.resetModules();
   });
 
-  async function startServer(): Promise<SocApiServerHandle> {
+  async function startServer(): Promise<ServerHandle> {
     vi.resetModules();
     process.env.MASTYF_AI_AUTH_DISABLED = 'true';
     vi.doMock('../../src/container.js', () => ({
@@ -54,8 +59,45 @@ describe('soc-api gateway golden path BFF', () => {
         },
       })),
     }));
-    const mod = await import('../../src/soc-api-server.js');
-    return mod.startSocApiServer(0);
+    const { handleGatewayApiRoutes } = await import('../../src/dashboard/gateway-routes.js');
+    const writeJson = (res: ServerResponse, status: number, body: unknown): void => {
+      res.writeHead(status, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify(body));
+    };
+    const readBody = (req: IncomingMessage): Promise<Record<string, unknown>> =>
+      new Promise((resolve, reject) => {
+        let data = '';
+        req.on('data', (chunk: Buffer) => {
+          data += chunk.toString('utf8');
+        });
+        req.on('end', () => {
+          try {
+            resolve(data ? (JSON.parse(data) as Record<string, unknown>) : {});
+          } catch (err) {
+            reject(err);
+          }
+        });
+        req.on('error', reject);
+      });
+    const server = createServer((req, res) => {
+      void handleGatewayApiRoutes({
+        url: req.url || '/',
+        method: req.method || 'GET',
+        req,
+        res,
+        tenantId: 'default',
+        writeJson,
+        readBody,
+        setCors: () => undefined,
+      }).then((handled) => {
+        if (!handled) writeJson(res, 404, { error: 'Route not found' });
+      });
+    });
+    await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+    return {
+      port: (server.address() as AddressInfo).port,
+      close: () => new Promise<void>((resolve) => server.close(() => resolve())),
+    };
   }
 
   it('GET /api/gateway/status is not route-not-found', async () => {

@@ -302,7 +302,8 @@ describe("scanTool — semantic layer (no API key)", () => {
 
   it("should skip semantic layer gracefully when ANTHROPIC_API_KEY is not set", async () => {
     const result = await scanTool(SAFE_TOOL, { skipRegex: true, skipSchema: true });
-    expect(result.layers.semantic.skipped).toMatch(/no LLM API key/i);
+    // The message names what to configure: an Ollama endpoint or ANTHROPIC_API_KEY.
+    expect(result.layers.semantic.skipped).toMatch(/LLM mandatory.*ANTHROPIC_API_KEY/i);
     expect(result.status).toBe("clean");
   });
 

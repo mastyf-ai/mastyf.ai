@@ -186,7 +186,9 @@ export async function handleGatewayApiRoutes(params) {
                 writeJson(res, 200, { available: true, ...status, servers_count: serversCount });
             }
             catch (err) {
-                if (err instanceof GatewayUnavailableError || err instanceof GatewayVersionMismatchError) {
+                // No control token means no gateway is installed or running here: report it as unavailable.
+                const tokenMissing = err instanceof GatewayError && err.code === 'TOKEN_MISSING';
+                if (tokenMissing || err instanceof GatewayUnavailableError || err instanceof GatewayVersionMismatchError) {
                     writeJson(res, 200, {
                         available: false,
                         code: err.code,

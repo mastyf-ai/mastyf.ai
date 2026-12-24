@@ -53,6 +53,9 @@ interface RpcResponse {
   error?: { code: number; message: string };
 }
 
+// Startup takes about 3s on an idle machine and much longer while the rest of the suite runs.
+const STARTUP_TIMEOUT_MS = 30_000;
+
 // Opt out with SKIP_E2E=true (e.g. local quick runs); CI runs these after build
 const SKIP_E2E = process.env['SKIP_E2E'] === 'true';
 
@@ -103,6 +106,8 @@ describe('E2E: Proxy with default-policy.yaml', () => {
           MASTYF_AI_SKIP_PREFLIGHT_SCAN: 'true',
           METRICS_ENABLED: 'false',
           MASTYF_AI_ALLOW_MODE_OVERRIDE: 'true',
+          // Test the policy decision itself; the approval hook would otherwise hold execute_command first.
+          MASTYF_AI_APPROVAL_ENABLED: 'false',
         },
       });
 
@@ -127,8 +132,8 @@ describe('E2E: Proxy with default-policy.yaml', () => {
       setTimeout(() => {
         clearInterval(checkReady);
         if (stderr.includes('Failed')) reject(new Error(`Proxy failed to start: ${stderr}`));
-        else reject(new Error(`Proxy startup timed out after 5s. stderr: ${stderr}`));
-      }, 5000);
+        else reject(new Error(`Proxy startup timed out after ${STARTUP_TIMEOUT_MS / 1000}s. stderr: ${stderr}`));
+      }, STARTUP_TIMEOUT_MS);
     });
   }
 
@@ -136,7 +141,8 @@ describe('E2E: Proxy with default-policy.yaml', () => {
     proc?.stdin?.write(msg);
   }
 
-  async function waitForResponse(id: string, timeoutMs = 2000): Promise<RpcResponse | null> {
+  // An allowed call makes the first trip to the just-started upstream, which can be slow under load.
+  async function waitForResponse(id: string, timeoutMs = 15_000): Promise<RpcResponse | null> {
     const start = Date.now();
     while (Date.now() - start < timeoutMs) {
       const found = responses.find(r => String(r.id) === id);
