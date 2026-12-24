@@ -1,5 +1,7 @@
 # 🛡️ MCP MastyfAi
 
+> **Status:** the npm release of `@mastyf_ai/mcp-server` (4.1.8, July 2026) is old and isn't kept up to date. To protect an agent, use [`@mastyf_ai/guard`](https://www.npmjs.com/package/@mastyf_ai/guard) (JavaScript), [`mastyf-ai`](https://pypi.org/project/mastyf-ai/) (Python) or the [`@mastyf_ai/check`](https://www.npmjs.com/package/@mastyf_ai/check) program.
+
 **Runtime security, cost governance, and health monitoring proxy for MCP infrastructure.**
 
 [![npm version](https://img.shields.io/npm/v/@mastyf_ai/server)](https://www.npmjs.com/package/@mastyf_ai/server)
