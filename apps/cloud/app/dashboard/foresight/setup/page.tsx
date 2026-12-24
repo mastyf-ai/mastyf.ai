@@ -4,12 +4,12 @@ import { requireDashboard } from '@/lib/dashboard-data';
 import { workspaceTier } from '@/lib/billing/workspace-tier';
 import { userCanManageOrg } from '@/lib/org-rbac';
 import { formatCount } from '@/lib/format';
-import { foresightAccount, foresightApiUrl, foresightConfigured, foresightPlanFor, foresightUsage, PLAN_QUOTA, foresightPlanForOrg } from '@/lib/foresight/accounts';
+import { foresightAccount, foresightApiUrl, foresightConfigured, foresightUsage, FREE_LIMITS, PLAN_QUOTA, foresightPlanForOrg } from '@/lib/foresight/accounts';
 import { ForesightKey } from '@/components/dashboard/ForesightKey';
 
 export const dynamic = 'force-dynamic';
 
-const PLAN_LABEL: Record<string, string> = { starter: 'Developer Pro', developer: 'Developer', team: 'Team', business: 'Business', enterprise: 'Enterprise', trial: 'Trial', api_starter: 'API Starter', api_growth: 'API Growth', api_scale: 'API Scale' };
+const PLAN_LABEL: Record<string, string> = { free: 'Free', starter: 'Developer Pro', developer: 'Developer', team: 'Team', business: 'Business', enterprise: 'Enterprise', trial: 'Trial', api_starter: 'API Starter', api_growth: 'API Growth', api_scale: 'API Scale' };
 
 /** Foresight-L setup for this workspace: plan, usage, key, and how to switch it on. */
 export default async function ForesightSetupPage() {
@@ -62,12 +62,30 @@ export default async function ForesightSetupPage() {
                   <span className="metric__label">Included each month</span>
                   <span className="metric__value">{quota && quota < 1e12 ? formatCount(quota) : 'Unlimited'}</span>
                 </div>
+                {plan === 'free' ? (
+                  <div className="metric">
+                    <span className="metric__label">Input tokens this month</span>
+                    <span className="metric__value">
+                      {usage ? formatCount(usage.tokens_used ?? 0) : '—'} / {formatCount(FREE_LIMITS.tokensPerMonth)}
+                    </span>
+                  </div>
+                ) : null}
                 <div className="metric">
                   <span className="metric__label">Blocked (30 days)</span>
                   <span className="metric__value">{usage?.last_30_days ? formatCount(usage.last_30_days.block ?? 0) : '—'}</span>
                 </div>
               </div>
             </section>
+
+            {plan === 'free' ? (
+              <p className="notice">
+                Free plan: {formatCount(FREE_LIMITS.decisionsPerMonth)} decisions and {formatCount(FREE_LIMITS.tokensPerMonth)} input
+                tokens a month, at most {formatCount(FREE_LIMITS.tokensPerDecision)} tokens per decision, {FREE_LIMITS.batch} actions
+                per batch and {FREE_LIMITS.requestsPerSecond} request a second. Same Foresight-L 1.7B model as the paid plans. Limits
+                are hard stops: a call over one is refused, never charged, and the allowance resets on the 1st (UTC).{' '}
+                <Link href="/foresight#api">The API plans</Link> raise them.
+              </p>
+            ) : null}
 
             {usage && quota && quota < 1e12 && usage.used >= quota ? (
               <p className="notice notice--warn">

@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it, vi, beforeAll } from 'vitest';
-import { foresightPlanFor, openKey, sealKey, PLAN_QUOTA, SHADOW_ONLY_PLANS } from '@/lib/foresight/accounts';
+import { betterForesightPlan, FREE_LIMITS, foresightPlanFor, openKey, sealKey, PLAN_QUOTA, SHADOW_ONLY_PLANS } from '@/lib/foresight/accounts';
 import { FORESIGHT_MIGRATION } from '@/lib/foresight/schema';
 
 describe('Foresight-L plans and keys', () => {
@@ -15,6 +15,14 @@ describe('Foresight-L plans and keys', () => {
     expect(SHADOW_ONLY_PLANS.has('starter')).toBe(false); // Developer Pro can block
     expect(SHADOW_ONLY_PLANS.has('team')).toBe(false);
     expect(PLAN_QUOTA.team).toBe(250_000); // lowered from 1,000,000 on 14 Dec 2026 (standalone API plans launched)
+  });
+  it('has a capped free tier that every paid plan beats', () => {
+    expect(PLAN_QUOTA.free).toBe(1_000);
+    expect(FREE_LIMITS).toEqual({ decisionsPerMonth: 1_000, tokensPerMonth: 500_000, tokensPerDecision: 4_000, batch: 4, requestsPerSecond: 1 });
+    expect(FREE_LIMITS.decisionsPerMonth).toBe(PLAN_QUOTA.free);
+    for (const paid of ['starter', 'team', 'api_starter', 'api_growth', 'api_scale', 'enterprise'] as const) {
+      expect(betterForesightPlan('free', paid)).toBe(paid);
+    }
   });
   it('stores keys encrypted and refuses a tampered or foreign one', () => {
     const env = { FORESIGHT_KEY_SECRET: 's3cret' } as unknown as NodeJS.ProcessEnv;
@@ -115,7 +123,24 @@ describe.skipIf(!url)('Foresight-L accounts against Postgres', () => {
     expect(tenants.get(owner)!.status).toBe('suspended');
   });
 
-  it('gives a free workspace nothing and never calls the API', async () => {
+  it('gives a workspace on the free tier a free key with no end date, and upgrades it in place', async () => {
+    const owner = `org-${randomUUID()}`;
+    const { api, tenants, calls } = fakeApi();
+    expect(await acc.ensureForesight({ ownerId: owner, tier: 'free', name: 'F', plan: 'free', paidUntil: null }, api)).toMatchObject({
+      ok: true,
+      created: true,
+      account: { plan: 'free', hasKey: true },
+    });
+    expect(tenants.get(owner)!.plan).toBe('free');
+    expect((tenants.get(owner) as unknown as { paid_until: number }).paid_until).toBe(0);
+    const key = await acc.revealForesightKey(owner);
+    await acc.ensureForesight({ ownerId: owner, tier: 'free', name: 'F', plan: 'api_starter', paidUntil: new Date('2027-01-24T00:00:00Z') }, api);
+    expect(tenants.get(owner)!.plan).toBe('api_starter');
+    expect(await acc.revealForesightKey(owner)).toBe(key); // same key after upgrading
+    expect(calls[0]).toBe('POST /admin/v1/tenants');
+  });
+
+  it('gives an owner with no plan at all nothing and never calls the API', async () => {
     const { api } = fakeApi();
     expect(await acc.ensureForesight({ ownerId: `org-${randomUUID()}`, tier: 'free', name: 'C' }, api)).toMatchObject({ ok: false, reason: 'not-paid' });
     expect(api).not.toHaveBeenCalled();

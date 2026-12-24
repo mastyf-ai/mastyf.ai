@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { RazorpayCheckoutButton } from '@/components/billing/RazorpayCheckoutButton';
 import { API_MONEY_BACK_DAYS, API_PLAN_ORDER, API_PLANS, formatApiPrice } from '@/lib/billing/foresight-api-plans';
+import { FREE_LIMITS } from '@/lib/foresight/accounts';
 
 const fmt = (n: number) => new Intl.NumberFormat('en-US').format(n);
 
@@ -18,6 +19,23 @@ export function ApiPlans({ signedIn }: { signedIn: boolean }) {
   return (
     <div className="fapi">
       <div className="fapi-plans">
+        <article className="fapi-plan">
+          <span className="fapi-plan__for">Try it on your own agent</span>
+          <h3>Free</h3>
+          <p className="fapi-plan__price">
+            <strong>₹0</strong>
+            <span>/ month</span>
+          </p>
+          <p className="fapi-plan__alt">
+            {fmt(FREE_LIMITS.tokensPerMonth)} input tokens a month, up to {fmt(FREE_LIMITS.tokensPerDecision)} per decision
+          </p>
+          <p className="fapi-plan__dec">
+            <b>{fmt(FREE_LIMITS.decisionsPerMonth)}</b> decisions a month
+          </p>
+          <Link href={signedIn ? '/dashboard/foresight/setup' : `/login?callbackUrl=${encodeURIComponent('/dashboard/foresight/setup')}`} className="btn">
+            Get a free key
+          </Link>
+        </article>
         {API_PLAN_ORDER.map((id, i) => {
           const p = API_PLANS[id];
           return (

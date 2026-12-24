@@ -11,7 +11,7 @@ import { rowsOf } from '@/lib/dashboard-shared';
 import { ensureForesightSchema } from './schema';
 import { recordFunnel } from '@/lib/growth/funnel';
 
-export type ForesightPlan = 'starter' | 'team' | 'business' | 'enterprise' | 'api_starter' | 'api_growth' | 'api_scale';
+export type ForesightPlan = 'free' | 'starter' | 'team' | 'business' | 'enterprise' | 'api_starter' | 'api_growth' | 'api_scale';
 
 /**
  * Workspace tier → Foresight-L API plan. Developer Pro gets "starter": 5,000 decisions a month; Team
@@ -36,6 +36,7 @@ export function foresightPlanFor(tier: string | null | undefined): ForesightPlan
 export const SHADOW_ONLY_PLANS: ReadonlySet<string> = new Set();
 
 export const PLAN_QUOTA: Record<ForesightPlan | 'trial', number> = {
+  free: 1_000,
   trial: 10_000,
   starter: 5_000,
   team: 250_000,
@@ -45,6 +46,18 @@ export const PLAN_QUOTA: Record<ForesightPlan | 'trial', number> = {
   api_growth: 250_000,
   api_scale: 2_000_000,
 };
+
+/**
+ * The free Foresight-L tier (from 24 Dec 2026): every mastyf.ai workspace, no card. Hard stops, no overage billing:
+ * a call over a limit is refused before the model runs. Same values as foresight-api limits.py LIMITS["free"].
+ */
+export const FREE_LIMITS = {
+  decisionsPerMonth: 1_000,
+  tokensPerMonth: 500_000,
+  tokensPerDecision: 4_000,
+  batch: 4,
+  requestsPerSecond: 1,
+} as const;
 
 /** The plan with the larger monthly allowance (a workspace can hold a licence and an API plan at once). */
 export function betterForesightPlan(a: ForesightPlan | null, b: ForesightPlan | null): ForesightPlan | null {
@@ -56,7 +69,7 @@ export function betterForesightPlan(a: ForesightPlan | null, b: ForesightPlan | 
 export type ForesightEntitlement = { plan: ForesightPlan | null; paidUntil: Date | null };
 
 /**
- * What an owner has paid for: the plan and the date it is paid through (null = no end date, e.g. an Enterprise contract).
+ * What an owner may use: the plan and the date it is paid through (null = no end date, e.g. an Enterprise contract).
  * A workspace gets the better of its licence's plan and any running standalone API plan. A Shield buyer without a
  * workspace ("customer:<id>") gets Developer Pro's allowance until their licence key's end date.
  */
@@ -79,7 +92,8 @@ export async function foresightEntitlement(ownerId: string): Promise<ForesightEn
   const sub = await activeApiSubscription(ownerId).catch(() => null);
   const fromApi = sub ? API_PLANS[sub.plan].tenantPlan : null;
   const plan = betterForesightPlan(fromLicence, fromApi);
-  if (!plan) return { plan: null, paidUntil: null };
+  // Nothing paid for: the workspace keeps the free tier, with no end date (a lapsed paid plan falls back to it too).
+  if (!plan) return { plan: 'free', paidUntil: null };
   const paidUntil = plan === fromApi && sub ? sub.expiresAt : lic?.expires_at ? new Date(lic.expires_at) : null;
   return { plan, paidUntil };
 }
@@ -128,7 +142,10 @@ export function openKey(sealed: string, env: NodeJS.ProcessEnv = process.env): s
 
 // ---- the API's provisioning endpoints --------------------------------------------------------
 
-type TenantView = { tenant: string; plan: string; quota: number; status: string; expires: number | null; key?: string; usage?: { month: string; used: number; quota: number; last_30_days?: Record<string, number> } };
+type TenantView = {
+  tenant: string; plan: string; quota: number; status: string; expires: number | null; key?: string;
+  usage?: { month: string; used: number; quota: number; tokens_used?: number; limits?: Record<string, number>; last_30_days?: Record<string, number> };
+};
 
 export type AdminFetch = (path: string, init?: { method?: string; body?: unknown }) => Promise<{ status: number; body: unknown }>;
 

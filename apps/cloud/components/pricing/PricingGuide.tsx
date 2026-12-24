@@ -91,7 +91,7 @@ export function ForesightOffers() {
       <header className="pr-offers__head">
         <p className="kicker">Foresight-L and Authority</p>
         <h2 id="pr-offers-title" className="pr-h2">How to get Foresight-L and Authority</h2>
-        <p>Foresight-L 1.7B comes with Developer Pro, Team and Enterprise. It starts in shadow mode, showing what it would do, and blocks only once you switch enforcement on. It is not offered for free: the free plan and free pilots use our first, smaller model. Authority, dedicated GPUs and tuning to your own tools are part of <a href="#pricing">Enterprise</a>; start with an audit or a free pilot. You never handle model weights.</p>
+        <p>Foresight-L 1.7B comes with Developer Pro, Team and Enterprise. It starts in shadow mode, showing what it would do, and blocks only once you switch enforcement on. Every workspace can also try it free: 1,000 decisions and 500,000 input tokens a month, at most 4,000 tokens per decision, with hard stops instead of overage charges. Free pilots use our first, smaller model. Authority, dedicated GPUs and tuning to your own tools are part of <a href="#pricing">Enterprise</a>; start with an audit or a free pilot. You never handle model weights.</p>
       </header>
       <div className="pr-offers__grid">
         {offers.map((o) => (

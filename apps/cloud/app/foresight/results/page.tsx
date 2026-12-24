@@ -52,7 +52,7 @@ const VALID = [
 const USE = [
   { tag: 'Developer Pro · Team · Enterprise', t: 'Foresight-L API', d: 'Send an action, get Foresight-L 1.7B’s verdict, its reasons and a signed receipt. It starts in shadow mode; switch to enforce when its results on your traffic satisfy you.' },
   { tag: 'Developer Pro · Team · Enterprise', t: 'Foresight-L in Shield', d: 'Switch it on in Shield to see its verdicts beside your own rules. Your rules still make every decision.' },
-  { tag: 'Free plan and pilots', t: 'Our first, smaller model', d: 'Free workspaces and free pilots get shadow verdicts from our first 342M model. Foresight-L 1.7B is not offered for free.' },
+  { tag: 'Free plan', t: 'Foresight-L 1.7B, free to start', d: 'Every workspace gets a free key: 1,000 decisions and 500,000 input tokens a month, up to 4,000 tokens per decision, on the same Foresight-L 1.7B model. Limits are hard stops, never billed. Free pilots still use our first, smaller model.' },
 ];
 
 const STEPS = [
