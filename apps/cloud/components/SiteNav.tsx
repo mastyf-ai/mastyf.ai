@@ -114,7 +114,7 @@ export function SiteNav({ session, overlay = false }: Props) {
               GitHub <ArrowUpRight size={13} strokeWidth={1.75} aria-hidden="true" />
             </a>
             <Link href={account.href} className="snav__link snav__account">{account.label}</Link>
-            <Link href="/foresight#free" className="snav__cta" data-track="nav_tryfree">
+            <Link href="/foresight#free" className="snav__cta" data-track="nav_tryfree" aria-label="Try Foresight-L free">
               <KeyRound size={14} strokeWidth={2} aria-hidden="true" />
               <span>Try Foresight-L free</span>
             </Link>

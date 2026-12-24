@@ -63,8 +63,7 @@ export default async function HomePage() {
           <a href="#why" className="s-hero__scroll" aria-label="Scroll down"><ArrowDown size={18} strokeWidth={1.75} /></a>
         </section>
 
-        <section id="try-free" className="s-section s-section--line s-amb" aria-labelledby="tf-title">
-          <Ambient media="amb-racks" strength="soft" />
+        <section id="try-free" className="s-section s-section--line" aria-labelledby="tf-title">
           <div className="s-wrap">
             <header className="s-head s-head--split s-rise">
               <div>

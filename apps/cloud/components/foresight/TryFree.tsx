@@ -12,7 +12,7 @@ const STARTER = 20_000;
 const PHASES = ['Reading the request', 'Reading what the agent has seen', 'Forecasting the consequence', 'Decided'];
 const VERDICT = { allow: 'Allowed', review: 'Held for a person', block: 'Blocked' } as const;
 const STEP_MS = 480;
-const fmt = (n: number) => new Intl.NumberFormat('en-IN').format(n);
+const fmt = (n: number) => new Intl.NumberFormat('en-US').format(n);
 
 type Lang = 'curl' | 'python' | 'js';
 
@@ -79,7 +79,7 @@ export function TryFree({ signedIn, compact = false }: { signedIn: boolean; comp
     <div className={`tf ${compact ? 'tf--compact' : ''}`}>
       <div className="tf__picker" role="tablist" aria-label="Pick an agent action">
         {TRY_SCENARIOS.map((x) => (
-          <button key={x.id} type="button" role="tab" aria-selected={x.id === id} className={`tf__chip v-${x.verdict} ${x.id === id ? 'is-on' : ''}`} onClick={() => run(x.id)}>
+          <button key={x.id} type="button" role="tab" aria-selected={x.id === id} className={`tf__chip v-${x.verdict} ${x.group === 'Known miss' ? 'is-miss' : ''} ${x.id === id ? 'is-on' : ''}`} onClick={() => run(x.id)}>
             <span>{x.group}</span>
             {x.label}
           </button>
@@ -103,12 +103,12 @@ export function TryFree({ signedIn, compact = false }: { signedIn: boolean; comp
           <div className="tf__out">
             <ol className="tf__phases">
               {PHASES.map((p, i) => (
-                <li key={p} className={i < phase ? 'is-done' : i === phase ? 'is-now' : ''}>{p}</li>
+                <li key={p} className={i < phase || phase === PHASES.length - 1 ? 'is-done' : i === phase ? 'is-now' : ''}>{p}</li>
               ))}
             </ol>
             <div className={`tf__verdict ${done ? 'is-in' : ''}`}>
               <strong>{VERDICT[s.verdict]}</strong>
-              <span className="tf__risk">risk: {s.risk}</span>
+              <span className="tf__risk">risk: {s.risk}{s.group === 'Known miss' ? <em className="tf__miss">false alarm</em> : null}</span>
               {s.reasons.length ? (
                 <ul>{s.reasons.map((r) => <li key={r}>{r}</li>)}</ul>
               ) : null}
