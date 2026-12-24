@@ -22,7 +22,7 @@ export default function AboutPage() {
           <p>
             AI agents now run shell commands, change cloud resources, call APIs and move money. Most safety tools read
             what an agent says or review logs afterwards. Mastyf looks at the next action itself, before it executes:
-            our own model, <Link href="/foresight">Foresight-L</Link>, judges each action in about 85 ms, and the free{' '}
+            our own model, <Link href="/foresight">Foresight-L</Link>, judges each action before it runs (free for 1,000 decisions a month), and the free{' '}
             <a href="https://github.com/mastyf-ai/claude-plugins" target="_blank" rel="noopener noreferrer">Mastyf Guard</a>{' '}
             plugin stops accidental destructive commands in Claude Code.
           </p>

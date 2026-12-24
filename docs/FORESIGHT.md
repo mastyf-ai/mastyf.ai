@@ -49,4 +49,4 @@ A blocked call never reaches the tool. The agent receives the reason, for exampl
 
 ## Speed
 
-The shared API runs on CPU servers: about 0.4–1 s per decision. That's fine in shadow mode, where nothing waits on it. Enterprise runs on dedicated GPUs at about 20 ms per decision, fast enough to sit inline in front of every call.
+The shared API runs on CPU servers: about 0.6 s per decision on the server (median of live calls, 24 Dec 2026), plus network time. That's fine in shadow mode, where nothing waits on it. Enterprise runs on dedicated GPUs at about 85 ms of model time per decision, fast enough to sit inline in front of every call.

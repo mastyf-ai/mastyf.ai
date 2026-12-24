@@ -12,6 +12,8 @@ import { Waitlist } from '@/components/foresight/Waitlist';
 import { GetForesight } from '@/components/foresight/GetForesight';
 import { ApiPlans } from '@/components/foresight/ApiPlans';
 import { CurrentResults } from '@/components/foresight/CurrentResults';
+import { TryFree } from '@/components/foresight/TryFree';
+import { MEASURED } from '@/lib/measured';
 import './foresight.css';
 
 export const metadata: Metadata = {
@@ -26,10 +28,10 @@ export const metadata: Metadata = {
 };
 
 const STATUS = [
-  { n: '1.7B', l: 'parameters, live in paid plans' },
+  { n: '1.7B', l: 'parameters, free to try, live in every plan' },
   { n: 'Ours', l: 'training and data, on an open Qwen3 base' },
   { n: 'Before', l: 'the action runs, not after' },
-  { n: '~85 ms', l: 'model time per decision' },
+  { n: MEASURED.foresight.median, l: 'per decision on the shared API' },
 ];
 
 const AEM = [
@@ -47,7 +49,7 @@ const VALID = [
 ];
 
 const USE = [
-  { tag: 'Developer Pro · Team · Enterprise', t: 'Foresight-L API', d: 'Send an action, get Foresight-L 1.7B’s verdict, its reasons and a signed receipt. It starts in shadow mode; switch to enforce when its results on your traffic satisfy you.' },
+  { tag: 'Free · Developer Pro · Team · Enterprise', t: 'Foresight-L API', d: 'Send an action, get Foresight-L 1.7B’s verdict, its reasons and a signed receipt. It starts in shadow mode; switch to enforce when its results on your traffic satisfy you.' },
   { tag: 'Developer Pro · Team · Enterprise', t: 'Foresight-L in Shield', d: 'Switch it on in Shield to see its verdicts beside your own rules. Your rules still make every decision.' },
   { tag: 'Free plan', t: 'Foresight-L 1.7B, free to start', d: 'Every workspace gets a free key: 1,000 decisions and 500,000 input tokens a month, up to 4,000 tokens per decision, on the same Foresight-L 1.7B model. Limits are hard stops, never billed. Free pilots still use our first, smaller model.' },
 ];
@@ -119,7 +121,8 @@ export default async function ForesightPage() {
               nothing until you switch enforcement on.
             </p>
             <div className="s-hero__actions">
-              <a href="/pilot" className="sbtn sbtn--primary" data-track="fs_pilot">Free 2-week pilot <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" /></a>
+              <a href="#free" className="sbtn sbtn--primary" data-track="fs_tryfree">Try it free <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" /></a>
+              <a href="/pilot" className="sbtn sbtn--ghost" data-track="fs_pilot">Free 2-week pilot</a>
               <a href="#api" className="sbtn sbtn--ghost" data-track="fs_api">Get the API</a>
               <a href="/try" className="sbtn sbtn--ghost" data-track="fs_try">Try Guard in your browser</a>
             </div>
@@ -142,6 +145,20 @@ export default async function ForesightPage() {
               </p>
             </header>
             <div className="s-rise"><SneakPeek /></div>
+          </div>
+        </section>
+
+        <section className="s-section s-section--line s-amb" id="free" aria-labelledby="fs-free">
+          <div className="s-wrap">
+            <header className="s-head s-rise">
+              <p className="kicker">Free plan · 1,000 decisions a month</p>
+              <h2 id="fs-free">Try it on your own agent, free.</h2>
+              <p>
+                These are real verdicts from the live API. Pick one, copy the request, and send it with your own key. The free plan
+                runs the same Foresight-L 1.7B model as the paid plans, with hard monthly limits and nothing ever billed.
+              </p>
+            </header>
+            <div className="s-rise"><TryFree signedIn={!!session} /></div>
           </div>
         </section>
 

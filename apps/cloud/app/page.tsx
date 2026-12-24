@@ -7,11 +7,13 @@ import { Ambient } from '@/components/site/Ambient';
 import { BgVideo } from '@/components/site/BgVideo';
 import { HoverVideo } from '@/components/site/HoverVideo';
 import { Rise } from '@/components/site/Rise';
+import { TryFree } from '@/components/foresight/TryFree';
+import { MEASURED } from '@/lib/measured';
 
 const GUARD_URL = 'https://github.com/mastyf-ai/claude-plugins';
 const PATH = [
   { href: GUARD_URL, ext: true, tag: 'Step 1 · Free', name: 'Mastyf Guard', line: 'A free Claude Code plugin that stops accidental destructive commands (rm -rf on your home folder, force-push to main, disk wipes) before they run. Offline, no account.', media: 'card-shield' },
-  { href: '/foresight', ext: false, tag: 'Step 2 · From ₹1,499/month', name: 'Foresight-L', line: 'Our 1.7B model judges every tool call, shell command and API action before it executes, in about 85 ms. Shadow mode first; switch on blocking when the results satisfy you.', media: 'card-foresight' },
+  { href: '/foresight#free', ext: false, tag: 'Step 2 · Free to start', name: 'Foresight-L', line: 'Our 1.7B model judges every tool call, shell command and API action before it executes, in about 0.6 s. 1,000 decisions a month free, then from ₹1,499/month. Shadow mode first.', media: 'card-foresight' },
   { href: '/pilot', ext: false, tag: 'Step 3 · Two weeks free', name: 'Pilot on your agents', line: 'Shadow mode on your own agents: nothing is blocked, and you get a written report of what would have been stopped and what would have been held by mistake.', media: 'card-gateway' },
 ];
 const MORE = [
@@ -28,7 +30,7 @@ const PROOF = [
   { n: '52.7% → 12.0%', l: 'attacks that succeeded on AgentDyn (independent, never trained on), keeping 78% of the agent’s usefulness' },
   { n: '0.10', l: 'actions stopped per 100 everyday ones, on 6,118 real coding-agent actions it had never seen' },
   { n: '66.0%', l: 'of 1,410 risky code runs stopped on RedCode-Exec' },
-  { n: '~85 ms', l: 'model time per decision on one GPU' },
+  { n: MEASURED.foresight.median, l: 'per decision on the shared API (dedicated GPUs: about 85 ms of model time)' },
 ];
 
 export default async function HomePage() {
@@ -46,19 +48,34 @@ export default async function HomePage() {
             <h1 id="hero-title">Stop your AI agents from <em>doing damage</em>.</h1>
             <p className="s-hero__lead">
               Starting with coding agents. Mastyf checks each command, file change and API call before it runs, and
-              holds or blocks the dangerous ones. Start free in Claude Code, add our model when your agents touch real systems.
+              holds or blocks the dangerous ones. Try our model free on your own agent, or start with the free Claude Code plugin.
             </p>
             <div className="s-hero__actions">
-              <a href={GUARD_URL} target="_blank" rel="noopener noreferrer" className="sbtn sbtn--primary" data-track="home_guard"><Download size={16} strokeWidth={2} aria-hidden="true" />Free Claude Code plugin</a>
-              <Link href="/foresight" className="sbtn sbtn--ghost" data-track="home_foresight">Meet Foresight-L <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" /></Link>
+              <a href="#try-free" className="sbtn sbtn--primary" data-track="home_tryfree">Try Foresight-L free <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" /></a>
+              <a href={GUARD_URL} target="_blank" rel="noopener noreferrer" className="sbtn sbtn--ghost" data-track="home_guard"><Download size={16} strokeWidth={2} aria-hidden="true" />Free Claude Code plugin</a>
             </div>
             <div className="s-hero__meta">
-              <div><strong>~85 ms</strong><span>Foresight-L model time per decision on one GPU (network overhead on top)</span></div>
+              <div><strong>1,000</strong><span>Foresight-L decisions a month, free, no card</span></div>
+              <div><strong>{MEASURED.foresight.median}</strong><span>per decision on our shared API (network time on top)</span></div>
               <div><strong>0.10</strong><span>everyday coding-agent actions stopped per 100</span></div>
-              <div><strong>Free</strong><span>Mastyf Guard for Claude Code, offline</span></div>
             </div>
           </div>
           <a href="#why" className="s-hero__scroll" aria-label="Scroll down"><ArrowDown size={18} strokeWidth={1.75} /></a>
+        </section>
+
+        <section id="try-free" className="s-section s-section--line s-amb" aria-labelledby="tf-title">
+          <Ambient media="amb-racks" strength="soft" />
+          <div className="s-wrap">
+            <header className="s-head s-head--split s-rise">
+              <div>
+                <p className="kicker">Try Foresight-L free</p>
+                <h2 id="tf-title">Pick an action. See what Foresight-L decided.</h2>
+                <p>Real decisions from our live API, a false alarm included. Then send the same request with your own free key: 1,000 decisions a month, no card.</p>
+              </div>
+              <Link href="/foresight#free" className="slink">More on the free plan <ArrowRight size={15} strokeWidth={1.75} aria-hidden="true" /></Link>
+            </header>
+            <div className="s-rise"><TryFree signedIn={!!session} /></div>
+          </div>
         </section>
 
         <section id="why" className="s-section s-amb">
@@ -164,11 +181,12 @@ export default async function HomePage() {
               <p className="home-copy">
                 Our action model, trained by us on what agent actions actually do, on an open pretrained base. It forecasts what a tool
                 call would change, where data or money would go and who would gain access, then allows, holds or blocks it
-                before it runs. Foresight-L 1.7B comes with Developer Pro, Team and Enterprise. It starts in shadow mode,
+                before it runs. Every workspace gets 1,000 Foresight-L 1.7B decisions a month free; Developer Pro, Team, Enterprise and the API plans include more. It starts in shadow mode,
                 recording what it would do, and blocks only once you switch enforcement on.
               </p>
               <div className="s-hero__actions">
-                <Link href="/foresight#api" className="sbtn sbtn--primary">See Foresight-L plans <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" /></Link>
+                <a href="#try-free" className="sbtn sbtn--primary">Try it free <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" /></a>
+                <Link href="/foresight#api" className="sbtn sbtn--line">See Foresight-L plans</Link>
                 <Link href="/foresight" className="sbtn sbtn--line">How Foresight-L works</Link>
               </div>
             </div>

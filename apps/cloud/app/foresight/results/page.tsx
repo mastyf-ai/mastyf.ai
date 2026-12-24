@@ -1,3 +1,4 @@
+import { MEASURED } from '@/lib/measured';
 import type { Metadata } from 'next';
 import { ArrowDown, ArrowRight } from 'lucide-react';
 import { SiteNav } from '@/components/SiteNav';
@@ -32,7 +33,7 @@ const STATUS = [
   { n: '1.7B', l: 'parameters, live in paid plans' },
   { n: 'Ours', l: 'training and data, on an open Qwen3 base' },
   { n: 'Before', l: 'the action runs, not after' },
-  { n: '~85 ms', l: 'model time per decision' },
+  { n: MEASURED.foresight.median, l: 'per decision on the shared API' },
 ];
 
 const AEM = [
@@ -50,7 +51,7 @@ const VALID = [
 ];
 
 const USE = [
-  { tag: 'Developer Pro · Team · Enterprise', t: 'Foresight-L API', d: 'Send an action, get Foresight-L 1.7B’s verdict, its reasons and a signed receipt. It starts in shadow mode; switch to enforce when its results on your traffic satisfy you.' },
+  { tag: 'Free · Developer Pro · Team · Enterprise', t: 'Foresight-L API', d: 'Send an action, get Foresight-L 1.7B’s verdict, its reasons and a signed receipt. It starts in shadow mode; switch to enforce when its results on your traffic satisfy you.' },
   { tag: 'Developer Pro · Team · Enterprise', t: 'Foresight-L in Shield', d: 'Switch it on in Shield to see its verdicts beside your own rules. Your rules still make every decision.' },
   { tag: 'Free plan', t: 'Foresight-L 1.7B, free to start', d: 'Every workspace gets a free key: 1,000 decisions and 500,000 input tokens a month, up to 4,000 tokens per decision, on the same Foresight-L 1.7B model. Limits are hard stops, never billed. Free pilots still use our first, smaller model.' },
 ];
@@ -178,7 +179,7 @@ export default async function ForesightResultsPage() {
                   <li><b>Best accuracy on R-Judge, far fewer false alarms.</b> 92.7 vs 91.2 for the strongest rival, while wrongly stopping 5.6% of safe sessions instead of 19.3%. It catches more (98% vs our 91%).</li>
                   <li><b>Security ranking.</b> Best ranking on ASSEBench security (95.6 vs 82.2), with zero safe actions blocked.</li>
                   <li><b>Money, data and injected instructions.</b> Best ranking on payments, fraud, privacy, data leaks, email and hidden instructions. Ranking is not catching: at our line we stop 30% of ASSEBench’s hidden-instruction cases against the rival’s 78%.</li>
-                  <li><b>Smaller and faster.</b> 1.7B parameters against 4B, about 85 ms of model time per decision on one GPU.</li>
+                  <li><b>Smaller and faster.</b> 1.7B parameters against 4B, about 0.6 s per decision on our shared API, and about 85 ms of model time on a dedicated GPU.</li>
                 </ul>
               </div>
               <div className="fsn-sum__col is-behind">
