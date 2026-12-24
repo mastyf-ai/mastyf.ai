@@ -5,10 +5,21 @@
  * Rule check: packages/check/test/latency.test.ts (the free rules engine, one call at a time, laptop
  * CPU, 2026-11-19): median 1.44 ms, 95th percentile 5.03 ms.
  * Protocol X: median decision time from the Attack Lab's recorded runs.
+ * Foresight-L shared API: server time per decision, median of live calls to https://api.mastyf.ai on 24 Dec 2026
+ * (22 decisions, 510-1,320 ms, median 618 ms; deep tier on CPU servers since 24 Dec 2026). Round trip from India with a
+ * reused connection about 0.9 s; a new TLS connection to us-east-1 adds about 0.5 s. Dedicated GPUs (Enterprise): about
+ * 85 ms of model time per decision, measured on our GPU serving setup for v13.
  */
 export const MEASURED = {
   ruleCheck: { median: '~1.5 ms', p95: '~5 ms', how: 'the rules engine, one call at a time, laptop CPU' },
   protocolX: { median: '~1 s', how: "Protocol X's recorded runs, laptop CPU" },
+  foresight: {
+    median: '~0.6 s',
+    how: 'per decision on the shared API (server time, median of live calls, 24 Dec 2026); network time comes on top',
+    dedicatedGpu: '~85 ms',
+    dedicatedHow: 'model time per decision on a dedicated GPU (Enterprise)',
+    measuredOn: '24 December 2026',
+  },
 } as const;
 
 /**

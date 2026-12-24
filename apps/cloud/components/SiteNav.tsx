@@ -4,7 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, ChevronDown, Download, Menu, X } from 'lucide-react';
+import { ArrowUpRight, ChevronDown, Download, KeyRound, Menu, X } from 'lucide-react';
 import { GITHUB_REPO_URL } from '@/lib/github-links';
 
 const GUARD_URL = 'https://github.com/mastyf-ai/claude-plugins';
@@ -114,10 +114,10 @@ export function SiteNav({ session, overlay = false }: Props) {
               GitHub <ArrowUpRight size={13} strokeWidth={1.75} aria-hidden="true" />
             </a>
             <Link href={account.href} className="snav__link snav__account">{account.label}</Link>
-            <a href={GUARD_URL} target="_blank" rel="noopener noreferrer" className="snav__cta" data-track="nav_guard">
-              <Download size={14} strokeWidth={2} aria-hidden="true" />
-              <span>Free Claude Code plugin</span>
-            </a>
+            <Link href="/foresight#free" className="snav__cta" data-track="nav_tryfree" aria-label="Try Foresight-L free">
+              <KeyRound size={14} strokeWidth={2} aria-hidden="true" />
+              <span>Try Foresight-L free</span>
+            </Link>
             <button type="button" className="snav__toggle" aria-expanded={open} aria-controls="snav-sheet" aria-label={open ? 'Close menu' : 'Open menu'} onClick={() => setOpen((x) => !x)}>
               {open ? <X size={20} strokeWidth={1.75} /> : <Menu size={20} strokeWidth={1.75} />}
             </button>
@@ -132,7 +132,8 @@ export function SiteNav({ session, overlay = false }: Props) {
             <Link href={account.href} className="snav__sheetlink">{account.label}</Link>
           </nav>
           <div className="snav__sheetfoot">
-            <a href={GUARD_URL} target="_blank" rel="noopener noreferrer" className="snav__cta snav__cta--lg" data-track="nav_guard"><Download size={15} strokeWidth={2} aria-hidden="true" />Free Claude Code plugin</a>
+            <Link href="/foresight#free" className="snav__cta snav__cta--lg" data-track="nav_tryfree"><KeyRound size={15} strokeWidth={2} aria-hidden="true" />Try Foresight-L free</Link>
+            <a href={GUARD_URL} target="_blank" rel="noopener noreferrer" className="snav__sheetlink" data-track="nav_guard"><Download size={15} strokeWidth={2} aria-hidden="true" /> Free Claude Code plugin</a>
           </div>
         </div>
       </header>

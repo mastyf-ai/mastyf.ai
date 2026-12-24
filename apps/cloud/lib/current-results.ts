@@ -31,9 +31,9 @@ export const CURRENT = {
     },
     {
       what: 'Speed',
-      result: '~85 ms',
-      plain: 'Model time per decision on one GPU: fast enough to check every tool call.',
-      test: 'Measured on our serving setup; network time comes on top.',
+      result: '~0.6 s',
+      plain: 'Per decision on the shared API, so it can sit in front of each tool call. Dedicated GPUs (Enterprise): about 85 ms of model time.',
+      test: 'Server time, median of live calls to the shared API on 24 December 2026; network time comes on top.',
     },
   ],
   untested: 'Computer-use agents (clicks and keystrokes), non-English sessions and multi-agent handoffs.',

@@ -29,13 +29,13 @@ export default function TryPage() {
             Clever or disguised attacks need a model that understands what an action will do.
           </p>
           <p>
-            That model is <Link href="/foresight">Foresight-L</Link>: it judges every action in about 85 ms, including the
+            That model is <Link href="/foresight">Foresight-L</Link>: it judges every action in about 0.6 s, including the
             &ldquo;not clear-cut&rdquo; ones Guard passes on, and on the independent AgentDyn test it cut successful attacks from 52.7% to
             12.0% while the agent kept 78% of its usefulness.
           </p>
           <p style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
             <a href={GUARD_URL} target="_blank" rel="noopener noreferrer" className="sbtn sbtn--primary" data-track="try_install_guard">Install Guard in Claude Code (free)</a>
-            <Link href="/foresight" className="sbtn sbtn--line" data-track="try_foresight">See Foresight-L</Link>
+            <Link href="/foresight#free" className="sbtn sbtn--line" data-track="try_foresight">Try Foresight-L free (1,000 decisions a month)</Link>
             <Link href="/pilot" className="sbtn sbtn--line" data-track="try_pilot">Free two-week pilot</Link>
           </p>
         </div>
