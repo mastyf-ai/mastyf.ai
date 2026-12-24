@@ -4,7 +4,7 @@
  * after this dashboard process booted.
  */
 import { existsSync, readFileSync, statSync } from 'node:fs';
-import { basename, join } from 'node:path';
+import { basename, isAbsolute, join, relative, sep } from 'node:path';
 import { DEFAULT_TENANT_ID, validateTenantId } from '../tenant/resolve-tenant.js';
 import { LEGACY_SWARM_DIR, resolveTenantSwarmDir } from '../tenant/swarm-tenant-paths.js';
 const JOB_FILES = ['job.json', 'threat-lab-job.json', 'auto-research-job.json'];
@@ -60,9 +60,13 @@ function getLatestTenantJob(tenantId) {
     }
     return latest;
 }
+/** True when filePath is dir or inside it, whatever the platform's path separator. */
+function isPathInside(filePath, dir) {
+    const rel = relative(dir, filePath);
+    return rel === '' || (!isAbsolute(rel) && rel !== '..' && !rel.startsWith(`..${sep}`));
+}
 function isTenantSwarmPath(filePath, tenantId) {
-    const tenantDir = resolveTenantSwarmDir(tenantId);
-    return filePath.startsWith(`${tenantDir}/`) || filePath === tenantDir;
+    return isPathInside(filePath, resolveTenantSwarmDir(tenantId));
 }
 /** Earliest job start time in this dashboard session, if any. */
 export function getSessionJobStartedMs(tenantId) {
@@ -96,7 +100,7 @@ export function isSwarmSessionActiveForTenant(tenantId) {
     return getLatestTenantJob(tenantId) != null;
 }
 export function isLegacySwarmPath(filePath) {
-    return filePath.startsWith(`${LEGACY_SWARM_DIR}/`) || filePath === LEGACY_SWARM_DIR;
+    return isPathInside(filePath, LEGACY_SWARM_DIR);
 }
 /**
  * Whether a swarm artifact file may be exposed on the dashboard.

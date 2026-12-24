@@ -24,6 +24,16 @@ import type { PolicyConfig } from '../../src/policy/policy-types.js';
 import type { ToolCallDefenseDeps } from '../../src/proxy/tool-call-defense-orchestrator.js';
 
 const ENVOY_IMAGE = 'envoyproxy/envoy:v1.34-latest';
+
+/** These tests need a running Docker daemon; without one they are skipped, not failed. */
+const dockerAvailable = (() => {
+  try {
+    execFileSync('docker', ['info'], { stdio: 'pipe' });
+    return true;
+  } catch {
+    return false;
+  }
+})();
 const ENVOY_LISTENER = 10000;
 const ENVOY_ADMIN = 9901;
 
@@ -373,7 +383,7 @@ function postExpecting(
 }
 
 beforeAll(async () => {
-  execFileSync("docker", ["info"], { stdio: "pipe" });
+  if (!dockerAvailable) return;
   upstreamPort = await startUpstream();
   authorizerPort = await startAuthorizer();
   decoyPort = await startDecoy();
@@ -390,7 +400,7 @@ afterAll(() => {
   decoyServer?.close();
 }, 30_000);
 
-describe('Envoy ext_proc: fail-closed enforcement', () => {
+describe.skipIf(!dockerAvailable)('Envoy ext_proc: fail-closed enforcement', () => {
   it('forwards an allowed call byte-for-byte and returns the upstream response', async () => {
     reached.length = 0;
     const envoy = await startEnvoy({ failureModeAllow: false, extProcPort: authorizerPort, upstreamPort });
@@ -450,7 +460,7 @@ describe('Envoy ext_proc: fail-closed enforcement', () => {
   }, 60_000);
 });
 
-describe('Envoy ext_proc: what happens when the authorizer breaks', () => {
+describe.skipIf(!dockerAvailable)('Envoy ext_proc: what happens when the authorizer breaks', () => {
   it('fails closed on an unreachable authorizer when failure_mode_allow is false', async () => {
     // A port with nothing listening: the realistic "authorizer is down" case.
     const deadPort = 65530;

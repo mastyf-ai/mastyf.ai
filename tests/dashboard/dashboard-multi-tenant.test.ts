@@ -93,7 +93,9 @@ describe('dashboard multi-tenant isolation', () => {
 
   it('scopes semantic outcomes by tenant', async () => {
     const prevHome = process.env.HOME;
+    const prevUserProfile = process.env.USERPROFILE;
     process.env.HOME = tmpDir;
+    process.env.USERPROFILE = tmpDir;
     const semLine = (tenantId: string, toolName: string) => {
       const dir = join(tmpDir, '.mastyf-ai', 'tenants', tenantId);
       mkdirSync(dir, { recursive: true });
@@ -122,6 +124,10 @@ describe('dashboard multi-tenant isolation', () => {
 
     if (prevHome) process.env.HOME = prevHome;
     else delete process.env.HOME;
+
+    if (prevUserProfile) process.env.USERPROFILE = prevUserProfile;
+
+    else delete process.env.USERPROFILE;
   });
 });
 

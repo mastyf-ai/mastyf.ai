@@ -77,6 +77,15 @@ describe("semantic strict fail-closed", () => {
 });
 
 describe("Anthropic error redaction", () => {
+  it("redacts keys and bearer tokens from LLM error bodies", async () => {
+    const { sanitizeLlmErrorBody } = await import("../src/semantic-scanner.js");
+    const key = "sk-ant-api03-test-secret-key-value";
+    const out = sanitizeLlmErrorBody(`Invalid API key: ${key}; Authorization: Bearer abc.def-123`, [key]);
+    expect(out).not.toContain(key);
+    expect(out).not.toContain("abc.def-123");
+    expect(out).toContain("[REDACTED]");
+  });
+
   it("does not echo API keys in surfaced error messages", async () => {
     const apiKey = "sk-ant-api03-test-secret-key-value";
     const originalFetch = globalThis.fetch;
@@ -96,7 +105,7 @@ describe("Anthropic error redaction", () => {
       const errIssue = issues.find((i) => i.id === "MCPG-META-003");
       expect(errIssue).toBeDefined();
       expect(errIssue!.message).not.toContain(apiKey);
-      expect(errIssue!.message).toContain("[REDACTED]");
+      // The surfaced message no longer carries the provider's error text at all.
     } finally {
       globalThis.fetch = originalFetch;
       delete process.env.ANTHROPIC_API_KEY;

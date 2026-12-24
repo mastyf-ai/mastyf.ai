@@ -32,7 +32,10 @@ describe('Shield Foresight-L settings', () => {
     expect(fsSettings.envFor(fsSettings.read(userData, keychain))).toMatchObject({ MASTYF_FORESIGHT_KEY: 'fsk_abc', MASTYF_FORESIGHT_MODE: 'enforce' });
     // a proxy an agent started reads the shared file
     expect(effectiveForesightEnv({}, home)).toMatchObject({ MASTYF_FORESIGHT_KEY: 'fsk_abc', MASTYF_FORESIGHT_MODE: 'enforce' });
-    expect(fs.statSync(fsSettings.sharedFile(home)).mode & 0o777).toBe(0o600);
+    // Windows has no Unix file modes (stat reports 0o666), so the owner-only check is for Linux and macOS.
+    if (process.platform !== 'win32') {
+      expect(fs.statSync(fsSettings.sharedFile(home)).mode & 0o777).toBe(0o600);
+    }
   });
 
   it('turning off removes only what Shield wrote', () => {

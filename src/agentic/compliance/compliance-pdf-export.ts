@@ -2,7 +2,7 @@
  * Export compliance evidence bundle as a simple PDF (text layout via minimal PDF writer).
  */
 import { mkdirSync, writeFileSync, existsSync } from 'fs';
-import { join } from 'path';
+import { dirname, join } from 'path';
 import { homedir } from 'os';
 import type { ComplianceEvidenceBundle } from './compliance-evidence-runner.js';
 
@@ -166,7 +166,7 @@ export async function writeComplianceEvidencePdf(bundle: ComplianceEvidenceBundl
 /** Shared minimal PDF writer for compliance + insurance reports (C4). */
 export function writePdfFromLines(lines: string[], outputPath: string): { path: string; pdfBase64: string } {
   const pdf = buildMinimalPdf(lines);
-  const dir = outputPath.includes('/') ? outputPath.replace(/\/[^/]+$/, '') : '.';
+  const dir = dirname(outputPath);
   if (dir && dir !== '.' && !existsSync(dir)) mkdirSync(dir, { recursive: true });
   writeFileSync(outputPath, pdf);
   return { path: outputPath, pdfBase64: pdf.toString('base64') };

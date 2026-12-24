@@ -20,7 +20,8 @@ describe('agentic dashboard summary', () => {
 
   it('reports empty guidance when no container and no db', async () => {
     const summary = await buildAgenticDashboardSummary(null, null, 'default', 7);
-    expect(summary.available).toBe(true);
+    // Without agentic services there is nothing to show, so the panels say so.
+    expect(summary.available).toBe(false);
     expect(summary.agenticEnabled).toBe(false);
     expect(summary.hasProxyHistory).toBe(false);
     expect(summary.emptyReason).toMatch(/not initialized|proxy traffic/i);

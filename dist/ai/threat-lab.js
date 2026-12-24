@@ -4,7 +4,7 @@
  * Requires a healthy local LLM (Ollama); no synthetic fallback candidates.
  */
 import { readFileSync, existsSync, readdirSync } from 'fs';
-import { join } from 'path';
+import { basename, join, relative, sep } from 'path';
 import { load } from 'js-yaml';
 import { LlmAssistant } from './llm-assistant.js';
 import { isDangerousUnblockPattern } from './learning-quorum.js';
@@ -92,13 +92,13 @@ export function loadCorpusSamples(opts) {
         corpusSamplesCache = walkCorpusAttackFiles(CORPUS_ATTACKS_ROOT).map((p) => {
             const raw = JSON.parse(readFileSync(p, 'utf-8'));
             return {
-                id: raw.id || p.split('/').pop()?.replace('.json', '') || 'corpus',
+                id: raw.id || basename(p, '.json') || 'corpus',
                 toolName: raw.toolName,
                 arguments: raw.arguments ?? {},
                 expected: raw.expected || 'block',
                 category: raw.category,
                 ruleHint: raw.ruleHint,
-                relPath: p.replace(`${process.cwd()}/`, ''),
+                relPath: relative(process.cwd(), p).split(sep).join('/'),
             };
         });
     }
