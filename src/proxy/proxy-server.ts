@@ -161,6 +161,8 @@ export class McpProxyServer {
       'NODE_PATH', 'NODE_ENV',
       // Allow explicit MCP-related env vars
       'MASTYF_AI_MAX_PAYLOAD_BYTES',
+      // Variables the user's own config forwards to this server (Codex `env_vars`), named by `connect`.
+      ...(process.env.MASTYF_AI_PASS_ENV ?? '').split(',').filter(Boolean),
     ]);
     for (const [k, v] of Object.entries(process.env)) {
       if (v !== undefined && SAFE_ENV_KEYS.has(k)) {

@@ -2,6 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import os from 'os';
 import yaml from 'js-yaml';
+import { parse as parseToml } from 'smol-toml';
 import { McpServerConfig } from './types.js';
 import { decodeConfigFile } from './utils/config-encoding.js';
 
@@ -50,6 +51,9 @@ export class ConfigParser {
 
     if (ext === '.yaml' || ext === '.yml') {
       raw = yaml.load(content) ?? {};
+    } else if (ext === '.toml') {
+      // Codex: servers live under mcp_servers.
+      raw = { mcpServers: parseToml(content).mcp_servers ?? {} };
     } else {
       raw = JSON.parse(content);
     }

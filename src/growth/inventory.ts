@@ -2,8 +2,8 @@
  * Every MCP server configured on this machine, across the agents `connect` knows, with what really
  * runs behind any Mastyf wrapper and which published package it is.
  */
-import fs from 'node:fs';
 import os from 'node:os';
+import { readAgentConfig } from '../connect/agent-config.js';
 import { findAgents } from '../connect/agents.js';
 import { extractServers } from '../wrap/client-wrap.js';
 import { packageFromEntry, type PackageUse } from './package-id.js';
@@ -29,7 +29,9 @@ export function serversInConfig(raw: Record<string, unknown>, meta: { agentId: s
       const e = entry as Record<string, unknown>;
       const by = wrappedBy(e);
       const original = unwrapEntry(e);
-      const isHttp = typeof (original ?? e).url === 'string' && !(original ?? e).command;
+      const server = original ?? e;
+      // Windsurf and Antigravity call it serverUrl.
+      const isHttp = typeof (server.url ?? server.serverUrl) === 'string' && !server.command;
       out.push({ ...meta, name, transport: isHttp ? 'http' : 'stdio', wrappedBy: by, original, pkg: packageFromEntry(original) });
     }
   };
@@ -44,7 +46,8 @@ export function installedServers(home: string = os.homedir()): InstalledServer[]
   const out: InstalledServer[] = [];
   for (const { agent, configPath } of findAgents(home)) {
     try {
-      const raw = JSON.parse(fs.readFileSync(configPath, 'utf8')) as Record<string, unknown>;
+      const raw = readAgentConfig(configPath);
+      if (!raw.mcpServers && !raw.servers && !raw.projects) continue;
       out.push(...serversInConfig(raw, { agentId: agent.id, agentName: agent.name, configPath }));
     } catch {
       /* unreadable or JSON with comments: skipped */

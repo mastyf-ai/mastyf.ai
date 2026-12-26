@@ -32,6 +32,18 @@ mastyf-ai foresight mode enforce       # stop what Foresight-L blocks
 mastyf-ai foresight off                # remove the key from this machine
 ```
 
+Foresight-L sees the calls that go through a Mastyf proxy, and `mastyf-ai connect` puts one in front of the local MCP servers of each agent it finds:
+
+| Agent | Found by itself |
+|---|---|
+| Claude Desktop, Claude Code, Cursor, Windsurf, Cline, VS Code | Yes |
+| Codex (`~/.codex/config.toml`) | Yes |
+| Antigravity app, IDE and CLI (`~/.gemini/config/mcp_config.json` and the older per-app files) | Yes |
+| A custom agent with an MCP config file | Name the file: `mastyf-ai connect --config ./my-agent/mcp.json` (JSON or TOML) |
+| A custom agent whose tools are in its own code | No: call Foresight-L from the Python or JavaScript SDK before each tool call |
+
+`connect` does not cover servers reached by URL, or an agent's built-in tools such as its shell. Project configs (`.mcp.json`, `.codex/config.toml` and similar) in the current folder are pointed out but not changed, because they are often shared through git. `mastyf-ai disconnect` undoes everything.
+
 The key is saved in `~/.mastyf-ai/foresight.json` (mode 0600). Every Mastyf proxy on the machine reads that file, including the ones Shield puts in front of your agents. Environment variables override it:
 
 | Variable | Default | Meaning |

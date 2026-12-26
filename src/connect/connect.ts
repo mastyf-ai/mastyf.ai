@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { buildWrappedMcpServerEntry } from '../utils/windows-paths.js';
 import { extractServers, managedConfigFileName, runWrap, sanitizeFileName, setServers } from '../wrap/client-wrap.js';
+import { isToml, readAgentConfig, writeAgentConfig } from './agent-config.js';
 import { findAgents } from './agents.js';
 import { readHandoff, wrappedBy, type Handoff } from '../growth/shield-link.js';
 
@@ -23,6 +24,8 @@ export interface ConnectState {
   connectedAt: string;
   key?: string;
   agents: ConnectedAgent[];
+  /** Configs of custom agents the user named; checked again on every connect until disconnect. */
+  customConfigs?: string[];
   /** Set by the Shield app when it took these agents over; the CLI then leaves them alone. */
   handedOffTo?: Handoff;
 }
@@ -55,7 +58,26 @@ function writeState(home: string, state: ConnectState): void {
   fs.writeFileSync(statePath(home), JSON.stringify(state, null, 2) + '\n', { mode: 0o600 });
 }
 
-export function connect(opts: { home: string; projectRoot: string; nodeCommand: string; key?: string }): ConnectResult {
+/** Why a config the user named can't be used, or null when it can. */
+function customConfigProblem(file: string): string | null {
+  if (!fs.existsSync(file)) return `${file} not found`;
+  if (!isToml(file) && path.extname(file).toLowerCase() !== '.json') return `${file} must be JSON or TOML`;
+  try {
+    const raw = readAgentConfig(file);
+    return raw.mcpServers || raw.servers ? null : `${file} has no "mcpServers", "servers" or [mcp_servers] in it`;
+  } catch (err) {
+    return `${file}: ${err instanceof Error ? err.message : String(err)}`;
+  }
+}
+
+export function connect(opts: {
+  home: string;
+  projectRoot: string;
+  nodeCommand: string;
+  key?: string;
+  /** MCP config files of agents Mastyf doesn't know. */
+  customConfigs?: string[];
+}): ConnectResult {
   const state: ConnectState = readConnectState(opts.home) ?? {
     instanceId: randomUUID(),
     connectedAt: new Date().toISOString(),
@@ -70,12 +92,19 @@ export function connect(opts: { home: string; projectRoot: string; nodeCommand: 
     return result;
   }
 
+  for (const file of (opts.customConfigs ?? []).map((f) => path.resolve(f))) {
+    const reason = customConfigProblem(file);
+    if (reason) result.failed.push({ id: path.basename(file), reason });
+    else state.customConfigs = [...new Set([...(state.customConfigs ?? []), file])];
+  }
+  if (opts.customConfigs?.length) writeState(opts.home, state); // findAgents reads them from there
+
   for (const { agent, configPath } of findAgents(opts.home)) {
     let entry: ConnectedAgent | undefined;
     let pending: string[] = [];
     try {
       // Strict JSON on purpose: rewriting a file with comments would destroy them.
-      const raw = JSON.parse(fs.readFileSync(configPath, 'utf8')) as Record<string, unknown>;
+      const raw = readAgentConfig(configPath);
       for (const project of Object.values((raw.projects ?? {}) as Record<string, { mcpServers?: object }>)) {
         for (const server of Object.keys(project?.mcpServers ?? {})) result.notProtected.push({ id: agent.id, server });
       }
@@ -158,6 +187,7 @@ export function disconnect(opts: { home: string }): { restored: string[]; left: 
   const out = { restored: [] as string[], left: [] as string[], failed: [] as string[] };
   if (!state) return out;
   const unfinished: ConnectedAgent[] = [];
+  delete state.customConfigs;
 
   for (const agent of state.agents) {
     const names = Object.keys(agent.originals);
@@ -168,7 +198,7 @@ export function disconnect(opts: { home: string }): { restored: string[]; left: 
         removeGenerated(opts.home, agent.id, names);
         continue;
       }
-      const raw = JSON.parse(fs.readFileSync(agent.configPath, 'utf8')) as Record<string, unknown>;
+      const raw = readAgentConfig(agent.configPath);
       const servers = extractServers(raw) as ServerMap;
       const restored: string[] = [];
       const left: string[] = [];
@@ -181,7 +211,7 @@ export function disconnect(opts: { home: string }): { restored: string[]; left: 
         }
       }
       setServers(raw, servers);
-      fs.writeFileSync(agent.configPath, JSON.stringify(raw, null, 2) + '\n', 'utf8');
+      writeAgentConfig(agent.configPath, raw, restored);
       out.restored.push(...restored);
       out.left.push(...left);
       removeGenerated(opts.home, agent.id, restored);

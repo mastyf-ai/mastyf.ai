@@ -580,13 +580,15 @@ program
   .command('connect')
   .description('Protect the AI agents on this machine: routes their MCP servers through Mastyf AI')
   .option('--key <key>', 'Workspace key from your mastyf.ai dashboard')
+  .option('--config <files...>', 'Also protect these MCP config files (JSON or TOML), for custom agents')
   .option('--print-config <name>', 'Print the config entry for an agent Mastyf AI does not recognise')
   .option('--command <command>', 'With --print-config: the MCP server command line')
   .option('--url <url>', 'With --print-config: the MCP server URL')
   .option('--project-root <path>', 'Use this package root instead of installing the runtime')
-  .action(async (opts: { key?: string; printConfig?: string; command?: string; url?: string; projectRoot?: string }) => {
+  .action(async (opts: { key?: string; config?: string[]; printConfig?: string; command?: string; url?: string; projectRoot?: string }) => {
     const os = await import('node:os');
     const { announce, connect, printableConfig, readConnectState } = await import('./connect/connect.js');
+    const { AGENT_NAMES, findProjectConfigs } = await import('./connect/agents.js');
     const { ensureRuntime } = await import('./connect/runtime.js');
     const home = os.homedir();
     const version = cliVersion();
@@ -600,10 +602,14 @@ program
         console.log(printableConfig({ projectRoot, nodeCommand: process.execPath, home, server: opts.printConfig, upstream }));
         return;
       }
-      const result = connect({ home, projectRoot, nodeCommand: process.execPath, key: opts.key });
+      const result = connect({ home, projectRoot, nodeCommand: process.execPath, key: opts.key, customConfigs: opts.config });
       if (result.handedOff) {
         console.error(chalk.yellow('Mastyf Shield protects the agents on this machine now, so connect left them alone.'));
         console.error(chalk.dim('See who protects what: mastyf-ai shield status'));
+        const { installedServers } = await import('./growth/inventory.js');
+        const missed = installedServers(home).filter((x) => /^(codex|antigravity|custom-)/.test(x.agentId) && x.transport === 'stdio' && !x.wrappedBy);
+        for (const x of missed) console.error(chalk.yellow(`${x.agentName}: ${x.name} is NOT protected: Shield does not cover this agent yet`));
+        for (const f of opts.config ?? []) console.error(chalk.yellow(`${f}: not connected, because Shield has taken over from the CLI`));
       }
       for (const c of result.connected) console.error(chalk.green(`${c.id}: protected ${c.wrapped.join(', ')}`));
       for (const v of result.viaShield) console.error(chalk.dim(`${v.id}: ${v.server} is protected by Mastyf Shield`));
@@ -612,9 +618,14 @@ program
       if (result.handedOff) {
         /* said above */
       } else if (result.connected.length === 0 && result.failed.length === 0) {
-        console.error(chalk.yellow('Nothing new to protect. For other agents, use: connect --print-config <name> --command "<cmd>"'));
+        console.error(chalk.yellow('Nothing new to protect.'));
+        console.error(chalk.dim(`Looked for ${AGENT_NAMES.join(', ')}. For a custom agent, use: connect --config <its MCP config file>`));
       } else {
         console.error(chalk.dim('Restart your agent to apply. Undo any time with: disconnect'));
+      }
+      for (const p of result.handedOff ? [] : findProjectConfigs(process.cwd(), home)) {
+        console.error(chalk.yellow(`${path.relative(process.cwd(), p.configPath)} in this folder has local servers that are NOT protected: ${p.servers.join(', ')}`));
+        console.error(chalk.dim(`  To protect them: connect --config "${p.configPath}" (it writes paths for this machine, so don't commit the result)`));
       }
       const state = readConnectState(home);
       if (state?.key) {
