@@ -1,5 +1,5 @@
 /** Console analytics derived from decision receipts (the newest few thousand). Pure functions, no I/O. */
-import type { Label, Receipt, Verdict } from './types';
+import type { Label, Receipt, StatsPoint, Verdict } from './types';
 
 export const VERDICTS: Verdict[] = ['allow', 'review', 'block'];
 
@@ -158,4 +158,62 @@ export function inventory(rs: Receipt[]) {
     sessions: sess.get(c.key)?.size ?? 0,
     stopRate: c.n ? (c.byVerdict.block + c.byVerdict.review) / c.n : 0,
   }));
+}
+
+/** Without the empty columns before the first call, so a new workspace's few calls are not one sliver at the edge. */
+export function trimQuiet(series: StatsPoint[], min = 12): StatsPoint[] {
+  const first = series.findIndex((p) => p.allow + p.review + p.block > 0);
+  const from = Math.min(first - 2, series.length - min);
+  return first < 0 || from <= 0 ? series : series.slice(from);
+}
+
+/** allowed: every call was fine. flagged: harmful, but shadow mode let it run. stopped: it did not run. */
+export type ArmState = 'allowed' | 'flagged' | 'stopped';
+export type Arm = { key: string; label: string; caption: string | null; n: number; flagged: number; stopped: number; state: ArmState };
+
+/** MCP tools arrive as mcp__server__tool. */
+export function toolLabel(tool: string): { label: string; caption: string | null } {
+  const m = /^mcp__(.+?)__(.+)$/.exec(tool);
+  return m ? { label: m[2], caption: m[1] } : { label: tool, caption: null };
+}
+
+export function sessionLabel(id: string | null | undefined): string {
+  if (!id) return 'No session id';
+  if (id.startsWith('playground-')) return 'Console tests';
+  // The Mastyf proxy's own session key: tenant:server:client.
+  const proxy = /^[^:]+:([^:]+):[^:]*$/.exec(id);
+  if (proxy) return `${proxy[1]} via Mastyf proxy`;
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(id) ? `Session ${id.slice(0, 8)}` : id;
+}
+
+function arms(rs: Receipt[], keyOf: (r: Receipt) => string, name: (key: string) => { label: string; caption: string | null }, max: number, more: string): Arm[] {
+  const m = new Map<string, Arm & { last: number }>();
+  for (const r of rs) {
+    const key = keyOf(r);
+    const a = m.get(key) ?? { key, ...name(key), n: 0, flagged: 0, stopped: 0, state: 'allowed' as ArmState, last: 0 };
+    a.n++;
+    if (r.body.verdict !== 'allow') a.flagged++;
+    if (r.body.enforce === 'block' || r.body.enforce === 'review') a.stopped++;
+    a.last = Math.max(a.last, r.body.seq);
+    m.set(key, a);
+  }
+  // Trouble first, then the busiest, then the newest, so what gets folded away is the least interesting.
+  const all = [...m.values()].sort((a, b) => b.stopped - a.stopped || b.flagged - a.flagged || b.n - a.n || b.last - a.last);
+  const shown: Arm[] = all.length > max ? all.slice(0, max - 1) : all;
+  const rest = all.slice(shown.length);
+  if (rest.length) {
+    const sum = (f: 'n' | 'flagged' | 'stopped') => rest.reduce((t, a) => t + a[f], 0);
+    shown.push({ key: '\u0000more', label: `${rest.length} more ${more}`, caption: null, n: sum('n'), flagged: sum('flagged'), stopped: sum('stopped'), state: 'allowed' });
+  }
+  return shown.map(({ key, label, caption, n, flagged, stopped }) => ({ key, label, caption, n, flagged, stopped, state: stopped ? 'stopped' : flagged ? 'flagged' : 'allowed' }));
+}
+
+/** Who asked for what, for the decision map: sessions on one side of Foresight-L, tools on the other. */
+export function decisionMap(rs: Receipt[], max = { sources: 5, tools: 6 }): { total: number; sources: Arm[]; tools: Arm[] } {
+  const ds = decisions(rs);
+  return {
+    total: ds.length,
+    sources: arms(ds, (r) => sessionLabel(r.body.session_id), (k) => ({ label: k, caption: null }), max.sources, 'sessions'),
+    tools: arms(ds, (r) => r.body.tool ?? '(unknown)', toolLabel, max.tools, 'tools'),
+  };
 }

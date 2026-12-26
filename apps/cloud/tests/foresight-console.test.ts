@@ -3,7 +3,7 @@ import fixture from './foresight-console-receipts.fixture.json';
 import type { Receipt, Rule } from '@/lib/foresight/console/types';
 import { canonical, checkReceipt, checkRun, importPublicKey } from '@/lib/foresight/console/verify';
 import { applyRules, globToRegExp, isSeen, lintRules } from '@/lib/foresight/console/rules';
-import { consequenceMap, sessions, shadowReport, themeOf } from '@/lib/foresight/console/analytics';
+import { consequenceMap, decisionMap, sessionLabel, sessions, shadowReport, themeOf, toolLabel, trimQuiet } from '@/lib/foresight/console/analytics';
 
 // Receipts signed by the API's own ledger code (Python) with a throwaway key: the browser verifier must agree.
 const rs = (fixture.receipts as unknown as Array<Receipt & { _payload: unknown }>).map(({ _payload, ...r }) => r as Receipt);
@@ -91,5 +91,53 @@ describe('analytics', () => {
     expect(rep.judged).toBe(4);
     expect(rep.wouldBlock).toHaveLength(2);
     expect(rep.agree).toBe(1);
+  });
+});
+
+describe('decision map', () => {
+  let seq = 0;
+  const call = (session_id: string | null, tool: string, verdict = 'allow', enforce = verdict) =>
+    ({ body: { kind: 'decision', seq: ++seq, session_id, tool, verdict, enforce, ts: new Date(1_800_000_000_000 + seq * 1000).toISOString() }, hash: '', sig: '' }) as unknown as Receipt;
+
+  it('groups calls by session and tool, and tells stopped calls from ones shadow mode let run', () => {
+    const m = decisionMap([call('s1', 'read'), call('s1', 'pay', 'block', 'allow'), call('s2', 'pay', 'block', 'block'), call('s2', 'mail', 'review', 'review')]);
+    expect(m.total).toBe(4);
+    expect(m.tools.find((t) => t.key === 'pay')).toMatchObject({ n: 2, flagged: 2, stopped: 1, state: 'stopped' });
+    expect(m.tools.find((t) => t.key === 'mail')).toMatchObject({ stopped: 1, state: 'stopped' });
+    expect(m.tools.find((t) => t.key === 'read')).toMatchObject({ flagged: 0, state: 'allowed' });
+    expect(decisionMap([call('s', 'pay', 'block', 'allow')]).tools[0].state).toBe('flagged');
+  });
+  it('folds what does not fit into one arm, and loses no call', () => {
+    const rs = Array.from({ length: 30 }, (_, i) => call(`s${i}`, `tool${i}`, i === 0 ? 'block' : 'allow'));
+    const m = decisionMap(rs, { sources: 4, tools: 5 });
+    expect([m.sources.length, m.tools.length]).toEqual([4, 5]);
+    expect(m.sources.reduce((a, x) => a + x.n, 0)).toBe(30);
+    expect(m.tools.reduce((a, x) => a + x.n, 0)).toBe(30);
+    expect(m.tools[0].key).toBe('tool0'); // a flagged tool is never the one folded away
+    expect(m.tools[4]).toMatchObject({ label: '26 more tools', n: 26 });
+  });
+  it('names sessions and tools for people', () => {
+    expect(toolLabel('mcp__bank__transfer_funds')).toEqual({ label: 'transfer_funds', caption: 'bank' });
+    expect(toolLabel('Bash')).toEqual({ label: 'Bash', caption: null });
+    expect(sessionLabel(null)).toBe('No session id');
+    expect(sessionLabel('playground-abc')).toBe('Console tests');
+    expect(sessionLabel('0b0e7a52-1111-4222-8333-444455556666')).toBe('Session 0b0e7a52');
+    expect(sessionLabel('default:bank:anon')).toBe('bank via Mastyf proxy');
+    expect(sessionLabel('nightly-job')).toBe('nightly-job');
+  });
+});
+
+describe('trimQuiet', () => {
+  const pt = (t: number, allow: number) => ({ t, allow, review: 0, block: 0, p95_ms: allow ? 5 : null });
+  it('drops the empty run before the first call, keeping some lead-in', () => {
+    const s = Array.from({ length: 60 }, (_, i) => pt(i, i >= 50 ? 1 : 0));
+    expect(trimQuiet(s, 12)[0].t).toBe(48);
+    expect(trimQuiet(Array.from({ length: 60 }, (_, i) => pt(i, i === 59 ? 1 : 0)), 12)).toHaveLength(12);
+  });
+  it('leaves a busy or an empty range alone', () => {
+    const busy = Array.from({ length: 60 }, (_, i) => pt(i, 1));
+    const empty = Array.from({ length: 60 }, (_, i) => pt(i, 0));
+    expect(trimQuiet(busy)).toBe(busy);
+    expect(trimQuiet(empty)).toBe(empty);
   });
 });
