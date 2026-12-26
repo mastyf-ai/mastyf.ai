@@ -1,0 +1,43 @@
+/* Foresight-L setup walkthrough: pick how your agents run, then follow the steps. */
+.wt { display: grid; gap: clamp(32px, 4vw, 52px); max-width: 980px; }
+.wt__pick { display: grid; gap: 14px; padding: clamp(18px, 2.4vw, 28px); border-radius: 18px; border: 1px solid var(--line); background: color-mix(in srgb, var(--bg) 82%, transparent); }
+.wt__pick > p { margin: 0; }
+.wt__pick > p:first-child { color: var(--ink-strong); font-size: 1.1rem; }
+.wt__pick > div { display: flex; flex-wrap: wrap; gap: 8px; }
+.wt__pick button { font: 500 0.92rem/1 var(--font); padding: 11px 16px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--ink-2); cursor: pointer; transition: color 0.2s var(--ease), border-color 0.2s var(--ease), background 0.2s var(--ease); }
+.wt__pick button:hover { color: var(--ink-strong); }
+.wt__pick button.is-on { color: var(--ink-strong); border-color: var(--accent-line); background: var(--accent-soft); }
+.wt__pick button:focus-visible, .wt__code button:focus-visible, .wt__code pre:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wt__covers { color: var(--ink-2); line-height: 1.55; }
+.wt b { color: var(--ink-strong); font-weight: 500; }
+
+.wt__steps { list-style: none; margin: 0; padding: 0; }
+.wt__step { position: relative; display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: clamp(14px, 2vw, 26px); padding-bottom: clamp(34px, 4vw, 52px); }
+.wt__step:last-child { padding-bottom: 0; }
+.wt__step:not(:last-child)::before { content: ''; position: absolute; left: 19.5px; top: 48px; bottom: 8px; width: 1px; background: var(--line-strong); }
+.wt__n { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--accent-line); background: var(--accent-soft); color: var(--accent); font: 500 0.95rem/1 var(--font-code); }
+.wt__body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; min-width: 0; }
+.wt__body h3 { margin: 6px 0 0; font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.6rem); line-height: 1.25; }
+.wt__body p, .wt__body li, .wt__body dd { color: var(--ink-2); line-height: 1.6; margin: 0; }
+.wt__body p { max-width: 72ch; }
+.wt__body .wt__who { margin-top: -8px; color: var(--ink-3); font-size: 0.88rem; }
+.wt__body a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+.wt__body ul { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+.wt__body dl { margin: 0; border-top: 1px solid var(--line); }
+.wt__body dl > div { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 20px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.wt__body dt { color: var(--ink-strong); }
+
+.wt__code { position: relative; min-width: 0; }
+.wt__code pre { margin: 0; padding: 16px 104px 16px 16px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg-sunken); color: var(--ink-strong); font: 0.84rem/1.6 var(--font-code); overflow-x: auto; }
+.wt__code button { position: absolute; top: 10px; right: 10px; display: inline-flex; align-items: center; gap: 6px; padding: 7px 11px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg-sunken); color: var(--ink-2); font: 500 0.78rem/1 var(--font); cursor: pointer; }
+.wt__code button:hover { color: var(--ink-strong); }
+
+.wt__map { margin: 6px 0 0; padding: 18px; border-radius: 16px; border: 1px solid var(--line); background: var(--surface); }
+.wt__map figcaption { margin-top: 12px; color: var(--ink-3); font-size: 0.88rem; line-height: 1.55; }
+
+@media (max-width: 640px) {
+  .wt__step { grid-template-columns: minmax(0, 1fr); }
+  .wt__step:not(:last-child)::before { display: none; }
+  .wt__body dl > div { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .wt__code pre { padding: 52px 14px 14px; }
+}
