@@ -6,6 +6,7 @@ import fs from 'fs';
 import path from 'path';
 import os from 'os';
 import { ConfigParser } from '../config-parser.js';
+import { isToml, readAgentConfig, toCodexEntry, writeAgentConfig } from '../connect/agent-config.js';
 import { McpServerConfig } from '../types.js';
 import {
   buildWrappedMcpServerEntry,
@@ -162,7 +163,7 @@ export function runWrap(opts: WrapOptions): WrapResult {
 
   const skip = new Set([...(opts.skipNames ?? []), ...DEFAULT_SKIP]);
   const servers = ConfigParser.parse(clientPath);
-  const raw = readClientJson(clientPath);
+  const raw = readAgentConfig(clientPath);
   const serverMap = extractServers(raw);
 
   // Setup through `connect` owns these files; they can carry API keys from the agent's env block.
@@ -227,10 +228,11 @@ export function runWrap(opts: WrapOptions): WrapResult {
 
     // Settings the agent reads for itself (disabled, autoApprove, cwd, ...) stay on the entry.
     const { command: _c, args: _a, env: _e, transport: _t, type: _y, url: _u, ...agentSettings } = serverMap[server.name] ?? {};
-    serverMap[server.name] = {
+    const entry = {
       ...(managed ? agentSettings : {}),
       ...buildWrappedMcpServerEntry(installRoot, singleConfigPath, policyPath, remoteEnv, opts.nodeCommand),
     } as unknown as Record<string, unknown>;
+    serverMap[server.name] = isToml(clientPath) ? toCodexEntry(entry) : entry;
 
     wrapped.push(server.name);
   }
@@ -240,7 +242,7 @@ export function runWrap(opts: WrapOptions): WrapResult {
     backupPath = `${clientPath}.bak.${Date.now()}`;
     fs.copyFileSync(clientPath, backupPath);
     setServers(raw, serverMap);
-    fs.writeFileSync(clientPath, JSON.stringify(raw, null, 2) + '\n', 'utf-8');
+    writeAgentConfig(clientPath, raw, wrapped);
   }
 
   if (!managed) {
@@ -250,7 +252,7 @@ export function runWrap(opts: WrapOptions): WrapResult {
       `${path.basename(clientPath, '.json')}.wrapped.json`,
     );
     fs.mkdirSync(path.dirname(examplePath), { recursive: true });
-    const exampleRaw = readClientJson(clientPath);
+    const exampleRaw = readAgentConfig(clientPath);
     const exampleMap = extractServers(exampleRaw);
     for (const name of wrapped) {
       const safeName = sanitizeFileName(name);

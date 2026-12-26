@@ -119,7 +119,7 @@ export function registerGrowthCommands(program: Command, version: string): void 
       if (opts.json) {
         console.log(JSON.stringify({ servers: servers.map((s) => ({ ...s, certified: s.pkg && r.ok ? r.results.get(resultKey(s.pkg)) ?? null : null })), error: r.ok ? null : r.error }, null, 2));
       } else if (servers.length === 0) {
-        console.log('No MCP servers found in Claude Desktop, Claude Code, Cursor, Windsurf, Cline or VS Code.');
+        console.log('No MCP servers found in Claude Desktop, Claude Code, Cursor, Windsurf, Cline, VS Code, Codex or Antigravity.');
       } else {
         console.log(chalk.bold(`MCP servers on this machine (${servers.length})`));
         if (!r.ok) console.log(chalk.yellow(`  Mastyf Certified could not be reached: ${r.error}`));

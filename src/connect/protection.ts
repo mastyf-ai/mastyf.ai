@@ -10,7 +10,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { scanAgentInventory, type AgentInventory } from '../auto-discovery/agent-inventory.js';
 import { Logger } from '../utils/logger.js';
-import { KNOWN_AGENTS } from './agents.js';
+import { findAgents } from './agents.js';
 import { connect, disconnect, readConnectState } from './connect.js';
 import { readHandoff } from '../growth/shield-link.js';
 
@@ -93,14 +93,12 @@ export class ProtectionService {
   /** Size and time of every agent settings file, so a poll that finds nothing new costs a few stats. */
   private currentSignature(): string {
     const parts: string[] = [];
-    for (const agent of KNOWN_AGENTS) {
-      for (const p of agent.configPaths(this.home)) {
-        try {
-          const s = fs.statSync(p);
-          parts.push(`${p}:${s.mtimeMs}:${s.size}`);
-        } catch {
-          /* not installed */
-        }
+    for (const { configPath } of findAgents(this.home)) {
+      try {
+        const s = fs.statSync(configPath);
+        parts.push(`${configPath}:${s.mtimeMs}:${s.size}`);
+      } catch {
+        /* removed since */
       }
     }
     return parts.join('|');
