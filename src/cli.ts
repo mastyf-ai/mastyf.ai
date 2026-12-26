@@ -588,7 +588,7 @@ program
   .action(async (opts: { key?: string; config?: string[]; printConfig?: string; command?: string; url?: string; projectRoot?: string }) => {
     const os = await import('node:os');
     const { announce, connect, printableConfig, readConnectState } = await import('./connect/connect.js');
-    const { AGENT_NAMES, findProjectConfigs } = await import('./connect/agents.js');
+    const { AGENT_NAMES, findProjectConfigs, printable } = await import('./connect/agents.js');
     const { ensureRuntime } = await import('./connect/runtime.js');
     const home = os.homedir();
     const version = cliVersion();
@@ -608,13 +608,13 @@ program
         console.error(chalk.dim('See who protects what: mastyf-ai shield status'));
         const { installedServers } = await import('./growth/inventory.js');
         const missed = installedServers(home).filter((x) => /^(codex|antigravity|custom-)/.test(x.agentId) && x.transport === 'stdio' && !x.wrappedBy);
-        for (const x of missed) console.error(chalk.yellow(`${x.agentName}: ${x.name} is NOT protected: Shield does not cover this agent yet`));
+        for (const x of missed) console.error(chalk.yellow(`${printable(x.agentName)}: ${printable(x.name)} is NOT protected: Shield does not cover this agent yet`));
         for (const f of opts.config ?? []) console.error(chalk.yellow(`${f}: not connected, because Shield has taken over from the CLI`));
       }
-      for (const c of result.connected) console.error(chalk.green(`${c.id}: protected ${c.wrapped.join(', ')}`));
-      for (const v of result.viaShield) console.error(chalk.dim(`${v.id}: ${v.server} is protected by Mastyf Shield`));
-      for (const f of result.failed) console.error(chalk.yellow(`${f.id}: skipped, file left unchanged (${f.reason})`));
-      for (const n of result.notProtected) console.error(chalk.yellow(`${n.id}: ${n.server} is NOT protected: it can\'t be routed through Mastyf AI yet`));
+      for (const c of result.connected) console.error(chalk.green(`${c.id}: protected ${printable(c.wrapped.join(', '))}`));
+      for (const v of result.viaShield) console.error(chalk.dim(`${v.id}: ${printable(v.server)} is protected by Mastyf Shield`));
+      for (const f of result.failed) console.error(chalk.yellow(`${printable(f.id)}: skipped, file left unchanged (${printable(f.reason)})`));
+      for (const n of result.notProtected) console.error(chalk.yellow(`${n.id}: ${printable(n.server)} is NOT protected: it can\'t be routed through Mastyf AI yet`));
       if (result.handedOff) {
         /* said above */
       } else if (result.connected.length === 0 && result.failed.length === 0) {
@@ -624,11 +624,11 @@ program
         console.error(chalk.dim('Restart your agent to apply. Undo any time with: disconnect'));
       }
       for (const p of result.handedOff ? [] : findProjectConfigs(process.cwd(), home)) {
-        const file = path.relative(process.cwd(), p.configPath);
-        if (p.claimed.length) console.error(chalk.yellow(`${file} says these are already behind Mastyf, but this CLI did not set them up: ${p.claimed.join(', ')}. Check them unless Shield did.`));
+        const file = printable(path.relative(process.cwd(), p.configPath));
+        if (p.claimed.length) console.error(chalk.yellow(`${file} says these are already behind Mastyf, but this CLI did not set them up: ${printable(p.claimed.join(', '))}. Check them unless Shield did.`));
         if (!p.servers.length) continue;
-        console.error(chalk.yellow(`${file} in this folder has local servers that are NOT protected: ${p.servers.join(', ')}`));
-        console.error(chalk.dim(`  To protect them: connect --config "${p.configPath}" (it writes paths for this machine, so don't commit the result)`));
+        console.error(chalk.yellow(`${file} in this folder has local servers that are NOT protected: ${printable(p.servers.join(', '))}`));
+        console.error(chalk.dim(`  To protect them: connect --config "${printable(p.configPath)}" (it writes paths for this machine, so don't commit the result)`));
       }
       const state = readConnectState(home);
       if (state?.key) {
@@ -650,10 +650,11 @@ program
   .action(async () => {
     const os = await import('node:os');
     const { disconnect } = await import('./connect/connect.js');
+    const { printable } = await import('./connect/agents.js');
     const { restored, left, failed } = disconnect({ home: os.homedir() });
-    console.error(chalk.green(`Restored: ${restored.join(', ') || '(none)'}`));
-    if (left.length) console.error(chalk.yellow(`Left as they are, changed since connect: ${left.join(', ')}`));
-    if (failed.length) console.error(chalk.red(`Could not restore (run disconnect again once the file is readable): ${failed.join(', ')}`));
+    console.error(chalk.green(`Restored: ${printable(restored.join(', ')) || '(none)'}`));
+    if (left.length) console.error(chalk.yellow(`Left as they are, changed since connect: ${printable(left.join(', '))}`));
+    if (failed.length) console.error(chalk.red(`Could not restore (run disconnect again once the file is readable): ${printable(failed.join(', '))}`));
   });
 
 const aiCmd = program

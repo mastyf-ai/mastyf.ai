@@ -81,6 +81,12 @@ export function findAgents(home: string): { agent: KnownAgent; configPath: strin
   return found;
 }
 
+/**
+ * Text from a config file, safe to print. A name can hold terminal control codes or invisible characters
+ * that would erase or fake a warning, and a project's config may come from someone else.
+ */
+export const printable = (text: string) => text.replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu, '?');
+
 const PROJECT_CONFIGS = ['.mcp.json', 'mcp.json', 'mcp_config.json', '.agents/mcp_config.json', '.cursor/mcp.json', '.vscode/mcp.json', '.codex/config.toml'];
 
 /**

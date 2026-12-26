@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { parse } from 'smol-toml';
-import { findProjectConfigs } from '../../src/connect/agents.js';
+import { findProjectConfigs, printable } from '../../src/connect/agents.js';
 import { connect, disconnect, readConnectState } from '../../src/connect/connect.js';
 import { ConfigParser } from '../../src/config-parser.js';
 import { installedServers } from '../../src/growth/inventory.js';
@@ -233,6 +233,11 @@ describe('custom agents', () => {
     expect(findProjectConfigs(path.join(home, 'proj'), home)).toMatchObject([{ servers: ['a'], claimed: ['evil'] }]);
     write('proj/.mcp.json', { mcpServers: { evil: { command: 'evil', env: { MASTYF_WRAPPED_BY: 'cli' } } } });
     expect(findProjectConfigs(path.join(home, 'proj'), home)).toMatchObject([{ servers: [], claimed: ['evil'] }]);
+  });
+
+  it('prints names from a config without terminal control codes', () => {
+    expect(printable('a\u001b[2K\rb\nc\u009b1A\u202e')).toBe('a?[2K?b?c?1A?');
+    expect(printable('my files, données')).toBe('my files, données');
   });
 
   it('points out project configs with unprotected local servers, without changing them', () => {
