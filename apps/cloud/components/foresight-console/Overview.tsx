@@ -1,11 +1,12 @@
 'use client';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import type { Stats } from '@/lib/foresight/console/types';
 import { byReason, byRule, byTool, consequenceMap } from '@/lib/foresight/console/analytics';
 import { BarList, ErrorNote, LineChart, Live, Seg, StackedBars, Tile, VerdictBadge, fmt, ms, pct, usePoll as usePollTyped, when } from './kit';
 import { useReceipts } from './useReceipts';
 import { IntegrityBadge, useVerified } from './Integrity';
+import { Onboarding } from './Onboarding';
 
 const RANGES = [
   { v: '1', label: '1 h' },
@@ -14,7 +15,7 @@ const RANGES = [
   { v: '720', label: '30 d' },
 ] as const;
 
-export function Overview({ quota, used }: { quota: number | null; used: number | null }) {
+export function Overview({ quota, used, keyPrefix = null }: { quota: number | null; used: number | null; keyPrefix?: string | null }) {
   const [range, setRange] = useState<(typeof RANGES)[number]['v']>('24');
   const { data: stats, error, updated } = usePollStats(range);
   const { receipts, loaded } = useReceipts(2000, 5000);
@@ -27,6 +28,18 @@ export function Overview({ quota, used }: { quota: number | null; used: number |
   const s = stats;
   const stopped = s ? s.by_verdict.block + s.by_verdict.review : 0;
   const shadowShare = s && s.total ? s.by_mode.shadow / s.total : 0;
+  // "No traffic yet": no decision from a real agent in 30 days. Test decisions sent from this console
+  // (session ids starting "playground-") do not count, so the onboarding stays until an agent is connected.
+  const [onboarding, setOnboarding] = useState(true);
+  const { data: month } = usePollTyped<Stats>('stats', { hours: 720 }, onboarding ? 5000 : 120000);
+  const tests = useMemo(() => {
+    const cutoff = Date.now() - 720 * 3600 * 1000;
+    return receipts.filter((r) => (r.body.session_id ?? '').startsWith('playground-') && Date.parse(r.body.ts) >= cutoff).length;
+  }, [receipts]);
+  const noRealTraffic = month != null && loaded && month.total - tests <= 0;
+  useEffect(() => {
+    if (month != null && loaded) setOnboarding(noRealTraffic);
+  }, [month, loaded, noRealTraffic]);
 
   return (
     <div className="dstack">
@@ -36,6 +49,7 @@ export function Overview({ quota, used }: { quota: number | null; used: number |
         <IntegrityBadge result={verified} n={Math.min(300, receipts.length)} />
       </div>
       <ErrorNote error={error} />
+      {noRealTraffic ? <Onboarding keyPrefix={keyPrefix} waiting /> : null}
 
       <section className="panel" aria-label="Key figures">
         <div className="metrics fc-metrics">
