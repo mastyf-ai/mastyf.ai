@@ -2,11 +2,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import type { Stats } from '@/lib/foresight/console/types';
-import { byReason, byRule, byTool, consequenceMap } from '@/lib/foresight/console/analytics';
-import { BarList, ErrorNote, LineChart, Live, Seg, StackedBars, Tile, VerdictBadge, fmt, ms, pct, usePoll as usePollTyped, when } from './kit';
+import { byReason, byRule, byTool, consequenceMap, trimQuiet } from '@/lib/foresight/console/analytics';
+import { BarList, ErrorNote, LatencyChart, Live, Seg, StackedBars, Tile, VerdictBadge, fmt, ms, pct, usePoll as usePollTyped, when } from './kit';
 import { useReceipts } from './useReceipts';
 import { IntegrityBadge, useVerified } from './Integrity';
 import { Onboarding } from './Onboarding';
+import { DecisionMap } from './DecisionMap';
 
 const RANGES = [
   { v: '1', label: '1 h' },
@@ -26,6 +27,12 @@ export function Overview({ quota, used, keyPrefix = null }: { quota: number | nu
   const rules = useMemo(() => byRule(receipts), [receipts]);
   const themes = useMemo(() => consequenceMap(receipts).filter((t) => t.review + t.block > 0), [receipts]);
   const s = stats;
+  const series = useMemo(() => (s ? trimQuiet(s.series) : []), [s]);
+  const quiet = s ? s.series.length - series.length : 0;
+  const inRange = useMemo(() => {
+    const from = Date.now() - Number(range) * 3600 * 1000;
+    return receipts.filter((r) => Date.parse(r.body.ts) >= from);
+  }, [receipts, range]);
   const stopped = s ? s.by_verdict.block + s.by_verdict.review : 0;
   const shadowShare = s && s.total ? s.by_mode.shadow / s.total : 0;
   // "No traffic yet": no decision from a real agent in 30 days. Test decisions sent from this console
@@ -65,25 +72,35 @@ export function Overview({ quota, used, keyPrefix = null }: { quota: number | nu
         </div>
       </section>
 
+      <section className="panel" aria-labelledby="fc-map">
+        <div className="panel__head">
+          <h2 id="fc-map" className="panel__title">
+            Decision map
+          </h2>
+          <span className="panel__meta">{inRange.length >= 2000 ? 'the latest 2,000 decisions' : 'which session asked for which tool'}</span>
+        </div>
+        {loaded ? <DecisionMap receipts={inRange} /> : <div className="fc-skel" style={{ height: 240 }} />}
+      </section>
+
       <section className="panel" aria-labelledby="fc-traffic">
         <div className="panel__head">
           <h2 id="fc-traffic" className="panel__title">
             Decisions over time
           </h2>
-          <span className="panel__meta">{s ? `${fmt(s.total)} in ${RANGES.find((r) => r.v === range)!.label}, ${s.step_s >= 3600 ? `${s.step_s / 3600} h` : `${s.step_s / 60} min`} columns` : ''}</span>
+          <span className="panel__meta">{s ? `${fmt(s.total)} in ${RANGES.find((r) => r.v === range)!.label}, ${s.step_s >= 3600 ? `${s.step_s / 3600} h` : `${s.step_s / 60} min`} columns${quiet ? ', from just before the first call' : ''}` : ''}</span>
         </div>
-        {s ? <StackedBars series={s.series} stepS={s.step_s} /> : <div className="fc-skel" style={{ height: 180 }} />}
+        {s ? <StackedBars series={series} stepS={s.step_s} /> : <div className="fc-skel" style={{ height: 180 }} />}
       </section>
 
       <div className="fc-grid2">
         <section className="panel" aria-labelledby="fc-lat">
           <div className="panel__head">
             <h2 id="fc-lat" className="panel__title">
-              Decision time, p95
+              Decision time
             </h2>
-            <span className="panel__meta">server side, per column</span>
+            <span className="panel__meta">on the server, without the network</span>
           </div>
-          {s ? <LineChart points={s.series.map((p) => ({ t: p.t, v: p.p95_ms }))} label="p95 decision time" /> : <div className="fc-skel" style={{ height: 140 }} />}
+          {s ? <LatencyChart series={series} overall={s.latency_ms} /> : <div className="fc-skel" style={{ height: 300 }} />}
         </section>
         <section className="panel" aria-labelledby="fc-recent">
           <div className="panel__head">

@@ -29,7 +29,8 @@ export type ReceiptBody = {
 };
 export type Receipt = { body: ReceiptBody; hash: string; sig: string };
 
-export type StatsPoint = { t: number; allow: number; review: number; block: number; p95_ms: number | null };
+/** p50_ms and p99_ms per column are optional: older API versions send only p95. */
+export type StatsPoint = { t: number; allow: number; review: number; block: number; p95_ms: number | null; p50_ms?: number | null; p99_ms?: number | null };
 export type Stats = {
   hours: number;
   step_s: number;

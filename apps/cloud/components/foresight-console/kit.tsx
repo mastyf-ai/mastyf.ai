@@ -1,7 +1,7 @@
 'use client';
 /** Shared pieces of the Foresight-L console: data access, polling, verdict badges and the small chart kit. */
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import type { Verdict } from '@/lib/foresight/console/types';
+import type { Stats, StatsPoint, Verdict } from '@/lib/foresight/console/types';
 
 export class ApiError extends Error {
   constructor(
@@ -31,24 +31,30 @@ export function usePoll<T>(op: string, query: Record<string, string | number> | 
   const [error, setError] = useState<ApiError | null>(null);
   const [updated, setUpdated] = useState<number | null>(null);
   const key = JSON.stringify(query ?? {});
-  const busy = useRef(false);
+  // The query in flight. A new query (another time range) starts at once, and the old answer is dropped.
+  const busy = useRef<string | null>(null);
+  const latest = useRef(key);
+  latest.current = key;
   const tries = useRef(0);
   const load = useCallback(async () => {
-    if (busy.current) return;
-    busy.current = true;
+    if (busy.current === key) return;
+    busy.current = key;
     try {
-      setData(await api<T>(op, { query: JSON.parse(key) }));
+      const fresh = await api<T>(op, { query: JSON.parse(key) });
+      if (latest.current !== key) return;
+      setData(fresh);
       setError(null);
       setUpdated(Date.now());
       tries.current = 0;
     } catch (e) {
+      if (latest.current !== key) return;
       const err = e instanceof ApiError ? e : new ApiError(String(e), 0);
       if (err.status === 429 && tries.current < 5) {
         tries.current++;
         setTimeout(() => void loadRef.current(), 800 * 2 ** tries.current);
       } else setError(err);
     } finally {
-      busy.current = false;
+      if (busy.current === key) busy.current = null;
     }
   }, [op, key]);
   const loadRef = useRef(load);
@@ -220,36 +226,64 @@ export function StackedBars({
   );
 }
 
-/** One line over time (e.g. p95 server latency), gaps where there is no data. */
-export function LineChart({ points, label, unit = 'ms', height = 140 }: { points: Array<{ t: number; v: number | null }>; label: string; unit?: string; height?: number }) {
+const PCTS = [
+  { k: 'p50', color: 'var(--fc-p50)', what: 'half of calls are faster' },
+  { k: 'p95', color: 'var(--fc-p95)', what: '95% are faster' },
+  { k: 'p99', color: 'var(--fc-p99)', what: '99% are faster' },
+] as const;
+
+/**
+ * Decision time over time. Percentiles the API sends per column are lines; the others are drawn as one level
+ * for the whole range, dashed and labelled as such. Every column with calls gets a dot, and quiet stretches
+ * are bridged by a faint line, so a handful of calls still reads as a chart.
+ */
+export function LatencyChart({ series, overall, height = 300 }: { series: StatsPoint[]; overall: Stats['latency_ms']; height?: number }) {
   const [hover, setHover] = useState<number | null>(null);
-  const W = 720;
+  const W = 540;
   const H = height;
-  const pad = { l: 44, r: 8, t: 10, b: 20 };
-  const vals = points.map((p) => p.v).filter((v): v is number => v != null);
-  const nice = niceMax(Math.max(1, ...vals));
-  const x = (i: number) => pad.l + ((W - pad.l - pad.r) * i) / Math.max(1, points.length - 1);
-  const y = (v: number) => pad.t + (H - pad.t - pad.b) * (1 - v / nice);
-  const segs: string[] = [];
-  let cur = '';
-  points.forEach((p, i) => {
-    if (p.v == null) {
-      if (cur) segs.push(cur);
-      cur = '';
-    } else cur += `${cur ? 'L' : 'M'}${x(i).toFixed(1)},${y(p.v).toFixed(1)}`;
+  const pad = { l: 50, r: 108, t: 12, b: 22 };
+  const rows = PCTS.map((p) => {
+    const values = series.map((s) => s[`${p.k}_ms`] ?? null);
+    return { ...p, values, line: values.some((v) => v != null), level: overall[p.k] };
   });
-  if (cur) segs.push(cur);
-  const hv = hover !== null ? points[hover] : null;
+  // A line's label is its newest column; next to whole-range levels it has to say so.
+  const mixed = rows.some((r) => !r.line);
+  const drawn = rows.flatMap((r) => (r.line ? r.values : [r.level])).filter((v): v is number => v != null);
+  if (!drawn.length) return <p className="dim fc-empty">No calls in this time range, so there is no decision time to show.</p>;
+  const nice = niceMax(Math.max(1, ...drawn));
+  const x = (i: number) => pad.l + ((W - pad.l - pad.r) * i) / Math.max(1, series.length - 1);
+  const y = (v: number) => pad.t + (H - pad.t - pad.b) * (1 - v / nice);
+  const time = (t: number) => new Date(t * 1000).toLocaleString('en-GB', { hour: '2-digit', minute: '2-digit', day: 'numeric', month: 'short' });
+  // Labels at the right edge: pushed apart when two levels sit close together.
+  const labels = rows
+    .map((r) => ({ k: r.k, line: r.line, v: r.line ? (r.values.filter((v) => v != null).at(-1) as number) : r.level }))
+    .filter((l): l is { k: typeof l.k; line: boolean; v: number } => l.v != null)
+    .sort((a, b) => b.v - a.v)
+    .map((l) => ({ ...l, at: y(l.v) }));
+  labels.forEach((l, i) => {
+    if (i) l.at = Math.max(l.at, labels[i - 1].at + 14);
+  });
+  const over = Math.max(0, (labels.at(-1)?.at ?? 0) - (H - pad.b));
+  const hv = hover !== null ? series[hover] : null;
   return (
     <div className="fc-chart">
+      <div className="fc-legend">
+        {rows.map((r) => (
+          <span key={r.k} title={r.what}>
+            <i className={r.line ? 'fc-key' : 'fc-key fc-key--dash'} style={{ color: r.color }} aria-hidden="true" />
+            {r.k}
+            {r.line ? '' : ' (whole range)'}
+          </span>
+        ))}
+      </div>
       <svg
         viewBox={`0 0 ${W} ${H}`}
         role="img"
-        aria-label={label}
+        aria-label={`Decision time in the selected range: ${rows.map((r) => `${r.k} ${ms(r.level)}`).join(', ')}`}
         onMouseMove={(e) => {
-          const r = (e.currentTarget as SVGSVGElement).getBoundingClientRect();
-          const i = Math.round((((e.clientX - r.left) / r.width) * W - pad.l) / ((W - pad.l - pad.r) / Math.max(1, points.length - 1)));
-          setHover(Math.min(points.length - 1, Math.max(0, i)));
+          const r = e.currentTarget.getBoundingClientRect();
+          const i = Math.round((((e.clientX - r.left) / r.width) * W - pad.l) / ((W - pad.l - pad.r) / Math.max(1, series.length - 1)));
+          setHover(Math.min(series.length - 1, Math.max(0, i)));
         }}
         onMouseLeave={() => setHover(null)}
       >
@@ -257,27 +291,45 @@ export function LineChart({ points, label, unit = 'ms', height = 140 }: { points
           <g key={t}>
             <line x1={pad.l} x2={W - pad.r} y1={y(t)} y2={y(t)} className="fc-grid" />
             <text x={pad.l - 6} y={y(t) + 3} className="fc-axis" textAnchor="end">
-              {unit === 'ms' ? ms(t) : compact(t)}
+              {ms(t)}
             </text>
           </g>
         ))}
-        {segs.map((d, i) => (
-          <path key={i} d={d} className="fc-line" />
+        {rows.map((r) => {
+          if (!r.line) return r.level == null ? null : <line key={r.k} x1={pad.l} x2={W - pad.r} y1={y(r.level)} y2={y(r.level)} stroke={r.color} className="fc-level" />;
+          const pts = r.values.flatMap((v, i) => (v == null ? [] : [{ i, v }]));
+          return (
+            <g key={r.k} style={{ color: r.color }}>
+              {pts.slice(1).map((p, n) => {
+                const q = pts[n];
+                return <line key={p.i} x1={x(q.i)} y1={y(q.v)} x2={x(p.i)} y2={y(p.v)} className={p.i - q.i > 1 ? 'fc-lat fc-lat--gap' : 'fc-lat'} />;
+              })}
+              {pts.length <= 30 || hover !== null ? pts.filter((p) => pts.length <= 30 || p.i === hover).map((p) => <circle key={p.i} cx={x(p.i)} cy={y(p.v)} r={p.i === hover ? 5.5 : 4} className="fc-lat__dot" />) : null}
+            </g>
+          );
+        })}
+        {hv ? <line x1={x(hover!)} x2={x(hover!)} y1={pad.t} y2={H - pad.b} className="fc-cross" /> : null}
+        {labels.map((l) => (
+          <text key={l.k} x={W - pad.r + 8} y={l.at - over + 4} className="fc-lat__label">
+            {l.k} {mixed && l.line ? 'latest ' : ''}
+            {ms(l.v)}
+          </text>
         ))}
-        {points.map((p, i) => (p.v != null && (segs.length > 1 || vals.length < 3) ? <circle key={i} cx={x(i)} cy={y(p.v)} r={2.5} className="fc-dot" /> : null))}
-        {hv && hv.v != null ? (
-          <>
-            <line x1={x(hover!)} x2={x(hover!)} y1={pad.t} y2={H - pad.b} className="fc-cross" />
-            <circle cx={x(hover!)} cy={y(hv.v)} r={4} className="fc-dot fc-dot--on" />
-          </>
-        ) : null}
+        {[0, series.length - 1].filter((i, n, a) => series[i] && a.indexOf(i) === n).map((i) => (
+          <text key={i} x={x(i)} y={H - 6} className="fc-axis" textAnchor={i === 0 ? 'start' : 'end'}>
+            {time(series[i].t)}
+          </text>
+        ))}
       </svg>
       {hv ? (
         <div className="fc-tip" style={{ left: `${(100 * x(hover!)) / W}%` }}>
-          <b>{new Date(hv.t * 1000).toLocaleString('en-GB', { hour: '2-digit', minute: '2-digit', day: 'numeric', month: 'short' })}</b>
-          <span>
-            {label} <b>{hv.v == null ? 'no calls' : unit === 'ms' ? ms(hv.v) : fmt(hv.v)}</b>
-          </span>
+          <b>{time(hv.t)}</b>
+          {rows.map((r) => (
+            <span key={r.k}>
+              <i style={{ background: r.color }} />
+              {r.line ? r.k : `${r.k}, whole range`} <b>{r.line ? (r.values[hover!] == null ? 'no calls' : ms(r.values[hover!])) : ms(r.level)}</b>
+            </span>
+          ))}
         </div>
       ) : null}
     </div>

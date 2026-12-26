@@ -1,4 +1,6 @@
 /* Foresight-L console (dashboard/foresight/*). Built on the dashboard tokens; verdicts use the status colours. */
+.fc { --fc-p50: #199e70; --fc-p95: #3987e5; --fc-p99: #d55181; }
+:root[data-theme='light'] .fc { --fc-p50: #4a3aa7; --fc-p95: #2a78d6; --fc-p99: #e34948; }
 .fc { --fc-cell: rgba(237, 237, 234, 0.05); display: grid; gap: var(--s-6); }
 .fc .panel > :not(.panel__head):not(.panel__foot):not(.metrics):not(.table-scroll):not(.fc-chart):not(.fc-slist) { margin: var(--s-4) var(--s-5); }
 .fc .panel > .fc-chart { margin: var(--s-3) var(--s-4) var(--s-4); }
@@ -51,14 +53,49 @@ button.chip { background: none; cursor: pointer; font: inherit; font-size: var(-
 @media (max-width: 1099px) { .fc-grid3 { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 899px) { .fc-grid2, .fc-split { grid-template-columns: minmax(0, 1fr); } }
 
+/* decision map */
+.fc .panel > .fc-map { margin: var(--s-3) var(--s-4) var(--s-4); }
+.fc-map .fc-legend { flex-wrap: wrap; }
+.fc-map__scroll { overflow-x: auto; }
+.fc-map svg { display: block; width: 100%; min-width: 680px; max-width: 1180px; height: auto; margin: 0 auto; }
+.fc-map .is-allowed { --arm: var(--ok); }
+.fc-map .is-flagged { --arm: var(--warn); }
+.fc-map .is-stopped { --arm: var(--critical); }
+.fc-legend i.fc-map__key { border-radius: 50%; background: var(--arm); }
+.fc-arm { --arm: var(--ink-3); transition: opacity 0.18s ease; }
+.fc-arm[data-dim='true'] { opacity: 0.25; }
+.fc-arm__hit { fill: none; stroke: transparent; stroke-width: 26; }
+.fc-arm__path { fill: none; stroke: var(--arm); stroke-linecap: round; opacity: 0.6; }
+.fc-arm__path.is-in { opacity: 0.4; }
+.fc-arm__path.is-unreached { stroke: var(--ink-3); stroke-dasharray: 2 8; opacity: 0.6; }
+.fc-arm__pulse { fill: var(--arm); }
+.fc-arm__pulse.is-in { fill: var(--accent); }
+.fc-arm__stop circle { fill: var(--critical); }
+.fc-arm__stop path { fill: none; stroke: var(--surface); stroke-width: 2.4; stroke-linecap: round; }
+.fc-node { fill: var(--surface-raised); stroke: var(--arm); stroke-width: 2; }
+.fc-node__mark { fill: var(--arm); font-size: 14px; font-weight: 700; }
+.fc-node__name { fill: var(--ink-strong); font-size: 14px; font-weight: 500; }
+.fc-node__cap { fill: var(--ink-3); font-size: 12px; font-weight: 400; }
+.fc-node__note { fill: var(--ink-2); font-size: 12px; font-variant-numeric: tabular-nums; }
+.fc-hub__ring { fill: none; stroke: var(--accent-line); }
+.fc-hub__disc { fill: var(--surface-raised); stroke: var(--accent); stroke-width: 2; }
+.fc-hub__name { fill: var(--ink-strong); font-size: 13.5px; font-weight: 600; }
+.fc-hub__n { fill: var(--ink-2); font-size: 13px; font-variant-numeric: tabular-nums; }
+.fc-map[data-idle='true'] .fc-arm { --arm: var(--ink-3); }
+.fc-map[data-idle='true'] .fc-arm__path { stroke-dasharray: 2 8; }
+
 /* charts */
 .fc-chart { position: relative; }
 .fc-chart svg { display: block; width: 100%; height: auto; overflow: visible; }
 .fc-grid { stroke: var(--line); stroke-width: 1; }
 .fc-axis { fill: var(--ink-3); font-size: 10.5px; font-family: var(--font-code); color: var(--ink-3); }
-.fc-line { fill: none; stroke: var(--info); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
-.fc-dot { fill: var(--info); stroke: var(--surface); stroke-width: 2; }
-.fc-dot--on { r: 5; }
+.fc-lat { stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.fc-lat--gap { opacity: 0.45; stroke-dasharray: 2 6; }
+.fc-lat__dot { fill: currentColor; stroke: var(--surface); stroke-width: 2; }
+.fc-level { stroke-width: 1.75; stroke-dasharray: 7 5; }
+.fc-lat__label { fill: var(--ink); font-size: 11.5px; font-variant-numeric: tabular-nums; }
+.fc-legend i.fc-key { width: 14px; height: 0; border-top: 2px solid currentColor; border-radius: 0; }
+.fc-legend i.fc-key--dash { border-top-style: dashed; }
 .fc-cross { stroke: var(--line-strong); stroke-dasharray: 3 3; }
 .fc-legend { display: flex; gap: var(--s-4); margin: 0 0 var(--s-2) var(--s-1); color: var(--ink-2); font-size: var(--fs-label); }
 .fc-legend span { display: inline-flex; align-items: center; gap: 6px; }
