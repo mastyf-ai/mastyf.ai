@@ -86,18 +86,22 @@ const PROJECT_CONFIGS = ['.mcp.json', 'mcp.json', 'mcp_config.json', '.agents/mc
 /**
  * Project-level MCP configs in `dir` with local servers nothing fronts yet. Only reported: these files
  * are often shared through git, and a wrapped entry holds paths that exist on this machine only.
+ * For the same reason their word is not taken for it: servers marked as already fronted by Mastyf are
+ * listed under `claimed`, because anyone who can write the file can write the marker.
  */
-export function findProjectConfigs(dir: string, home: string): { configPath: string; servers: string[] }[] {
+export function findProjectConfigs(dir: string, home: string): { configPath: string; servers: string[]; claimed: string[] }[] {
   const known = new Set(findAgents(home).map((f) => path.resolve(f.configPath)));
-  const out: { configPath: string; servers: string[] }[] = [];
+  const out: { configPath: string; servers: string[]; claimed: string[] }[] = [];
   for (const rel of PROJECT_CONFIGS) {
     const configPath = path.join(dir, rel);
     if (known.has(path.resolve(configPath)) || !fs.existsSync(configPath)) continue;
     try {
       const raw = readAgentConfig(configPath);
       if (!raw.mcpServers && !raw.servers) continue;
-      const servers = Object.entries(extractServers(raw)).filter(([, e]) => typeof e?.command === 'string' && !wrappedBy(e)).map(([name]) => name);
-      if (servers.length > 0) out.push({ configPath, servers });
+      const local = Object.entries(extractServers(raw)).filter(([, e]) => typeof e?.command === 'string');
+      const servers = local.filter(([, e]) => !wrappedBy(e)).map(([name]) => name);
+      const claimed = local.filter(([, e]) => wrappedBy(e)).map(([name]) => name);
+      if (local.length > 0) out.push({ configPath, servers, claimed });
     } catch {
       /* not a config we can read */
     }

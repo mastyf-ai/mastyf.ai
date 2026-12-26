@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { parse, stringify } from 'smol-toml';
-import { decodeConfigFile } from '../utils/config-encoding.js';
+import { decodeConfigFile, parseJsonConfig, parseTomlConfig } from '../utils/config-encoding.js';
 
 type Entry = Record<string, unknown>;
 
@@ -19,8 +19,8 @@ export function readAgentConfig(file: string): Record<string, unknown> {
   const text = decodeConfigFile(fs.readFileSync(file));
   // Agents create the file empty before any server is added.
   if (!text.trim()) return {};
-  if (!isToml(file)) return JSON.parse(text) as Record<string, unknown>;
-  const { mcp_servers: mcpServers } = parse(text);
+  if (!isToml(file)) return parseJsonConfig(text) as Record<string, unknown>;
+  const { mcp_servers: mcpServers } = parseTomlConfig(text);
   return mcpServers ? { mcpServers } : {};
 }
 

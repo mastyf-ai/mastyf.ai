@@ -624,7 +624,10 @@ program
         console.error(chalk.dim('Restart your agent to apply. Undo any time with: disconnect'));
       }
       for (const p of result.handedOff ? [] : findProjectConfigs(process.cwd(), home)) {
-        console.error(chalk.yellow(`${path.relative(process.cwd(), p.configPath)} in this folder has local servers that are NOT protected: ${p.servers.join(', ')}`));
+        const file = path.relative(process.cwd(), p.configPath);
+        if (p.claimed.length) console.error(chalk.yellow(`${file} says these are already behind Mastyf, but this CLI did not set them up: ${p.claimed.join(', ')}. Check them unless Shield did.`));
+        if (!p.servers.length) continue;
+        console.error(chalk.yellow(`${file} in this folder has local servers that are NOT protected: ${p.servers.join(', ')}`));
         console.error(chalk.dim(`  To protect them: connect --config "${p.configPath}" (it writes paths for this machine, so don't commit the result)`));
       }
       const state = readConnectState(home);

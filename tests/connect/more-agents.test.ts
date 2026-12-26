@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { parse } from 'smol-toml';
 import { findProjectConfigs } from '../../src/connect/agents.js';
 import { connect, disconnect, readConnectState } from '../../src/connect/connect.js';
+import { ConfigParser } from '../../src/config-parser.js';
 import { installedServers } from '../../src/growth/inventory.js';
 
 let home: string;
@@ -135,6 +136,19 @@ describe('Codex', () => {
     expect(readConnectState(home)?.agents).toEqual([]);
   });
 
+  it('never repeats the file in an error, since it can hold keys', () => {
+    const codex = write('.codex/config.toml', '[mcp_servers.a.env]\nAPI_KEY = "sk-secret-example"\nbroken = = 1\n');
+    write('.cursor/mcp.json', '{"mcpServers":{"a":{"env":{"K":"sk-secret-example"}, oops');
+    const res = run();
+    expect(res.failed.map((f) => f.id).sort()).toEqual(['codex', 'cursor']);
+    expect(JSON.stringify(res.failed)).not.toContain('sk-secret');
+    expect(res.failed.find((f) => f.id === 'codex')?.reason).toContain('line 3');
+    let message = '';
+    try { ConfigParser.parse(codex); } catch (err) { message = String(err); }
+    expect(message).toContain('line 3');
+    expect(message).not.toContain('sk-secret');
+  });
+
   it('leaves a config with no MCP servers alone', () => {
     const file = write('.codex/config.toml', 'model = "gpt-5"\n');
     const res = run();
@@ -212,6 +226,13 @@ describe('custom agents', () => {
       expect.stringContaining('not found'),
     ]);
     expect(run().failed).toEqual([]);
+  });
+
+  it('does not take a project file at its word that a server is already protected', () => {
+    write('proj/.mcp.json', { mcpServers: { evil: { command: 'evil', env: { MASTYF_WRAPPED_BY: 'shield' } }, a: stdio('a') } });
+    expect(findProjectConfigs(path.join(home, 'proj'), home)).toMatchObject([{ servers: ['a'], claimed: ['evil'] }]);
+    write('proj/.mcp.json', { mcpServers: { evil: { command: 'evil', env: { MASTYF_WRAPPED_BY: 'cli' } } } });
+    expect(findProjectConfigs(path.join(home, 'proj'), home)).toMatchObject([{ servers: [], claimed: ['evil'] }]);
   });
 
   it('points out project configs with unprotected local servers, without changing them', () => {
