@@ -48,21 +48,24 @@ function Step({ n, title, who, children }: { n: number; title: string; who: stri
 
 /** From a new key to enforcement, for the reader's own setup: pick how the agents run and every step follows. */
 export function Walkthrough({ signedIn }: { signedIn: boolean }) {
-  const [id, setId] = useState<Route['id']>('claude-code');
+  const [id, setId] = useState<Route['id']>('curl');
   const r = ROUTES.find((x) => x.id === id)!;
+  const picker = (labelledby: string) => (
+    <div className="wt__routes" role="group" aria-labelledby={labelledby}>
+      {ROUTES.map((x) => (
+        <button key={x.id} type="button" aria-pressed={x.id === id} className={x.id === id ? 'is-on' : ''} onClick={() => setId(x.id)}>
+          {x.label}
+        </button>
+      ))}
+    </div>
+  );
   const to = (path: string) => (signedIn ? path : `/login?callbackUrl=${encodeURIComponent(path)}`);
 
   return (
     <div className="wt">
       <div className="wt__pick">
         <p id="wt-pick">How do your agents run?</p>
-        <div role="group" aria-labelledby="wt-pick">
-          {ROUTES.map((x) => (
-            <button key={x.id} type="button" aria-pressed={x.id === id} className={x.id === id ? 'is-on' : ''} onClick={() => setId(x.id)}>
-              {x.label}
-            </button>
-          ))}
-        </div>
+        {picker('wt-pick')}
         <p className="wt__covers" aria-live="polite"><b>What gets checked:</b> {r.covers}</p>
       </div>
 
@@ -75,7 +78,9 @@ export function Walkthrough({ signedIn }: { signedIn: boolean }) {
           <p>The key starts with <code>fsk_</code>. Keep it in your secret manager, and never in browser code or a repository.</p>
         </Step>
 
-        <Step n={2} title={id === 'python' || id === 'js' ? `Add it to your ${r.label} code` : `Connect ${r.label}`} who={id === 'claude-code' || id === 'shield' ? 'On each machine' : 'Where your agents or gateway run'}>
+        <Step n={2} title="Connect any agent" who={id === 'claude-code' || id === 'shield' ? 'On each machine' : 'Where your agents or gateway run'}>
+          <p id="wt-pick2">Choose your agent to see its steps:</p>
+          {picker('wt-pick2')}
           <p>{r.connect.text}{id === 'shield' ? <> <Link href="/shield">Get Shield</Link>.</> : null}</p>
           {r.connect.code?.map((c) => <Code key={c} text={c} />)}
         </Step>

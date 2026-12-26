@@ -3,11 +3,11 @@
 .wt__pick { display: grid; gap: 14px; padding: clamp(18px, 2.4vw, 28px); border-radius: 18px; border: 1px solid var(--line); background: color-mix(in srgb, var(--bg) 82%, transparent); }
 .wt__pick > p { margin: 0; }
 .wt__pick > p:first-child { color: var(--ink-strong); font-size: 1.1rem; }
-.wt__pick > div { display: flex; flex-wrap: wrap; gap: 8px; }
-.wt__pick button { font: 500 0.92rem/1 var(--font); padding: 11px 16px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--ink-2); cursor: pointer; transition: color 0.2s var(--ease), border-color 0.2s var(--ease), background 0.2s var(--ease); }
-.wt__pick button:hover { color: var(--ink-strong); }
-.wt__pick button.is-on { color: var(--ink-strong); border-color: var(--accent-line); background: var(--accent-soft); }
-.wt__pick button:focus-visible, .wt__code button:focus-visible, .wt__code pre:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wt__routes { display: flex; flex-wrap: wrap; gap: 8px; }
+.wt__routes button { font: 500 0.92rem/1 var(--font); padding: 11px 16px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--ink-2); cursor: pointer; transition: color 0.2s var(--ease), border-color 0.2s var(--ease), background 0.2s var(--ease); }
+.wt__routes button:hover { color: var(--ink-strong); }
+.wt__routes button.is-on { color: var(--ink-strong); border-color: var(--accent-line); background: var(--accent-soft); }
+.wt__routes button:focus-visible, .wt__code button:focus-visible, .wt__code pre:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .wt__covers { color: var(--ink-2); line-height: 1.55; }
 .wt b { color: var(--ink-strong); font-weight: 500; }
 
