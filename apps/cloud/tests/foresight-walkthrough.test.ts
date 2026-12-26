@@ -7,10 +7,11 @@ import { READY, ROUTES, RUN } from '@/components/foresight/walkthrough-data';
 const read = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 
 describe('Foresight-L setup walkthrough', () => {
-  it('covers every connect route the console offers, except the bare curl test', () => {
+  it('covers every connect route the console offers, and leads with any agent', () => {
     const console_ = [...read('components/foresight-console/Onboarding.tsx').matchAll(/^ {6}id: '([^']+)'/gm)].map((m) => m[1]);
     expect(console_.length).toBeGreaterThan(3);
-    expect(ROUTES.map((r) => r.id).sort()).toEqual(console_.filter((x) => x !== 'curl').sort());
+    expect(ROUTES.map((r) => r.id).sort()).toEqual(console_.sort());
+    expect(ROUTES[0].label).toContain('Any agent');
   });
   it('quotes the same readiness bar as the Shadow report', () => {
     const shadow = read('components/foresight-console/Shadow.tsx');

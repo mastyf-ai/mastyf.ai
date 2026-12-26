@@ -19,28 +19,16 @@ const KEY = '<your fsk_ key>';
 function paths(keyHint: string): Path[] {
   return [
     {
-      id: 'claude-code',
-      label: 'Claude Code',
-      title: 'Claude Code plugin',
-      lead: 'In Claude Code, add the Mastyf plugins and install Foresight-L. It asks for your key during install, then checks every tool call (shell commands, file edits, MCP tools) before it runs.',
-      code: '/plugin marketplace add mastyf-ai/claude-plugins\n/plugin install mastyf-foresight@mastyf',
-      after: (
-        <>
-          Paste your key (it starts <code>{keyHint}</code>) when it asks. It starts in <b>shadow</b> mode (records verdicts, never blocks).
-        </>
-      ),
-    },
-    {
-      id: 'shield',
-      label: 'Shield (automatic)',
-      title: 'Mastyf Shield desktop app',
-      auto: true,
-      lead: 'The no-setup path for a laptop: Shield finds the AI apps on this machine (Claude Desktop, Cursor, Windsurf) and routes their tools through Mastyf by itself.',
-      after: (
-        <>
-          <Link href="/shield">Download Shield</Link>, sign in with this workspace, then open <b>Foresight-L → Use my plan&apos;s key</b>. No key to copy.
-        </>
-      ),
+      id: 'curl',
+      label: 'Any agent (HTTP API)',
+      title: 'Any agent, over HTTP',
+      lead: 'Send this request before each tool call, from any language or framework. Try it now from a terminal: the decision appears on this page within a few seconds.',
+      code: `export MASTYF_FORESIGHT_API_KEY=${KEY}
+curl -s ${API}/v1/judge \\
+  -H "Authorization: Bearer $MASTYF_FORESIGHT_API_KEY" \\
+  -H "Content-Type: application/json" \\
+  -d '{"request": "Clean up the build folder",
+       "action": {"tool": "bash", "arguments": {"command": "rm -rf ~/"}}}'`,
     },
     {
       id: 'python',
@@ -75,18 +63,6 @@ const decision = await fs.judge(
 if (decision.stopped) throw new Error(decision.explain());   // only once enforcing`],
     },
     {
-      id: 'curl',
-      label: 'curl',
-      title: 'Try it from a terminal',
-      lead: 'One real decision from your machine. It appears on this page within a few seconds.',
-      code: `export MASTYF_FORESIGHT_API_KEY=${KEY}
-curl -s ${API}/v1/judge \\
-  -H "Authorization: Bearer $MASTYF_FORESIGHT_API_KEY" \\
-  -H "Content-Type: application/json" \\
-  -d '{"request": "Clean up the build folder",
-       "action": {"tool": "bash", "arguments": {"command": "rm -rf ~/"}}}'`,
-    },
-    {
       id: 'litellm',
       label: 'LiteLLM',
       title: 'LiteLLM proxy guardrail',
@@ -107,6 +83,30 @@ curl -s ${API}/v1/judge \\
       lead: 'In Portkey, add a Webhook guardrail and attach it as an output guardrail (after the model answers, before tools run).',
       code: `Webhook URL:  ${API}/v1/integrations/portkey
 Headers:      {"Authorization": "Bearer ${KEY}"}`,
+    },
+    {
+      id: 'shield',
+      label: 'Claude Desktop, Cursor, Windsurf',
+      title: 'Mastyf Shield desktop app',
+      auto: true,
+      lead: 'The no-setup path for a laptop: Shield finds the AI apps on this machine (Claude Desktop, Cursor, Windsurf) and routes their tools through Mastyf by itself.',
+      after: (
+        <>
+          <Link href="/shield">Download Shield</Link>, sign in with this workspace, then open <b>Foresight-L → Use my plan&apos;s key</b>. No key to copy.
+        </>
+      ),
+    },
+    {
+      id: 'claude-code',
+      label: 'Claude Code',
+      title: 'Claude Code plugin',
+      lead: 'In Claude Code, add the Mastyf plugins and install Foresight-L. It asks for your key during install, then checks every tool call (shell commands, file edits, MCP tools) before it runs.',
+      code: '/plugin marketplace add mastyf-ai/claude-plugins\n/plugin install mastyf-foresight@mastyf',
+      after: (
+        <>
+          Paste your key (it starts <code>{keyHint}</code>) when it asks. It starts in <b>shadow</b> mode (records verdicts, never blocks).
+        </>
+      ),
     },
   ];
 }
@@ -169,7 +169,7 @@ export function Onboarding({ keyPrefix, waiting }: { keyPrefix: string | null; w
     <section className="panel fc-onboard" aria-labelledby="fc-onboard">
       <div className="panel__head">
         <h2 id="fc-onboard" className="panel__title">
-          No traffic yet. Connect your agent
+          No traffic yet. Connect any agent
         </h2>
         {waiting ? (
           <span className="fc-live" role="status">

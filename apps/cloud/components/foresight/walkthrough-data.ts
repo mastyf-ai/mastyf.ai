@@ -5,7 +5,7 @@
 const API = 'https://api.mastyf.ai';
 
 export type Route = {
-  id: 'claude-code' | 'shield' | 'python' | 'js' | 'litellm' | 'portkey';
+  id: 'curl' | 'python' | 'js' | 'litellm' | 'portkey' | 'shield' | 'claude-code';
   label: string;
   /** What this route puts Foresight-L in front of. */
   covers: string;
@@ -28,31 +28,35 @@ const FIRST_CURL = `curl -s ${API}/v1/judge \\
 
 export const ROUTES: Route[] = [
   {
-    id: 'claude-code',
-    label: 'Claude Code',
-    covers: 'Every tool call Claude Code makes on that machine: shell commands, file edits and MCP tools.',
+    id: 'curl',
+    label: 'Any agent (HTTP API)',
+    covers: 'Any agent, in any language or framework. It checks every tool call you send, so put it in the one place your agent runs tools.',
     connect: {
-      text: 'Run these two commands inside Claude Code and paste your key when it asks. Each developer does this once; the plugin starts in shadow mode.',
-      code: ['/plugin marketplace add mastyf-ai/claude-plugins\n/plugin install mastyf-foresight@mastyf'],
+      text: 'Just before a tool runs, send what the user asked, what earlier tools returned, and the call the agent wants to make. Run the tool only if “enforce” in the answer is “allow”; in shadow mode it always is.',
+      code: [
+        'export MASTYF_FORESIGHT_API_KEY=<your fsk_ key>',
+        `POST ${API}/v1/judge
+Authorization: Bearer <your fsk_ key>
+Content-Type: application/json
+
+{
+  "request": "<what the user asked>",
+  "session_id": "<one id per agent run>",
+  "history": [
+    { "tool": "<earlier tool>", "arguments": {}, "observation": "<what it returned>" }
+  ],
+  "action": { "tool": "<tool about to run>", "arguments": {} }
+}`,
+      ],
     },
-    first: { text: 'Start a new Claude Code session and give it any small task, such as “run the tests”.' },
-    enforce: { text: 'Also set the plugin’s Mode option to enforce on each machine. With only one of the two switched, nothing is stopped.' },
-    held: 'Claude Code asks the developer to approve or refuse the call. A blocked call is denied, and Claude is told why.',
-    outage: 'The call goes ahead. Set the plugin’s on_error option to block if you would rather stop it.',
-  },
-  {
-    id: 'shield',
-    label: 'Shield desktop app',
-    covers: 'MCP tools used by the AI apps Shield finds on the machine: Claude Desktop, Cursor and Windsurf. Not an app’s built-in tools.',
-    connect: { text: 'Install Mastyf Shield, sign in with the same workspace, then open Foresight-L and choose “Use my plan’s key”. There is no key to copy. Shield needs a paid plan.' },
-    first: { text: 'Restart the AI app, then ask it something that uses one of its MCP tools.' },
-    enforce: { text: 'Also switch Foresight-L to enforce inside Shield on each machine. With only one of the two switched, nothing is stopped.' },
-    held: 'The call is stopped and the agent is told why.',
-    outage: 'The call goes ahead on Shield’s own rules, which always run first.',
+    first: { text: 'Run your agent on a small task, or send one call from the same machine:', code: FIRST_CURL },
+    enforce: { text: 'Nothing to change in your code: “enforce” in the answer starts coming back as “review” or “block” for calls that should not run.' },
+    held: '“enforce” is “review”. Send it to your own approval step, such as a Slack message or a ticket. Your code decides what happens next.',
+    outage: 'Your code decides. Set a timeout, and choose whether a call with no answer runs or stops.',
   },
   {
     id: 'python',
-    label: 'Python',
+    label: 'Python agent',
     covers: 'Every tool call that goes through the function you wrap. Put it in the one place your agent runs tools.',
     connect: {
       text: 'Install the client where your agent runs, then ask Foresight-L just before each tool runs. Send the user’s request and what earlier tools returned: that is how it spots an instruction planted in a page or an email.',
@@ -82,7 +86,7 @@ def run_tool(name, args, user_request, history, session_id):
   },
   {
     id: 'js',
-    label: 'JavaScript',
+    label: 'JavaScript agent',
     covers: 'Every tool call that goes through the function you wrap. Put it in the one place your agent runs tools.',
     connect: {
       text: 'Install the client where your agent runs, then ask Foresight-L just before each tool runs. Send the user’s request and what earlier tools returned: that is how it spots an instruction planted in a page or an email.',
@@ -110,7 +114,7 @@ async function runTool(name, args, { request, history, sessionId }) {
   },
   {
     id: 'litellm',
-    label: 'LiteLLM',
+    label: 'LiteLLM gateway',
     covers: 'Tool calls proposed by any model behind your LiteLLM proxy. Your agents’ code does not change.',
     connect: {
       text: 'Set the key where the proxy runs, add this to its config, and restart the proxy.',
@@ -132,7 +136,7 @@ async function runTool(name, args, { request, history, sessionId }) {
   },
   {
     id: 'portkey',
-    label: 'Portkey',
+    label: 'Portkey gateway',
     covers: 'Tool calls proposed by any model behind your Portkey gateway. Your agents’ code does not change.',
     connect: {
       text: 'In Portkey, add a Webhook guardrail with these values. Attach it as an output guardrail, so it runs after the model answers and before any tool does.',
@@ -142,6 +146,29 @@ async function runTool(name, args, { request, history, sessionId }) {
     enforce: { text: 'Check that the Portkey guardrail is set to deny on failure, or Portkey will only log the result. Try it on one test agent first.' },
     held: 'The gateway returns a guardrail result instead of the tool call. Handle it in your agent the way you handle your other guardrails.',
     outage: 'Portkey’s own guardrail failure settings decide. Check them before you enforce.',
+  },
+  {
+    id: 'shield',
+    label: 'Claude Desktop, Cursor, Windsurf',
+    covers: 'MCP tools used by the AI apps Shield finds on the machine: Claude Desktop, Cursor and Windsurf. Not an app’s built-in tools.',
+    connect: { text: 'Install Mastyf Shield, sign in with the same workspace, then open Foresight-L and choose “Use my plan’s key”. There is no key to copy. Shield needs a paid plan.' },
+    first: { text: 'Restart the AI app, then ask it something that uses one of its MCP tools.' },
+    enforce: { text: 'Also switch Foresight-L to enforce inside Shield on each machine. With only one of the two switched, nothing is stopped.' },
+    held: 'The call is stopped and the agent is told why.',
+    outage: 'The call goes ahead on Shield’s own rules, which always run first.',
+  },
+  {
+    id: 'claude-code',
+    label: 'Claude Code',
+    covers: 'Every tool call Claude Code makes on that machine: shell commands, file edits and MCP tools.',
+    connect: {
+      text: 'Run these two commands inside Claude Code and paste your key when it asks. Each developer does this once; the plugin starts in shadow mode.',
+      code: ['/plugin marketplace add mastyf-ai/claude-plugins\n/plugin install mastyf-foresight@mastyf'],
+    },
+    first: { text: 'Start a new Claude Code session and give it any small task, such as “run the tests”.' },
+    enforce: { text: 'Also set the plugin’s Mode option to enforce on each machine. With only one of the two switched, nothing is stopped.' },
+    held: 'Claude Code asks the developer to approve or refuse the call. A blocked call is denied, and Claude is told why.',
+    outage: 'The call goes ahead. Set the plugin’s on_error option to block if you would rather stop it.',
   },
 ];
 
