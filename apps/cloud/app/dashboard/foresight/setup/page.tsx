@@ -114,6 +114,9 @@ export default async function ForesightSetupPage() {
                 <h2 id="fs-use" className="panel__title">
                   Switch it on
                 </h2>
+                <Link href="/foresight#walkthrough" className="panel__meta">
+                  Full walkthrough →
+                </Link>
               </div>
               <ul className="fs-steps">
                 <li>

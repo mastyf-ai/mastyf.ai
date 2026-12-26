@@ -13,6 +13,7 @@ import { GetForesight } from '@/components/foresight/GetForesight';
 import { ApiPlans } from '@/components/foresight/ApiPlans';
 import { CurrentResults } from '@/components/foresight/CurrentResults';
 import { TryFree } from '@/components/foresight/TryFree';
+import { Walkthrough } from '@/components/foresight/Walkthrough';
 import { MEASURED } from '@/lib/measured';
 import './foresight.css';
 
@@ -122,6 +123,7 @@ export default async function ForesightPage() {
             </p>
             <div className="s-hero__actions">
               <a href="#free" className="sbtn sbtn--primary" data-track="fs_tryfree">Try it free <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" /></a>
+              <a href="#walkthrough" className="sbtn sbtn--ghost" data-track="fs_walkthrough">See how to set it up</a>
               <a href="/pilot" className="sbtn sbtn--ghost" data-track="fs_pilot">Free 2-week pilot</a>
               <a href="#api" className="sbtn sbtn--ghost" data-track="fs_api">Get the API</a>
               <a href="/try" className="sbtn sbtn--ghost" data-track="fs_try">Try Guard in your browser</a>
@@ -172,6 +174,20 @@ export default async function ForesightPage() {
             <ol className="s-steps fs-steps4">
               {STEPS.map((s, i) => <li key={s.t} className="s-rise"><span className="s-steps__n">{String(i + 1).padStart(2, '0')}</span><h3>{s.t}</h3><p>{s.d}</p></li>)}
             </ol>
+          </div>
+        </section>
+
+        <section className="s-section s-section--line s-amb" id="walkthrough" aria-labelledby="fs-walkthrough">
+          <div className="s-wrap">
+            <header className="s-head s-rise">
+              <p className="kicker">Setup walkthrough</p>
+              <h2 id="fs-walkthrough">Set it up on your own agents, start to finish.</h2>
+              <p>
+                From a new key to blocking harmful calls. Nothing is blocked until step 6, so you can connect it to real agents
+                and see how it does first.
+              </p>
+            </header>
+            <Walkthrough signedIn={!!session} />
           </div>
         </section>
 
