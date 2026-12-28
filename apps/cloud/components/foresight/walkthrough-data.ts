@@ -5,7 +5,7 @@
 const API = 'https://api.mastyf.ai';
 
 export type Route = {
-  id: 'curl' | 'python' | 'js' | 'litellm' | 'portkey' | 'shield' | 'claude-code';
+  id: 'curl' | 'connect' | 'python' | 'js' | 'litellm' | 'portkey' | 'shield' | 'claude-code';
   label: string;
   /** What this route puts Foresight-L in front of. */
   covers: string;
@@ -53,6 +53,20 @@ Content-Type: application/json
     enforce: { text: 'Nothing to change in your code: “enforce” in the answer starts coming back as “review” or “block” for calls that should not run.' },
     held: '“enforce” is “review”. Send it to your own approval step, such as a Slack message or a ticket. Your code decides what happens next.',
     outage: 'Your code decides. Set a timeout, and choose whether a call with no answer runs or stops.',
+  },
+  {
+    id: 'connect',
+    label: 'Codex, Antigravity, Cursor and more',
+    covers:
+      'Calls to the local MCP servers of Codex, Antigravity, Claude Desktop, Cursor, Windsurf, VS Code and Cline, and of custom agents that keep theirs in a JSON or TOML file. Not an agent’s built-in tools, servers reached by URL, or servers set up for a single project.',
+    connect: {
+      text: 'With Node.js 20 or newer, run this on the machine where the agents run, and paste your key when it asks. It finds the agents, puts Foresight-L in front of their MCP servers, and starts in shadow mode. Free on every plan. For a custom agent, use the second command.',
+      code: ['npx @mastyf_ai/connect', 'npx @mastyf_ai/connect --config path/to/your-agent/mcp.json'],
+    },
+    first: { text: 'Restart the agent, then ask it something that uses one of its MCP tools.' },
+    enforce: { text: 'Also run this on each machine. With only one of the two switched, nothing is stopped.', code: 'npx @mastyf_ai/connect mode enforce' },
+    held: 'The call does not run, and the agent is told why.',
+    outage: 'It retries for up to 12 seconds, then the call goes ahead. To stop such calls in enforce mode, run npx @mastyf_ai/connect mode enforce --on-error block.',
   },
   {
     id: 'python',
@@ -149,7 +163,7 @@ async function runTool(name, args, { request, history, sessionId }) {
   },
   {
     id: 'shield',
-    label: 'Claude Desktop, Cursor, Windsurf',
+    label: 'Mastyf Shield app',
     covers: 'MCP tools used by the AI apps Shield finds on the machine: Claude Desktop, Cursor and Windsurf. Not an app’s built-in tools.',
     connect: { text: 'Install Mastyf Shield, sign in with the same workspace, then open Foresight-L and choose “Use my plan’s key”. There is no key to copy. Shield needs a paid plan.' },
     first: { text: 'Restart the AI app, then ask it something that uses one of its MCP tools.' },

@@ -31,6 +31,19 @@ curl -s ${API}/v1/judge \\
        "action": {"tool": "bash", "arguments": {"command": "rm -rf ~/"}}}'`,
     },
     {
+      id: 'connect',
+      label: 'Codex, Antigravity, Cursor and more',
+      title: 'The agents on this machine, in one command',
+      auto: true,
+      lead: 'Run this where your agents run (Node.js 20 or newer). It finds Codex, Antigravity, Claude Desktop, Cursor, Windsurf, VS Code and Cline, and puts Foresight-L in front of their local MCP servers. For a custom agent, use the second command.',
+      code: ['npx @mastyf_ai/connect', 'npx @mastyf_ai/connect --config path/to/your-agent/mcp.json'],
+      after: (
+        <>
+          Paste your key (it starts <code>{keyHint}</code>) when it asks, then restart your agents. An agent&apos;s built-in tools and servers reached by URL are not covered.
+        </>
+      ),
+    },
+    {
       id: 'python',
       label: 'Python',
       title: 'Your own agent, in Python',
@@ -86,7 +99,7 @@ Headers:      {"Authorization": "Bearer ${KEY}"}`,
     },
     {
       id: 'shield',
-      label: 'Claude Desktop, Cursor, Windsurf',
+      label: 'Mastyf Shield app',
       title: 'Mastyf Shield desktop app',
       auto: true,
       lead: 'The no-setup path for a laptop: Shield finds the AI apps on this machine (Claude Desktop, Cursor, Windsurf) and routes their tools through Mastyf by itself.',

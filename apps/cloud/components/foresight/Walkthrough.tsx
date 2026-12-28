@@ -78,7 +78,7 @@ export function Walkthrough({ signedIn }: { signedIn: boolean }) {
           <p>The key starts with <code>fsk_</code>. Keep it in your secret manager, and never in browser code or a repository.</p>
         </Step>
 
-        <Step n={2} title="Connect any agent" who={id === 'claude-code' || id === 'shield' ? 'On each machine' : 'Where your agents or gateway run'}>
+        <Step n={2} title="Connect any agent" who={id === 'claude-code' || id === 'shield' || id === 'connect' ? 'On each machine' : 'Where your agents or gateway run'}>
           <p id="wt-pick2">Choose your agent to see its steps:</p>
           {picker('wt-pick2')}
           <p>{r.connect.text}{id === 'shield' ? <> <Link href="/shield">Get Shield</Link>.</> : null}</p>
@@ -124,6 +124,7 @@ export function Walkthrough({ signedIn }: { signedIn: boolean }) {
         <Step n={6} title="Switch on enforcement" who="Workspace admin, on a paid plan">
           <p>In the <Link href={to('/dashboard/foresight/shadow')}>Shadow report</Link>, choose <b>Switch to enforce</b>. This applies to the whole workspace, and you can switch back at any time.</p>
           <p>{r.enforce.text}</p>
+          {r.enforce.code ? <Code text={r.enforce.code} /> : null}
           <p><b>When a call is held:</b> {r.held}</p>
         </Step>
 
@@ -132,7 +133,7 @@ export function Walkthrough({ signedIn }: { signedIn: boolean }) {
             <div><dt>If Foresight-L can’t be reached</dt><dd>{r.outage}</dd></div>
             <div><dt>Usage</dt><dd>Setup &amp; key shows this month’s decisions and warns you at 80%. Once they run out, Foresight-L stops judging calls until the 1st (UTC) or a bigger <a href="#api">plan</a>.</dd></div>
             <div><dt>Audit</dt><dd>Every decision has a signed receipt. The <Link href={to('/dashboard/foresight/receipts')}>Receipts</Link> tab checks them in your browser. Save a checkpoint somewhere Mastyf cannot write, such as your SIEM.</dd></div>
-            <div><dt>Leaked key</dt><dd>Choose <b>Replace key</b> on Setup &amp; key. The old key stops working everywhere, so repeat step 2 with the new one straight away.</dd></div>
+            <div><dt>Leaked key</dt><dd>Choose <b>Replace key</b> on Setup &amp; key. The old key stops working everywhere, so repeat step 2 with the new one straight away.{id === 'connect' ? <> First run <code>npx @mastyf_ai/connect disconnect</code>, which clears the old key.</> : null}</dd></div>
           </dl>
         </Step>
       </ol>

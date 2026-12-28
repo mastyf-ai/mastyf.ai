@@ -24,6 +24,13 @@ describe('Foresight-L setup walkthrough', () => {
     expect(all).not.toMatch(/fsk_[A-Za-z0-9]{6,}/);
     expect(all).not.toMatch(/mastyf-ai (foresight|connect)/);
   });
+  it('only shows commands the connect package has', () => {
+    const program = read('../../packages/connect/src/bin.ts');
+    const used = [...JSON.stringify(ROUTES).matchAll(/npx @mastyf_ai\/connect ?([a-z]*)((?: ?--[a-z-]+)*)/g)];
+    expect(used.length).toBeGreaterThan(2);
+    for (const [, command] of used) if (command) expect(program).toContain(`command === '${command}'`);
+    for (const option of ['config', 'on-error']) expect(program).toContain(option);
+  });
   it('shows the recorded run as it was: shadow mode, so nothing stopped', () => {
     const rs = RUN.map(([session_id, tool, verdict], i) => ({ body: { kind: 'decision', seq: i + 1, session_id, tool, verdict, enforce: 'allow' } })) as unknown as Receipt[];
     const m = decisionMap(rs);

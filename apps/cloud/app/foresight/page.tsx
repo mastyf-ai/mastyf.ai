@@ -183,8 +183,8 @@ export default async function ForesightPage() {
               <p className="kicker">Setup walkthrough</p>
               <h2 id="fs-walkthrough">Connect any AI agent, start to finish.</h2>
               <p>
-                Agents you build yourself in any language or framework, agents behind LiteLLM or Portkey, Claude Desktop, Cursor,
-                Windsurf and Claude Code. Pick yours and the steps follow. Nothing is blocked until step 6, so you can connect it to real agents
+                Agents you build yourself in any language or framework, agents behind LiteLLM or Portkey, Codex, Antigravity,
+                Claude Desktop, Cursor, Windsurf and Claude Code. Pick yours and the steps follow. Nothing is blocked until step 6, so you can connect it to real agents
                 and see how it does first.
               </p>
             </header>
