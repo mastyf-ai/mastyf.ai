@@ -38,13 +38,15 @@ async function askKey(): Promise<string> {
   return key.trim();
 }
 
+class KeyRefused extends Error {}
+
 type Usage = { plan?: string; used?: number; quota?: number };
 
 async function usage(s: Pick<Settings, 'key' | 'url'>): Promise<Usage> {
   const res = await fetch(`${apiUrl(s.url)}/v1/usage`, { headers: { authorization: `Bearer ${s.key}` }, signal: AbortSignal.timeout(15_000) }).catch(() => {
     throw new Error('Foresight-L could not be reached. Check your connection and try again.');
   });
-  if (res.status === 401 || res.status === 403) throw new Error('Foresight-L did not accept that key. Copy it again from the Setup & key page.');
+  if (res.status === 401 || res.status === 403) throw new (res.status === 401 ? KeyRefused : Error)('Foresight-L did not accept that key. Copy it again from the Setup & key page.');
   if (!res.ok) throw new Error(`Foresight-L answered ${res.status}. Try again in a minute.`);
   return (await res.json()) as Usage;
 }
@@ -91,10 +93,25 @@ async function main(argv: string[]): Promise<number> {
     const dryRun = Boolean(v['dry-run']);
     if (!dryRun) {
       const url = process.env.MASTYF_FORESIGHT_URL?.trim() || saved?.url;
-      const key = process.env.MASTYF_FORESIGHT_API_KEY?.trim() || saved?.key || (await askKey());
+      const given = process.env.MASTYF_FORESIGHT_API_KEY?.trim();
+      let key = given || saved?.key || (await askKey());
       if (!key.startsWith('fsk_')) throw new Error('a Foresight-L key starts with fsk_');
-      await usage({ key, url }); // before anything on the machine changes
+      // Checked before anything on the machine changes.
+      const replaced = await usage({ key, url }).then(
+        () => false,
+        (err) => {
+          if (err instanceof KeyRefused && !given && saved) return true;
+          throw err;
+        },
+      );
+      if (replaced) {
+        say('The key saved on this machine is no longer accepted. It was probably replaced on the Setup & key page.');
+        key = await askKey();
+        if (!key.startsWith('fsk_')) throw new Error('a Foresight-L key starts with fsk_');
+        await usage({ key, url });
+      }
       saveSettings(home, { mode: 'shadow', onError: 'allow', ...saved, key, url });
+      if (saved && saved.key !== key) say('The new key is saved. Agents already connected use it from their next call.');
     }
     const only = v.only?.split(',').map((s) => s.trim()).filter(Boolean);
     const r = connect({ home, program: __filename, customConfigs: v.config, only, dryRun });
@@ -117,7 +134,10 @@ async function main(argv: string[]): Promise<number> {
     if (!saved || !agents.length) return say('Not connected. Run: npx @mastyf_ai/connect'), 0;
     for (const a of agents) say(`  Connected  ${printable(a.name)}: ${Object.keys(a.originals).map(printable).join(', ')}`);
     say(`  Mode: ${saved.mode}${saved.mode === 'enforce' ? ` (calls it cannot check: ${saved.onError})` : ''}`);
-    const u = await usage(saved);
+    const u = await usage(saved).catch((err) => {
+      if (err instanceof KeyRefused) throw new Error('the saved key is no longer accepted. Run "npx @mastyf_ai/connect" to enter the new one');
+      throw err;
+    });
     if (u.used !== undefined) say(`  Decisions this month: ${u.used}${u.quota ? ` of ${u.quota}` : ''}`);
     return 0;
   }

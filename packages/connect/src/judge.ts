@@ -72,6 +72,7 @@ export async function judge(action: Step, history: Step[], sessionId: string, s:
         if (histories.length) continue;
         break;
       }
+      if (res.status === 401) problem += '. Run "npx @mastyf_ai/connect" to enter a new key';
       const passing = [502, 503, 504].includes(res.status) || (res.status === 429 && !/quota/i.test(detail));
       if (!passing || Date.now() + wait >= deadline) break;
       await sleep(wait); // rate limited or restarting: wait rather than let the call go unchecked
