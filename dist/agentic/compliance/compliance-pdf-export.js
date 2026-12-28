@@ -2,7 +2,7 @@
  * Export compliance evidence bundle as a simple PDF (text layout via minimal PDF writer).
  */
 import { mkdirSync, writeFileSync, existsSync } from 'fs';
-import { join } from 'path';
+import { dirname, join } from 'path';
 import { homedir } from 'os';
 function escapePdfText(text) {
     return text.replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)');
@@ -146,7 +146,7 @@ export async function writeComplianceEvidencePdf(bundle) {
 /** Shared minimal PDF writer for compliance + insurance reports (C4). */
 export function writePdfFromLines(lines, outputPath) {
     const pdf = buildMinimalPdf(lines);
-    const dir = outputPath.includes('/') ? outputPath.replace(/\/[^/]+$/, '') : '.';
+    const dir = dirname(outputPath);
     if (dir && dir !== '.' && !existsSync(dir))
         mkdirSync(dir, { recursive: true });
     writeFileSync(outputPath, pdf);

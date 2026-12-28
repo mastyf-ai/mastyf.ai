@@ -4,6 +4,18 @@ import { tmpdir } from 'os';
 
 const vitestHome = mkdtempSync(join(tmpdir(), 'mastyf-ai-vitest-home-'));
 
+/**
+ * Keep tests out of the developer's real home folder and out of the repository. Much of the
+ * code calls os.homedir(), which reads HOME on Linux and macOS but USERPROFILE on Windows, so
+ * both are pointed at a temporary folder. Child processes that tests start inherit this.
+ * A test that needs its own home still sets these itself.
+ */
+process.env.HOME = vitestHome;
+process.env.USERPROFILE = vitestHome;
+if (process.env.MASTYF_AI_DATA_DIR === undefined) {
+  process.env.MASTYF_AI_DATA_DIR = join(vitestHome, 'data');
+}
+
 if (!process.env.MASTYF_AI_DB_PATH) {
   const dir = mkdtempSync(join(tmpdir(), 'mastyf-ai-vitest-'));
   process.env.MASTYF_AI_DB_PATH = join(dir, 'history.db');

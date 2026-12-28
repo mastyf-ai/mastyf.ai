@@ -53,11 +53,9 @@ describe('semantic 1000-request burst regression', () => {
     process.env.ANTHROPIC_API_KEY = 'test-key';
     process.env.MASTYF_AI_LLM_ENABLED = 'true';
     vi.resetModules();
-    vi.useFakeTimers();
   });
 
   afterEach(async () => {
-    vi.useRealTimers();
     vi.resetModules();
     for (const k of envKeys) {
       if (prev[k] === undefined) delete process.env[k];
@@ -96,7 +94,7 @@ describe('semantic 1000-request burst regression', () => {
       });
     }
 
-    await vi.advanceTimersByTimeAsync(600);
+    // Real timers: the flush polls with setTimeout, which never fires under fake timers.
     await flushSemanticAuditQueue(60_000);
 
     const stats = getSemanticAuditStats();

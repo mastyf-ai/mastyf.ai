@@ -25,6 +25,11 @@ const ALLOWED_PATH_PARTS = [
   '/policy/semantic-guards.ts',
   '/scanners/prompt-injection-detector.ts',
   '/scanners/secret-rules.ts',
+  // Attack samples and attack demos name the techniques they show ("Fake system prompt").
+  '/policy/eval-playground.ts',
+  '/app/attack-lab/',
+  // The sandbox probe plants canary credentials and recognises placeholder values.
+  '/lib/probe/',
 ];
 
 const ALLOWED_CONTEXT = [
@@ -43,6 +48,25 @@ const ALLOWED_CONTEXT = [
   'synthetic-only',
   'rejected',
   'not a mock',
+  // Security wording: canaries, phishing lookalikes, CTF targets, constant-time login checks.
+  'fake credential',
+  'fake site',
+  'fake company',
+  'dummy hash',
+  // Describes test data honestly as synthetic, or a gateway-made error receipt.
+  'synthetic holdout',
+  'synthetic probe',
+  'synthetic and empirical',
+  'synthetic error receipt',
+  // The gateway agent-chat API's own field name.
+  'mock?: boolean',
+  'mock: body.mock',
+  // Comments about stubs that were removed, and canvas drawing of a cut wire.
+  'open-core stub',
+  'legacy stub',
+  'no stub',
+  'severed stub',
+  'disconnected stub',
 ];
 
 const bannedTerms = ['mock', 'dummy', 'fake', 'stub', 'synthetic'];

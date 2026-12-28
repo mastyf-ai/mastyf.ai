@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { ensureThreatLabLlmReady } from '../../src/ai/threat-lab.js';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { ensureThreatLabLlmReady, resetThreatLabHealthCacheForTests } from '../../src/ai/threat-lab.js';
 import type { LlmAssistant } from '../../src/ai/llm-assistant.js';
 
 function fakeAssistant(input: {
@@ -20,6 +20,19 @@ function fakeAssistant(input: {
 }
 
 describe('ensureThreatLabLlmReady', () => {
+  const savedAttempts = process.env.MASTYF_AI_THREAT_LAB_HEALTH_ATTEMPTS;
+
+  beforeEach(() => {
+    resetThreatLabHealthCacheForTests();
+    // The default is one attempt; these tests check the retry, so allow two.
+    process.env.MASTYF_AI_THREAT_LAB_HEALTH_ATTEMPTS = '2';
+  });
+
+  afterEach(() => {
+    if (savedAttempts === undefined) delete process.env.MASTYF_AI_THREAT_LAB_HEALTH_ATTEMPTS;
+    else process.env.MASTYF_AI_THREAT_LAB_HEALTH_ATTEMPTS = savedAttempts;
+  });
+
   it('succeeds when health turns green after retry', async () => {
     const llm = fakeAssistant({
       available: true,

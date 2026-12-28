@@ -14,6 +14,15 @@ export default defineConfig({
       'tests/e2e-ui/**',
       'adversarial-harness/**',
       'apps/cloud/**',
+      // These packages have their own vitest config and test script, run by `turbo run test`
+      // (part of `pnpm test`). Running them here too would use the wrong config.
+      'packages/check/**',
+      'packages/cli/**',
+      'packages/core/**',
+      'packages/github-action/**',
+      'packages/guard/**',
+      'packages/server/**',
+      'packages/vscode-extension/**',
     ],
     reporters: ['default', 'json', 'junit'],
     outputFile: {

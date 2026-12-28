@@ -2,14 +2,20 @@ import { describe, it, expect } from 'vitest';
 import type { ChildProcess } from 'node:child_process';
 import { spawnUpstream } from '../../src/utils/spawn-upstream.js';
 
-function finish(child: ChildProcess): Promise<{ code: number | null; stdout: string; error?: NodeJS.ErrnoException }> {
+function finish(
+  child: ChildProcess,
+): Promise<{ code: number | null; stdout: string; stderr: string; error?: NodeJS.ErrnoException }> {
   return new Promise((resolve) => {
     let stdout = '';
+    let stderr = '';
     child.stdout?.on('data', (chunk) => {
       stdout += String(chunk);
     });
-    child.on('error', (error) => resolve({ code: null, stdout, error }));
-    child.on('close', (code) => resolve({ code, stdout }));
+    child.stderr?.on('data', (chunk) => {
+      stderr += String(chunk);
+    });
+    child.on('error', (error) => resolve({ code: null, stdout, stderr, error }));
+    child.on('close', (code) => resolve({ code, stdout, stderr }));
   });
 }
 
@@ -38,9 +44,11 @@ describe('spawnUpstream', () => {
     const child = spawnUpstream(
       'npx',
       ['--no-install', '--yes', 'node', '-e', 'process.stdout.write(JSON.stringify(process.argv.slice(1)))', ...tricky],
-      { stdio: ['ignore', 'pipe', 'ignore'] },
+      { stdio: ['ignore', 'pipe', 'pipe'] },
     );
     const result = await finish(child);
+    // This has failed once in a full Windows run with empty output; say why if it happens again.
+    expect(result.stdout, `npx exited ${result.code}; stderr: ${result.stderr.slice(0, 500)}`).not.toBe('');
     expect(result.stdout).not.toContain('injected\r');
     expect(JSON.parse(result.stdout)).toEqual(tricky);
   }, 60_000);

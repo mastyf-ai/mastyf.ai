@@ -8,3 +8,7 @@ node_modules/** linguist-vendored
 # even when checked out on Windows (which defaults to CRLF)
 *.sh text eol=lf
 *.bash text eol=lf
+
+# Vendored Envoy/CNCF protos are pinned byte-for-byte (see proto/ext-proc/PROVENANCE.json):
+# no line-ending conversion, so their SHA-256 matches on every platform.
+proto/ext-proc/** -text

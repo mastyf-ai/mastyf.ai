@@ -176,7 +176,7 @@ export class GcpProcurementClient {
     }
 
     if (process.env.NODE_ENV === 'test') {
-      return 'mock-test-gcp-token';
+      return 'mock-test-gcp-token'; // test-only: NODE_ENV=test, never a real token
     }
 
     throw new Error(

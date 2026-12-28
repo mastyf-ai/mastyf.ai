@@ -1,4 +1,4 @@
-# Threat Model — scenarios/real-life/proxy-filesystem-config.json
+# Threat Model — scenarios/real-life/proxy-filesystem-config.template.json
 
 Generated: FIXED
 

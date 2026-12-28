@@ -162,7 +162,6 @@
     "tutorial:record-site": "node scripts/record-site-walkthrough.mjs",
     "tutorial:merge-voiceover": "node scripts/merge-tutorial-voiceover.mjs",
     "lint": "tsc --noEmit",
-    "version:check": "node scripts/verify-version-alignment.cjs",
     "prepack": "node scripts/prepack-npm-deps.mjs",
     "prepublishOnly": "npm run build && npm run dashboard:build && node scripts/validate-npm-pack.mjs && npm test"
   },

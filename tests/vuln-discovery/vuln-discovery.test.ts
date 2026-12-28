@@ -146,9 +146,11 @@ describe('vuln-discovery analyst template fallback', () => {
     const dir = mkdtempSync(join(tmpdir(), 'vuln-analyst-'));
     const prevStore = process.env.MASTYF_AI_VULN_STORE_DIR;
     const prevHome = process.env.HOME;
+    const prevUserProfile = process.env.USERPROFILE;
     const prevAllow = process.env.MASTYF_AI_VULN_ANALYSIS_ALLOW_TEMPLATE;
     process.env.MASTYF_AI_VULN_STORE_DIR = dir;
     process.env.HOME = dir;
+    process.env.USERPROFILE = dir;
     process.env.MASTYF_AI_VULN_ANALYSIS_ENABLED = 'true';
     process.env.MASTYF_AI_VULN_DISCOVERY_ENABLED = 'true';
     process.env.MASTYF_AI_LLM_ENABLED = 'false';
@@ -203,6 +205,8 @@ describe('vuln-discovery analyst template fallback', () => {
     else process.env.MASTYF_AI_VULN_STORE_DIR = prevStore;
     if (prevHome === undefined) delete process.env.HOME;
     else process.env.HOME = prevHome;
+    if (prevUserProfile === undefined) delete process.env.USERPROFILE;
+    else process.env.USERPROFILE = prevUserProfile;
     if (prevAllow === undefined) delete process.env.MASTYF_AI_VULN_ANALYSIS_ALLOW_TEMPLATE;
     else process.env.MASTYF_AI_VULN_ANALYSIS_ALLOW_TEMPLATE = prevAllow;
     rmSync(dir, { recursive: true, force: true });
@@ -212,10 +216,12 @@ describe('vuln-discovery analyst template fallback', () => {
     const dir = mkdtempSync(join(tmpdir(), 'vuln-analyst-req-'));
     const prevStore = process.env.MASTYF_AI_VULN_STORE_DIR;
     const prevHome = process.env.HOME;
+    const prevUserProfile = process.env.USERPROFILE;
     const prevAllow = process.env.MASTYF_AI_VULN_ANALYSIS_ALLOW_TEMPLATE;
     const prevLlm = process.env.MASTYF_AI_LLM_ENABLED;
     process.env.MASTYF_AI_VULN_STORE_DIR = dir;
     process.env.HOME = dir;
+    process.env.USERPROFILE = dir;
     process.env.MASTYF_AI_VULN_ANALYSIS_ENABLED = 'true';
     process.env.MASTYF_AI_VULN_DISCOVERY_ENABLED = 'true';
     process.env.MASTYF_AI_LLM_ENABLED = 'false';
@@ -271,6 +277,8 @@ describe('vuln-discovery analyst template fallback', () => {
     else process.env.MASTYF_AI_VULN_STORE_DIR = prevStore;
     if (prevHome === undefined) delete process.env.HOME;
     else process.env.HOME = prevHome;
+    if (prevUserProfile === undefined) delete process.env.USERPROFILE;
+    else process.env.USERPROFILE = prevUserProfile;
     if (prevAllow === undefined) delete process.env.MASTYF_AI_VULN_ANALYSIS_ALLOW_TEMPLATE;
     else process.env.MASTYF_AI_VULN_ANALYSIS_ALLOW_TEMPLATE = prevAllow;
     if (prevLlm === undefined) delete process.env.MASTYF_AI_LLM_ENABLED;
@@ -283,11 +291,13 @@ describe('vuln-discovery disclose gate + approve analysis', () => {
   let dir: string;
   const prevStore = process.env.MASTYF_AI_VULN_STORE_DIR;
   const prevHome = process.env.HOME;
+  const prevUserProfile = process.env.USERPROFILE;
 
   beforeEach(() => {
     dir = mkdtempSync(join(tmpdir(), 'vuln-disclose-'));
     process.env.MASTYF_AI_VULN_STORE_DIR = dir;
     process.env.HOME = dir;
+    process.env.USERPROFILE = dir;
     process.env.MASTYF_AI_VULN_DISCOVERY_ENABLED = 'true';
     process.env.MASTYF_AI_VULN_ANALYSIS_ENABLED = 'true';
     process.env.MASTYF_AI_LLM_ENABLED = 'false';
@@ -299,6 +309,8 @@ describe('vuln-discovery disclose gate + approve analysis', () => {
     else process.env.MASTYF_AI_VULN_STORE_DIR = prevStore;
     if (prevHome === undefined) delete process.env.HOME;
     else process.env.HOME = prevHome;
+    if (prevUserProfile === undefined) delete process.env.USERPROFILE;
+    else process.env.USERPROFILE = prevUserProfile;
     rmSync(dir, { recursive: true, force: true });
   });
 
@@ -354,12 +366,14 @@ describe('vuln-discovery propose-block + agentic dry-run', () => {
   let dir: string;
   const prevStore = process.env.MASTYF_AI_VULN_STORE_DIR;
   const prevHome = process.env.HOME;
+  const prevUserProfile = process.env.USERPROFILE;
   const prevSwarm = process.env.MASTYF_AI_SWARM_DIR;
 
   beforeEach(() => {
     dir = mkdtempSync(join(tmpdir(), 'vuln-block-'));
     process.env.MASTYF_AI_VULN_STORE_DIR = dir;
     process.env.HOME = dir;
+    process.env.USERPROFILE = dir;
     process.env.MASTYF_AI_SWARM_DIR = dir;
     process.env.MASTYF_AI_VULN_DISCOVERY_ENABLED = 'true';
     process.env.MASTYF_AI_VULN_AGENTIC = 'true';
@@ -371,6 +385,8 @@ describe('vuln-discovery propose-block + agentic dry-run', () => {
     else process.env.MASTYF_AI_VULN_STORE_DIR = prevStore;
     if (prevHome === undefined) delete process.env.HOME;
     else process.env.HOME = prevHome;
+    if (prevUserProfile === undefined) delete process.env.USERPROFILE;
+    else process.env.USERPROFILE = prevUserProfile;
     if (prevSwarm === undefined) delete process.env.MASTYF_AI_SWARM_DIR;
     else process.env.MASTYF_AI_SWARM_DIR = prevSwarm;
     rmSync(dir, { recursive: true, force: true });

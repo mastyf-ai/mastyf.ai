@@ -18,7 +18,15 @@ async function waitForProxy(attempts = 30): Promise<boolean> {
   return false;
 }
 
-describe('Proxy E2E Security', () => {
+// Skipped until rewritten for the current HTTP proxy. As written it:
+//  - starts the proxy without --config, so it only ran when it found MCP configs in a real home
+//    folder (on a clean machine the proxy exits: "No MCP config files found");
+//  - uses MASTYF_AI_DB_PATH=:memory:, with which the committed dist/ build crashes at startup
+//    ("no such table: mtx_signatures");
+//  - sends tools/call without an MCP initialize, which the proxy now refuses ("No active session")
+//    before any policy check, so a pass would not prove anything was blocked.
+// The same block cases run end to end over stdio in proxy-with-policy.e2e.test.ts.
+describe.skip('Proxy E2E Security', () => {
   beforeAll(async () => {
     proxy = spawn('node', [
       join(ROOT, 'dist/cli.js'), 'proxy',

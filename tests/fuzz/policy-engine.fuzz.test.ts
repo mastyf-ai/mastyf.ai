@@ -52,6 +52,7 @@ describe('PolicyEngine Fuzz Tests', () => {
         toolName: 'search',
         arguments: { query: payload },
         requestId: 'fuzz-1',
+        sessionId: 'fuzz-1',
         requestTokens: 100,
         timestamp: new Date().toISOString(),
       };
@@ -67,12 +68,29 @@ describe('PolicyEngine Fuzz Tests', () => {
       toolName: 'search',
       arguments: { note: 'large token budget probe' },
       requestId: 'fuzz-2',
-      requestTokens: 999999,
+      sessionId: 'fuzz-2',
+      // Over the 50,000-token budget but under the loop guard's 200,000 tokens a minute.
+      requestTokens: 60_000,
       timestamp: new Date().toISOString(),
     };
     const decision = engine.evaluate(ctx);
     expect(decision.action).toBe('flag');
     expect(decision.rule).toBe('token-budget');
+  });
+
+  it('blocks a single request over the per-minute token cap', () => {
+    const ctx: CallContext = {
+      serverName: 'test',
+      toolName: 'search',
+      arguments: { note: 'token burn probe' },
+      requestId: 'fuzz-2b',
+      sessionId: 'fuzz-2b',
+      requestTokens: 999_999,
+      timestamp: new Date().toISOString(),
+    };
+    const decision = engine.evaluate(ctx);
+    expect(decision.action).toBe('block');
+    expect(decision.rule).toBe('loop-anomaly-perturbation');
   });
 
   // ── Empty / Null Arguments ─────────────────────────────────────
@@ -82,6 +100,7 @@ describe('PolicyEngine Fuzz Tests', () => {
       toolName: 'search',
       arguments: {},
       requestId: 'fuzz-3',
+      sessionId: 'fuzz-3',
       requestTokens: 50,
       timestamp: new Date().toISOString(),
     };
@@ -95,6 +114,7 @@ describe('PolicyEngine Fuzz Tests', () => {
       toolName: 'search',
       arguments: undefined,
       requestId: 'fuzz-4',
+      sessionId: 'fuzz-4',
       requestTokens: 50,
       timestamp: new Date().toISOString(),
     };
@@ -109,6 +129,7 @@ describe('PolicyEngine Fuzz Tests', () => {
       toolName: 'a'.repeat(10000),
       arguments: { query: 'test' },
       requestId: 'fuzz-5',
+      sessionId: 'fuzz-5',
       requestTokens: 100,
       timestamp: new Date().toISOString(),
     };
@@ -124,6 +145,7 @@ describe('PolicyEngine Fuzz Tests', () => {
         toolName: name,
         arguments: {},
         requestId: 'fuzz-6',
+        sessionId: 'fuzz-6',
         requestTokens: 50,
         timestamp: new Date().toISOString(),
       };
@@ -142,6 +164,7 @@ describe('PolicyEngine Fuzz Tests', () => {
         toolName: `tool-${i % 10}`,
         arguments: { query: `test ${i}` },
         requestId: `fuzz-rate-${i}`,
+        sessionId: `fuzz-rate-${i}`,
         requestTokens: 100,
         timestamp: new Date().toISOString(),
       };
@@ -167,6 +190,7 @@ describe('PolicyEngine Fuzz Tests', () => {
       toolName: 'search',
       arguments: { query: 'test' },
       requestId: 'fuzz-regex',
+      sessionId: 'fuzz-regex',
       requestTokens: 50,
       timestamp: new Date().toISOString(),
     };
