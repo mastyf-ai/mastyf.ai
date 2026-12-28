@@ -25,8 +25,15 @@ export function readJson<T>(file: string): T | null {
 
 export function writePrivate(file: string, value: unknown): void {
   fs.mkdirSync(path.dirname(file), { recursive: true, mode: 0o700 });
-  fs.writeFileSync(file, JSON.stringify(value, null, 2) + '\n', { mode: 0o600 });
-  fs.chmodSync(file, 0o600); // the mode above only applies to a new file
+  // Written aside, then moved into place: a proxy reading it now sees the old or the new settings, never half of them.
+  const draft = `${file}.${process.pid}.tmp`;
+  fs.writeFileSync(draft, JSON.stringify(value, null, 2) + '\n', { mode: 0o600 });
+  try {
+    fs.renameSync(draft, file);
+  } catch (err) {
+    fs.rmSync(draft, { force: true });
+    throw err;
+  }
 }
 
 const settingsPath = (home: string) => path.join(baseDir(home), 'settings.json');
@@ -36,6 +43,9 @@ export function readSettings(home: string): Settings | null {
   if (typeof s?.key !== 'string' || !s.key.startsWith('fsk_')) return null;
   return { key: s.key, url: s.url, mode: s.mode === 'enforce' ? 'enforce' : 'shadow', onError: s.onError === 'block' ? 'block' : 'allow' };
 }
+
+/** For a running proxy: tells settings that are missing from settings that cannot be read. */
+export const settingsNow = (home: string): Settings | 'unreadable' | null => readSettings(home) ?? (fs.existsSync(settingsPath(home)) ? 'unreadable' : null);
 
 export const saveSettings = (home: string, s: Settings) => writePrivate(settingsPath(home), s);
 

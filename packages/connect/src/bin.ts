@@ -7,7 +7,7 @@ import { parseArgs } from 'node:util';
 import { findProjectConfigs, printable } from '../../../src/connect/agents';
 import { connect, disconnect, readState, type Report, type ServerFile } from './connect';
 import { startProxy } from './proxy';
-import { apiUrl, readJson, readSettings, saveSettings, type Settings } from './store';
+import { apiUrl, readJson, readSettings, settingsNow, saveSettings, type Settings } from './store';
 
 const HELP = `Puts Mastyf Foresight-L in front of the MCP servers of the AI agents on this machine.
 
@@ -82,7 +82,7 @@ async function main(argv: string[]): Promise<number> {
     if (!server.env?.MASTYF_FORESIGHT_API_KEY) delete env.MASTYF_FORESIGHT_API_KEY; // not the server's business
     return startProxy({
       agent: file!.agent, server: name, command: server.command, args: server.args ?? [], env,
-      settings: () => readSettings(home), input: process.stdin, output: process.stdout, log,
+      settings: () => settingsNow(home), input: process.stdin, output: process.stdout, log,
     });
   }
 

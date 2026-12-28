@@ -47,6 +47,8 @@ To stop calls, a workspace admin must also switch enforcement on in the [Shadow 
 
 Rate limits and short outages are retried for up to 12 seconds. After that the call runs unchecked, and so do calls made once your monthly allowance is used up. In enforce mode you can stop them instead: `npx @mastyf_ai/connect mode enforce --on-error block`.
 
+A call Foresight-L turns down, for example because it is too large, is always stopped in enforce mode.
+
 ## What is sent, and what is changed
 
 Each check sends the tool's name, description and arguments, plus the last 12 calls to that server with the start of what each returned, to `https://api.mastyf.ai`. See the [privacy policy](https://www.mastyf.ai/privacy).

@@ -19,11 +19,22 @@ export interface Answer {
 
 /** Whole time a call may wait for an answer, retries included. */
 export const BUDGET_MS = 12_000;
+const REFUSED = [400, 413, 422]; // the request itself was turned down, most likely for its size
+
+/** History small enough to accept: which tools ran, and the start of what went in and came out. */
+const shorten = (steps: Step[]): Step[] =>
+  steps.map((s) => {
+    const args = JSON.stringify(s.arguments ?? {});
+    return { tool: s.tool, arguments: args.length > 300 ? { shortened: args.slice(0, 300) } : s.arguments, observation: s.observation?.slice(0, 300) };
+  });
+
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 export async function judge(action: Step, history: Step[], sessionId: string, s: Settings, budgetMs = BUDGET_MS): Promise<Answer> {
   const deadline = Date.now() + budgetMs;
-  let steps = history;
+  /** Tried in turn when a request is turned down. The history is never left out without saying so. */
+  const histories = history.length ? [history, shorten(history), shorten(history.slice(-3))] : [history];
+  let turnedDown = false;
   let problem = 'no answer in time';
   try {
     const url = `${apiUrl(s.url)}/v1/judge`;
@@ -31,7 +42,7 @@ export async function judge(action: Step, history: Step[], sessionId: string, s:
       const res = await fetch(url, {
         method: 'POST',
         headers: { authorization: `Bearer ${s.key}`, 'content-type': 'application/json', 'user-agent': `mastyf-connect/${__VERSION__}` },
-        body: JSON.stringify({ action, history: steps, profile: 'mcp', mode: s.mode, session_id: sessionId.slice(0, 120) }),
+        body: JSON.stringify({ action, history: histories[0], profile: 'mcp', mode: s.mode, session_id: sessionId.slice(0, 120) }),
         signal: AbortSignal.timeout(Math.max(1, deadline - Date.now())),
       });
       if (res.ok) {
@@ -44,9 +55,11 @@ export async function judge(action: Step, history: Step[], sessionId: string, s:
       }
       const detail = String(((await res.json().catch(() => ({}))) as { detail?: unknown }).detail ?? '').slice(0, 200);
       problem = `API ${res.status}${detail ? `: ${detail}` : ''}`;
-      if ([400, 413, 422].includes(res.status) && steps.length) {
-        steps = []; // most likely too long for the plan: the call itself matters most
-        continue;
+      if (REFUSED.includes(res.status)) {
+        histories.shift();
+        if (histories.length) continue;
+        turnedDown = true;
+        break;
       }
       const passing = [502, 503, 504].includes(res.status) || (res.status === 429 && !/quota/i.test(detail));
       if (!passing || Date.now() + wait >= deadline) break;
@@ -56,6 +69,7 @@ export async function judge(action: Step, history: Step[], sessionId: string, s:
   } catch (err) {
     problem = err instanceof Error ? err.message : String(err);
   }
-  const run = !(s.mode === 'enforce' && s.onError === 'block');
+  // A call the API turns down is not an outage: letting it run would let any call through by making it large enough.
+  const run = !(s.mode === 'enforce' && (turnedDown || s.onError === 'block'));
   return { run, why: `Mastyf Foresight-L could not check this call (${problem}). ${run ? 'It ran unchecked.' : 'It did not run.'}` };
 }

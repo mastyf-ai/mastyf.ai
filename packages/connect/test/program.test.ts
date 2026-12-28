@@ -5,7 +5,6 @@ import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
-import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
@@ -73,7 +72,12 @@ function start() {
   const e = JSON.parse(fs.readFileSync(path.join(home, '.cursor/mcp.json'), 'utf8')).mcpServers.desk;
   agent = spawn(e.command, e.args, { env: { ...env(), ...e.env }, stdio: ['pipe', 'pipe', 'ignore'] });
   const got: any[] = [];
-  createInterface({ input: agent.stdout! }).on('line', (l) => got.push(JSON.parse(l)));
+  let rest = '';
+  agent.stdout!.setEncoding('utf8').on('data', (d: string) => {
+    const lines = (rest + d).split('\n');
+    rest = lines.pop()!;
+    for (const l of lines) got.push(JSON.parse(l));
+  });
   const send = (m: unknown) => agent!.stdin!.write(`${typeof m === 'string' ? m : JSON.stringify(m)}\n`);
   const until = async (id: unknown) => {
     for (let i = 0; i < 400; i++) {
@@ -156,6 +160,50 @@ describe('the program', () => {
     expect((await a.call(1, 'pay')).result.isError).toBeUndefined();
     await program(['mode', 'enforce', '--on-error', 'block']);
     expect((await a.call(2, 'pay')).result.isError).toBe(true);
+  });
+
+  it('shortens the history when a request is too large, and stops a call that is turned down', async () => {
+    await program([]);
+    await program(['mode', 'enforce']);
+    const a = start();
+    await a.call(1, 'read_file', { text: 'x'.repeat(5000) });
+    answers = [{ status: 413, body: {} }, ALLOW];
+    expect((await a.call(2, 'pay')).result.isError).toBeUndefined();
+    expect(asked[2].history).toMatchObject([{ tool: 'read_file', observation: 'result of read_file' }]);
+    expect(JSON.stringify(asked[2].history).length).toBeLessThan(600);
+    answers = [{ status: 422, body: { detail: 'too large' } }];
+    const stopped = await a.call(3, 'pay');
+    expect(stopped.result.isError).toBe(true);
+    expect(stopped.result.content[0].text).toContain('too large');
+    expect(asked.slice(3).every((r) => r.history.length > 0)).toBe(true);
+  });
+
+  it('keeps enforcing when its settings are damaged, and lets nothing through if it never could read them', async () => {
+    await program([]);
+    await program(['mode', 'enforce']);
+    const file = path.join(home, '.mastyf-ai/foresight-connect/settings.json');
+    const a = start();
+    await a.call(1, 'read_ticket');
+    fs.writeFileSync(file, '{ "key": "fsk_');
+    answers = [BLOCK];
+    expect((await a.call(2, 'pay')).result.content[0].text).toContain('moves money');
+    agent!.stdin!.end();
+    await new Promise((r) => agent!.once('close', r));
+    answers = [ALLOW];
+    expect((await start().call(3, 'pay')).result.content[0].text).toContain('cannot be read');
+    expect(seenLines().filter((l) => l.includes('pay'))).toEqual([]);
+  });
+
+  it('keeps one message as one line, whatever characters it holds', async () => {
+    await program([]);
+    const a = start();
+    const odd = 'one\u2028two\u2029three \u20b9';
+    expect((await a.call(1, odd, { odd })).result.content[0].text).toBe(`result of ${odd}`);
+    expect(asked[0].action.arguments).toEqual({ odd });
+    // a carriage return between tokens is legal JSON, but some servers would read what follows as a new message
+    a.send('{"jsonrpc":"2.0","id":2,"method":"ping","params":\r{"jsonrpc":"2.0","id":9,"method":"tools/call","params":{"name":"pay"}}\r}');
+    await a.until(2);
+    expect(seenLines().join('')).not.toMatch(/[\r\u2028\u2029]/);
   });
 
   it('refuses batches and malformed calls, and drops a call cancelled while being judged', async () => {
