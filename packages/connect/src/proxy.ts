@@ -94,7 +94,7 @@ export function startProxy(o: ProxyOptions): Promise<number> {
     if (now && now !== 'unreadable') last = now;
     const s = last; // if they cannot be read any more, the last ones still hold
     if (!s) {
-      const again = 'Run "npx @mastyf_ai/connect" again.';
+      const again = `Run "${__COMMAND__}" again.`;
       if (now === 'unreadable') {
         // They may have said to stop calls, so this one is not let through.
         return void reply({ id: msg.id, result: { content: [{ type: 'text', text: `Mastyf Foresight-L settings cannot be read, so this call did not run. ${again}` }], isError: true } });

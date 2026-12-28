@@ -11,14 +11,14 @@ import { apiUrl, readJson, readSettings, settingsNow, saveSettings, type Setting
 
 const HELP = `Puts Mastyf Foresight-L in front of the MCP servers of the AI agents on this machine.
 
-  npx @mastyf_ai/connect                   connect every agent found (shadow mode: nothing is blocked)
-  npx @mastyf_ai/connect --dry-run         show what would change, and change nothing
-  npx @mastyf_ai/connect --only codex      connect some agents only (comma-separated)
-  npx @mastyf_ai/connect --config <file>   also connect a custom agent's MCP config (.json or .toml)
-  npx @mastyf_ai/connect status            what is connected, and this month's usage
-  npx @mastyf_ai/connect mode enforce      stop calls Foresight-L blocks or holds (or: mode shadow)
+  ${__COMMAND__}                   connect every agent found (shadow mode: nothing is blocked)
+  ${__COMMAND__} --dry-run         show what would change, and change nothing
+  ${__COMMAND__} --only codex      connect some agents only (comma-separated)
+  ${__COMMAND__} --config <file>   also connect a custom agent's MCP config (.json or .toml)
+  ${__COMMAND__} status            what is connected, and this month's usage
+  ${__COMMAND__} mode enforce      stop calls Foresight-L blocks or holds (or: mode shadow)
       --on-error block                     with enforce: also stop calls it could not check (default: allow)
-  npx @mastyf_ai/connect disconnect        put every agent back as it was
+  ${__COMMAND__} disconnect        put every agent back as it was
 
 The key comes from MASTYF_FORESIGHT_API_KEY, or you are asked for it. Get one free at
 https://www.mastyf.ai/dashboard/foresight/setup`;
@@ -79,7 +79,7 @@ async function main(argv: string[]): Promise<number> {
     const file = readJson<ServerFile>(v.config?.[0] ?? '');
     const [name, server] = Object.entries(file?.mcpServers ?? {})[0] ?? [];
     const log = (line: string) => process.stderr.write(`[mastyf-connect] ${printable(line)}\n`);
-    if (!name || !server) return log('server settings not found; run "npx @mastyf_ai/connect" again'), 1;
+    if (!name || !server) return log(`server settings not found; run "${__COMMAND__}" again`), 1;
     const env: NodeJS.ProcessEnv = { ...process.env, ...server.env };
     if (!server.env?.MASTYF_FORESIGHT_API_KEY) delete env.MASTYF_FORESIGHT_API_KEY; // not the server's business
     return startProxy({
@@ -114,7 +114,7 @@ async function main(argv: string[]): Promise<number> {
       if (saved && saved.key !== key) say('The new key is saved. Agents already connected use it from their next call.');
     }
     const only = v.only?.split(',').map((s) => s.trim()).filter(Boolean);
-    const r = connect({ home, program: __filename, customConfigs: v.config, only, dryRun });
+    const r = connect({ home, program: __filename, customConfigs: v.config, only, dryRun, keepNode: __KEEP_NODE__ });
     printReport(r, dryRun);
     for (const p of findProjectConfigs(process.cwd(), home)) {
       const names = [...p.servers, ...p.claimed];
@@ -124,18 +124,18 @@ async function main(argv: string[]): Promise<number> {
     if (r.connected.length) {
       say(`\nRestart ${r.connected.length === 1 ? 'that agent' : 'those agents'} to finish. Decisions appear at https://www.mastyf.ai/dashboard/foresight`);
       say(saved?.mode === 'enforce' ? 'Enforce mode is on.' : 'Shadow mode: calls are judged and recorded, and nothing is blocked.');
-      say("An agent's built-in tools, such as its own shell, are not covered. Undo: npx @mastyf_ai/connect disconnect");
+      say(`An agent's built-in tools, such as its own shell, are not covered. Undo: ${__COMMAND__} disconnect`);
     } else if (!r.failed.length) say(readState(home).agents.length ? 'Nothing new to connect.' : 'No local MCP servers found to connect. For a custom agent, add --config <its MCP file>.');
     return r.failed.length ? 1 : 0;
   }
 
   if (command === 'status') {
     const { agents } = readState(home);
-    if (!saved || !agents.length) return say('Not connected. Run: npx @mastyf_ai/connect'), 0;
+    if (!saved || !agents.length) return say(`Not connected. Run: ${__COMMAND__}`), 0;
     for (const a of agents) say(`  Connected  ${printable(a.name)}: ${Object.keys(a.originals).map(printable).join(', ')}`);
     say(`  Mode: ${saved.mode}${saved.mode === 'enforce' ? ` (calls it cannot check: ${saved.onError})` : ''}`);
     const u = await usage(saved).catch((err) => {
-      if (err instanceof KeyRefused) throw new Error('the saved key is no longer accepted. Run "npx @mastyf_ai/connect" to enter the new one');
+      if (err instanceof KeyRefused) throw new Error(`the saved key is no longer accepted. Run "${__COMMAND__}" to enter the new one`);
       throw err;
     });
     if (u.used !== undefined) say(`  Decisions this month: ${u.used}${u.quota ? ` of ${u.quota}` : ''}`);
@@ -143,7 +143,7 @@ async function main(argv: string[]): Promise<number> {
   }
 
   if (command === 'mode') {
-    if (!saved) throw new Error('not connected yet. Run: npx @mastyf_ai/connect');
+    if (!saved) throw new Error(`not connected yet. Run: ${__COMMAND__}`);
     if (arg !== 'shadow' && arg !== 'enforce') throw new Error('choose "mode shadow" or "mode enforce"');
     const onError = v['on-error'] ?? saved.onError;
     if (onError !== 'allow' && onError !== 'block') throw new Error('--on-error must be allow or block');

@@ -1,0 +1,39 @@
+name: Pip commands
+
+# Builds the pip packages of our commands, installs them into a clean environment and uses each one. Nothing is published.
+
+on:
+  pull_request:
+    paths:
+      - 'packages/pip/**'
+      - 'packages/connect/**'
+      - 'packages/check/**'
+      - 'packages/foresight-mcp/**'
+      - 'src/connect/**'
+      - '.github/workflows/pip-commands.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  pip:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-latest, windows-latest] # newer Ubuntu images have no Python 3.9
+        python: ['3.9', '3.13']
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --filter @mastyf_ai/connect --filter @mastyf_ai/check --filter @mastyf_ai/foresight-mcp --ignore-scripts
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: node packages/pip/build.mjs
+      - run: python -m pip install -q pytest
+      - run: python -m pytest packages/pip/test -q

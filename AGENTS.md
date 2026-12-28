@@ -17,6 +17,8 @@ the client libraries.
 | `default-policy.yaml` | The default rules. |
 | `corpus/` | Attack and harmless test cases that `pnpm eval` runs against the default rules. |
 | `packages/check/` | `@mastyf_ai/check`, the free check program (AGPL-3.0). It compiles code from `src/` into one file. |
+| `packages/connect/` | `@mastyf_ai/connect`, which puts Foresight-L in front of the MCP servers of the agents on a machine (AGPL-3.0). |
+| `packages/pip/` | Builds the pip packages of our commands from the npm ones. |
 | `packages/guard/` | `@mastyf_ai/guard`, the JavaScript client for the check program (MIT). |
 | `packages/python-sdk/` | `mastyf-ai` on PyPI, the Python client, with LangChain, LangGraph and OpenAI Agents adapters (MIT). |
 | `packages/github-action/`, `packages/vscode-extension/` | The GitHub Action and the VS Code extension. |
@@ -43,6 +45,11 @@ shell, or they fail (for example on `mkdir -p`):
 export npm_config_script_shell="C:/Program Files/Git/bin/bash.exe"
 ```
 
+## Commands go on npm and pip
+
+Every command we publish is available from both npm and pip, with the same options and version. When you add
+one, add it to the list in `packages/pip/build.mjs` with a short README and a test. Only free commands are published.
+
 ## Check your work
 
 Run these yourself before you say a change is done. Don't count on CI to run them for you.
@@ -52,6 +59,7 @@ Run these yourself before you say a change is done. Don't count on CI to run the
 | Always | `pnpm lint` (a TypeScript type-check, `tsc --noEmit`) |
 | You touched `src/policy/`, `src/proxy/`, `default-policy.yaml` or a detector | `pnpm eval`: every attack in `corpus/` must be blocked and every harmless call allowed |
 | You touched the check program, or `src/` code it compiles | `pnpm --filter @mastyf_ai/check test` |
+| You touched `packages/connect/`, `packages/foresight-mcp/` or `packages/pip/` | `pnpm --filter @mastyf_ai/connect test`, then `node packages/pip/build.mjs && python -m pytest packages/pip/test` |
 | You touched the JavaScript client | `pnpm --filter @mastyf_ai/guard test` |
 | You touched the Python client | `pnpm --filter @mastyf_ai/check build`, then in `packages/python-sdk/`: `uv run --isolated --with pytest --with pytest-asyncio --with ".[langchain,langgraph,middleware,openai-agents]" pytest tests -q` |
 | Larger changes | `pnpm test` (slow) |

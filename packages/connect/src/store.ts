@@ -15,6 +15,9 @@ export interface Settings {
 export const baseDir = (home: string) => path.join(home, '.mastyf-ai', 'foresight-connect');
 export const programPath = (home: string) => path.join(baseDir(home), 'mastyf-connect.cjs');
 
+/** The pip package's copy of Node, apart from the folder above so that a running agent can't stop an undo on Windows. */
+export const nodeDir = (home: string) => path.join(home, '.mastyf-ai', 'node');
+
 export function readJson<T>(file: string): T | null {
   try {
     return JSON.parse(fs.readFileSync(file, 'utf8')) as T;
