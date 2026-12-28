@@ -5,7 +5,7 @@ import path from 'node:path';
 import { extractServers, isToml, readAgentConfig, setServers, toCodexEntry, writeAgentConfig } from '../../../src/connect/agent-config';
 import { findAgents, KNOWN_AGENTS } from '../../../src/connect/agents';
 import { readHandoff, WRAPPED_BY_ENV, wrappedBy } from '../../../src/growth/shield-link';
-import { baseDir, programPath, readJson, writePrivate } from './store';
+import { baseDir, nodeDir, programPath, readJson, writePrivate } from './store';
 
 type Entry = Record<string, unknown>;
 
@@ -66,10 +66,24 @@ export interface ConnectOptions {
   /** This program's own file, copied somewhere durable because npx empties its cache. */
   program: string;
   node?: string;
+  /** Give agents a copy of Node that outlives this one. */
+  keepNode?: boolean;
   customConfigs?: string[];
   /** Agent ids to touch; all when empty. */
   only?: string[];
   dryRun?: boolean;
+}
+
+function keepNode(home: string): string {
+  const kept = path.join(nodeDir(home), `node-${process.version}${path.extname(process.execPath)}`);
+  if (!fs.existsSync(kept)) {
+    fs.mkdirSync(nodeDir(home), { recursive: true, mode: 0o700 });
+    const draft = `${kept}.${process.pid}.tmp`;
+    fs.copyFileSync(process.execPath, draft);
+    fs.chmodSync(draft, 0o755);
+    fs.renameSync(draft, kept);
+  }
+  return kept;
 }
 
 export function connect(o: ConnectOptions): Report {
@@ -120,6 +134,7 @@ export function connect(o: ConnectOptions): Report {
         continue;
       }
 
+      const node = o.node ?? (o.keepNode ? keepNode(o.home) : process.execPath);
       const before = fs.readFileSync(configPath);
       let record = state.agents.find((a) => a.configPath === configPath);
       const previous = structuredClone(state.agents);
@@ -142,7 +157,7 @@ export function connect(o: ConnectOptions): Report {
         const entry: Entry = {
           ...agentSettings, // cwd, disabled, autoApprove...: the agent reads these for itself
           type: 'stdio',
-          command: o.node ?? process.execPath,
+          command: node,
           args: [programPath(o.home), 'proxy', '--config', file],
           env: { [WRAPPED_BY_ENV]: 'cli' }, // tells Shield and the Mastyf CLI that this server is taken
         };
@@ -193,6 +208,13 @@ export function disconnect(home: string): { restored: Report['connected']; faile
     }
   }
   if (unfinished.length) writePrivate(statePath(home), { ...state, agents: unfinished });
-  else fs.rmSync(baseDir(home), { recursive: true, force: true });
+  else {
+    fs.rmSync(baseDir(home), { recursive: true, force: true });
+    try {
+      fs.rmSync(nodeDir(home), { recursive: true, force: true });
+    } catch {
+      /* Windows keeps it while an agent still runs it; it is only a copy of Node */
+    }
+  }
   return { restored, failed };
 }
