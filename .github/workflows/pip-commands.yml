@@ -20,7 +20,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: [ubuntu-24.04, macos-latest, windows-latest] # newer Ubuntu images have no Python 3.9
         python: ['3.9', '3.13']
     runs-on: ${{ matrix.os }}
     steps:
