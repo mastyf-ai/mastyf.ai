@@ -97,6 +97,14 @@ Report it privately, in either of these ways:
 
 The details we need are in our [Security Policy](SECURITY.md). We will investigate reports promptly and coordinate responsible disclosure where appropriate.
 
+## Free to use while you build
+
+You can try your changes against real models without paying:
+
+* The check program ([`@mastyf_ai/check`](https://www.npmjs.com/package/@mastyf_ai/check)) and the guard libraries ([`@mastyf_ai/guard`](https://www.npmjs.com/package/@mastyf_ai/guard), [`mastyf-ai`](https://pypi.org/project/mastyf-ai/)) are free.
+* **Foresight-L** has a free plan: 1,000 decisions and 500,000 input tokens a month, up to 4,000 tokens per decision, on the same Foresight-L 1.7B model the paid plans use. The limits are hard stops, never billed. [Get a key](https://www.mastyf.ai/foresight#api).
+* **Mastyf Guard 1.5B** is a free download on [Hugging Face](https://huggingface.co/Rudraneel93/mastyf-guard-1.5b-v2-boundary-sharpened), under the Mastyf Guard Research License on the model page.
+
 ## Reviews and Feedback
 
 Tried Mastyf on your own agents? We'd love an honest review: what worked, what broke, and what you want it to catch next. Send it to **[rudraneel.das@mastyf.ai](mailto:rudraneel.das@mastyf.ai)**. Questions and ideas are also welcome in [Discussions](https://github.com/mastyf-ai/mastyf.ai/discussions).
@@ -134,4 +142,6 @@ When opening one, please include:
 
 ## License
 
-By contributing to Mastyf.ai, you agree that your contributions will be licensed under the same license as the project.
+* Your contribution is licensed under the license of the part you change: the `license` field in that package's `package.json` or `pyproject.toml`, or the AGPL-3.0 in [LICENSE](LICENSE) for everything else.
+* There's no contributor license agreement (CLA) to sign.
+* Contributions stay in this open-source project. Mastyf Labs doesn't put code contributed by people outside the company into its paid, closed-source products. For that reason, pull requests to `apps/mastyf-shield-desktop/` aren't accepted.
