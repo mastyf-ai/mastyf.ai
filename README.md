@@ -47,7 +47,7 @@ AI agents read your files, run shell commands, push code and call APIs, on their
 | **A security lead** deciding whether to trust it | [How it decides](#how-it-decides), [Results](#results), [Free and Shield](#free-and-shield) | 5 min |
 | **A security researcher** who wants to break it | [Try an attack against Protocol X](#try-an-attack-against-protocol-x), [Threat Lab](#threat-lab), [Security Swarm](#where-mastyf-sits) | 10 min |
 | **Running agents for a team** | [Enterprise deployment](docs/ENTERPRISE_DEPLOYMENT.md): Redis, Postgres, Helm, Google Agent Gateway | |
-| **A contributor** | [CONTRIBUTING.md](CONTRIBUTING.md) | |
+| **A contributor** | [CONTRIBUTING.md](CONTRIBUTING.md), then [What's in this repository](docs/REPOSITORY.md) for which parts are current | |
 | **Someone who found a vulnerability or a bypass** | Report it privately, never in a public issue: [SECURITY.md](SECURITY.md) or rudraneel.das@mastyf.ai | |
 | **Someone who tried it** | We'd love your review: rudraneel.das@mastyf.ai | |
 
@@ -617,7 +617,7 @@ Set these in the environment before starting Mastyf. All are optional.
 
 ## Learn more
 
-[Enterprise deployment](docs/ENTERPRISE_DEPLOYMENT.md) · [Dashboard runbook](docs/DASHBOARD_CANONICAL_RUNBOOK.md) · [Defense pipeline in depth](docs/DEFENSE_FABRIC.md) · [Security Swarm](security-swarm/README.md) · [Real-world MCP integration](docs/REAL_WORLD_INTEGRATION.md) · [Core detection engine](packages/core/README.md)
+[What's in this repository](docs/REPOSITORY.md) · [Enterprise deployment](docs/ENTERPRISE_DEPLOYMENT.md) · [Dashboard runbook](docs/DASHBOARD_CANONICAL_RUNBOOK.md) · [Defense pipeline in depth](docs/DEFENSE_FABRIC.md) · [Security Swarm](security-swarm/README.md) · [Real-world MCP integration](docs/REAL_WORLD_INTEGRATION.md) · [Core detection engine](packages/core/README.md)
 
 ## Research paper and citation
 

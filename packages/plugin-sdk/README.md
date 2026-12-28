@@ -1,5 +1,7 @@
 # @mastyf_ai/plugin-sdk
 
+> **Status:** other code in this repository uses this package, but its npm release (4.1.7, July 2026) is old and isn't kept up to date.
+
 Stable v3.0 detector plugin API for Mastyf AI.
 
 ```bash
