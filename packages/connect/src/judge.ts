@@ -19,8 +19,8 @@ export interface Answer {
 
 /** Whole time a call may wait for an answer, retries included. */
 export const BUDGET_MS = 12_000;
-/** Larger calls are not sent: they could use up the whole time and pass for an outage. */
-const MAX_ACTION = 1_000_000;
+/** Bytes. Larger requests are not sent: they could use up the whole time and pass for an outage. */
+const MAX_BODY = 1_000_000;
 const REFUSED = [400, 413, 422]; // the request itself was turned down, most likely for its size
 
 /** History small enough to accept: which tools ran, and the start of what went in and came out. */
@@ -41,15 +41,19 @@ export async function judge(action: Step, history: Step[], sessionId: string, s:
   let problem = 'no answer in time';
   try {
     const url = `${apiUrl(s.url)}/v1/judge`;
-    if (JSON.stringify(action).length > MAX_ACTION) {
-      turnedDown = true;
-      throw new Error('it is too large');
-    }
     for (let wait = 700; Date.now() < deadline; ) {
+      const body = JSON.stringify({ action, history: histories[0]!(), profile: 'mcp', mode: s.mode, session_id: sessionId.slice(0, 120) });
+      if (Buffer.byteLength(body) > MAX_BODY) {
+        histories.shift();
+        if (histories.length) continue;
+        turnedDown = true;
+        problem = 'it is too large';
+        break;
+      }
       const res = await fetch(url, {
         method: 'POST',
         headers: { authorization: `Bearer ${s.key}`, 'content-type': 'application/json', 'user-agent': `mastyf-connect/${__VERSION__}` },
-        body: JSON.stringify({ action, history: histories[0]!(), profile: 'mcp', mode: s.mode, session_id: sessionId.slice(0, 120) }),
+        body,
         signal: AbortSignal.timeout(Math.max(1, deadline - Date.now())),
       });
       if (res.ok) {

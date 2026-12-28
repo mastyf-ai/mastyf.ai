@@ -186,6 +186,12 @@ describe('the program', () => {
     a.send(`{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"pay","arguments":${deep}}}`);
     expect((await a.until(1)).error.message).toContain('nested');
     expect((await a.call(2, 'pay', { text: 'x'.repeat(1_100_000) })).result.isError).toBe(true);
+    // large earlier calls are shortened before anything is sent
+    await a.call(20, 'write_file', { text: 'x'.repeat(600_000) });
+    await a.call(21, 'write_file', { text: 'x'.repeat(600_000) });
+    await a.call(22, 'read_ticket');
+    expect(asked.at(-1).history).toHaveLength(2);
+    expect(JSON.stringify(asked.at(-1)).length).toBeLessThan(2_000);
     // refused first, then an outage
     await a.call(3, 'read_ticket');
     answers = [{ status: 413, body: {} }, { status: 500, body: {} }];
