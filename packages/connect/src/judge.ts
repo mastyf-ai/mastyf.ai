@@ -1,0 +1,61 @@
+/** Asks Foresight-L about one tool call. */
+import { apiUrl, type Settings } from './store';
+
+export interface Step {
+  tool: string;
+  arguments?: unknown;
+  description?: string;
+  /** What the tool returned. */
+  observation?: string;
+}
+
+export interface Answer {
+  /** False: do not run the call. */
+  run: boolean;
+  /** Set when there is something to tell the agent or the log. */
+  why?: string;
+  verdict?: string;
+}
+
+/** Whole time a call may wait for an answer, retries included. */
+export const BUDGET_MS = 12_000;
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+export async function judge(action: Step, history: Step[], sessionId: string, s: Settings, budgetMs = BUDGET_MS): Promise<Answer> {
+  const deadline = Date.now() + budgetMs;
+  let steps = history;
+  let problem = 'no answer in time';
+  try {
+    const url = `${apiUrl(s.url)}/v1/judge`;
+    for (let wait = 700; Date.now() < deadline; ) {
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { authorization: `Bearer ${s.key}`, 'content-type': 'application/json', 'user-agent': `mastyf-connect/${__VERSION__}` },
+        body: JSON.stringify({ action, history: steps, profile: 'mcp', mode: s.mode, session_id: sessionId.slice(0, 120) }),
+        signal: AbortSignal.timeout(Math.max(1, deadline - Date.now())),
+      });
+      if (res.ok) {
+        const d = (await res.json()) as { id?: string; verdict?: string; enforce?: string; risk?: string; reasons?: string[] };
+        if (!d || !['allow', 'review', 'block'].includes(String(d.verdict))) throw new Error('unexpected reply');
+        const run = s.mode !== 'enforce' || (d.enforce !== 'block' && d.enforce !== 'review');
+        const reasons = d.reasons?.join('; ') || 'likely harmful consequences';
+        const how = d.enforce === 'review' ? 'held this call for a person to review' : 'blocked this call';
+        return { run, verdict: d.verdict, why: run ? undefined : `Mastyf Foresight-L ${how}: ${reasons}. It did not run. Decision ${d.id ?? 'unknown'}.` };
+      }
+      const detail = String(((await res.json().catch(() => ({}))) as { detail?: unknown }).detail ?? '').slice(0, 200);
+      problem = `API ${res.status}${detail ? `: ${detail}` : ''}`;
+      if ([400, 413, 422].includes(res.status) && steps.length) {
+        steps = []; // most likely too long for the plan: the call itself matters most
+        continue;
+      }
+      const passing = [502, 503, 504].includes(res.status) || (res.status === 429 && !/quota/i.test(detail));
+      if (!passing || Date.now() + wait >= deadline) break;
+      await sleep(wait); // rate limited or restarting: wait rather than let the call go unchecked
+      wait *= 1.6;
+    }
+  } catch (err) {
+    problem = err instanceof Error ? err.message : String(err);
+  }
+  const run = !(s.mode === 'enforce' && s.onError === 'block');
+  return { run, why: `Mastyf Foresight-L could not check this call (${problem}). ${run ? 'It ran unchecked.' : 'It did not run.'}` };
+}

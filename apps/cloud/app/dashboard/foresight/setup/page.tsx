@@ -125,10 +125,6 @@ export default async function ForesightSetupPage() {
                   Foresight-L → Shadow report; until then every call stays in shadow mode, whatever Shield asks for.
                 </li>
                 <li>
-                  <b>Open-source CLI:</b> <code>mastyf-ai foresight connect</code> on a machine linked with <code>mastyf-ai login</code>,
-                  then restart your agents.
-                </li>
-                <li>
                   <b>Your own code:</b> <code>POST {foresightApiUrl()}/v1/judge</code> with <code>Authorization: Bearer &lt;key&gt;</code>{' '}
                   before each tool call. Every decision returns a signed receipt you can verify offline.
                 </li>

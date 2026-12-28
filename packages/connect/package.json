@@ -1,0 +1,42 @@
+{
+  "name": "@mastyf_ai/connect",
+  "version": "0.1.0",
+  "description": "Puts Mastyf Foresight-L in front of the MCP servers of the AI agents on your machine: Codex, Antigravity, Claude Desktop, Cursor, Windsurf, VS Code, Cline and custom agents.",
+  "license": "AGPL-3.0-only",
+  "homepage": "https://www.mastyf.ai/foresight",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mastyf-ai/mastyf.ai.git",
+    "directory": "packages/connect"
+  },
+  "keywords": ["mcp", "ai-agents", "codex", "antigravity", "cursor", "windsurf", "guardrails", "security", "foresight", "mastyf"],
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "mastyf-connect": "dist/mastyf-connect.cjs"
+  },
+  "files": [
+    "dist/mastyf-connect.cjs",
+    "LICENSE",
+    "README.md"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "node esbuild.mjs",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "prepack": "node esbuild.mjs"
+  },
+  "devDependencies": {
+    "@types/cross-spawn": "^6.0.6",
+    "@types/node": "^22.0.0",
+    "cross-spawn": "^7.0.6",
+    "esbuild": "^0.25.0",
+    "smol-toml": "^1.9.1",
+    "typescript": "^5.4.0",
+    "vitest": "^3.2.4"
+  }
+}
