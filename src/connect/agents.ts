@@ -4,8 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { wrappedBy } from '../growth/shield-link.js';
-import { extractServers } from '../wrap/client-wrap.js';
-import { readAgentConfig } from './agent-config.js';
+import { extractServers, readAgentConfig } from './agent-config.js';
 
 export interface KnownAgent {
   id: string;
@@ -66,14 +65,14 @@ function customAgent(configPath: string): KnownAgent {
   return { id: `custom-${folder.replace(/[^a-zA-Z0-9_-]/g, '_')}-${hash}`, name: `Custom agent (${folder})`, configPaths: () => [configPath] };
 }
 
-export function findAgents(home: string): { agent: KnownAgent; configPath: string }[] {
+export function findAgents(home: string, customConfigs: string[] = savedCustomConfigs(home)): { agent: KnownAgent; configPath: string }[] {
   const found: { agent: KnownAgent; configPath: string }[] = [];
   for (const agent of KNOWN_AGENTS) {
     const configPath = agent.configPaths(home).find((p) => fs.existsSync(p));
     if (configPath) found.push({ agent, configPath });
   }
   const seen = new Set(found.map((f) => path.resolve(f.configPath)));
-  for (const configPath of savedCustomConfigs(home)) {
+  for (const configPath of customConfigs) {
     if (seen.has(path.resolve(configPath)) || !fs.existsSync(configPath)) continue;
     seen.add(path.resolve(configPath));
     found.push({ agent: customAgent(configPath), configPath });

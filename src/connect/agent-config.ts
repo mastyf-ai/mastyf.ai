@@ -108,3 +108,21 @@ export function replaceCodexServer(text: string, name: string, entry: Entry): st
   if (!ok) throw new Error(`"${name}" is written in a TOML layout Mastyf AI can't edit safely; use a [mcp_servers.${name}] table`);
   return next;
 }
+
+export function extractServers(raw: Record<string, unknown>): Record<string, Record<string, unknown>> {
+  if (raw.mcpServers && typeof raw.mcpServers === 'object') {
+    return raw.mcpServers as Record<string, Record<string, unknown>>;
+  }
+  if (raw.servers && typeof raw.servers === 'object') {
+    return raw.servers as Record<string, Record<string, unknown>>;
+  }
+  return raw as Record<string, Record<string, unknown>>;
+}
+
+export function setServers(raw: Record<string, unknown>, servers: Record<string, Record<string, unknown>>): void {
+  if ('mcpServers' in raw || !('servers' in raw)) {
+    raw.mcpServers = servers;
+  } else {
+    raw.servers = servers;
+  }
+}

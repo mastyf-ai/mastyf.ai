@@ -6,7 +6,7 @@ import fs from 'fs';
 import path from 'path';
 import os from 'os';
 import { ConfigParser } from '../config-parser.js';
-import { isToml, readAgentConfig, toCodexEntry, writeAgentConfig } from '../connect/agent-config.js';
+import { extractServers, isToml, readAgentConfig, setServers, toCodexEntry, writeAgentConfig } from '../connect/agent-config.js';
 import { McpServerConfig } from '../types.js';
 import {
   buildWrappedMcpServerEntry,
@@ -14,6 +14,8 @@ import {
   resolveMastyfAiProxyWrapper,
 } from '../utils/windows-paths.js';
 import { isRemoteSshEnabled } from '../utils/remote-path.js';
+
+export { extractServers, setServers };
 
 export type WrapClient = 'cline' | 'cursor' | 'claude-desktop' | 'windsurf' | 'auto';
 
@@ -103,24 +105,6 @@ export function sanitizeFileName(name: string): string {
 
 function readClientJson(filePath: string): Record<string, unknown> {
   return JSON.parse(fs.readFileSync(filePath, 'utf-8')) as Record<string, unknown>;
-}
-
-export function extractServers(raw: Record<string, unknown>): Record<string, Record<string, unknown>> {
-  if (raw.mcpServers && typeof raw.mcpServers === 'object') {
-    return raw.mcpServers as Record<string, Record<string, unknown>>;
-  }
-  if (raw.servers && typeof raw.servers === 'object') {
-    return raw.servers as Record<string, Record<string, unknown>>;
-  }
-  return raw as Record<string, Record<string, unknown>>;
-}
-
-export function setServers(raw: Record<string, unknown>, servers: Record<string, Record<string, unknown>>): void {
-  if ('mcpServers' in raw || !('servers' in raw)) {
-    raw.mcpServers = servers;
-  } else {
-    raw.servers = servers;
-  }
 }
 
 export function runWrap(opts: WrapOptions): WrapResult {
