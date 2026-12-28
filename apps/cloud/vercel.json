@@ -9,6 +9,10 @@
     {
       "path": "/api/v1/cron/foresight-sync",
       "schedule": "15 21 * * *"
+    },
+    {
+      "path": "/api/v1/cron/welcome-drip",
+      "schedule": "30 4 * * *"
     }
   ]
 }

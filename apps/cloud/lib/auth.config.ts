@@ -10,6 +10,18 @@ import {
 
 warnIfAuthUnconfigured();
 
+/**
+ * Starts the welcome series for a brand-new account (lib/welcome/drip.ts decides whether it is new) after the
+ * sign-in response is sent, so signing in never waits on email. Loaded lazily: middleware imports this file.
+ */
+function scheduleWelcome(user: { id: string; email?: string | null; name?: string | null }): void {
+  const run = () =>
+    import('./welcome/drip').then((m) => m.startWelcome(user)).catch(() => console.error('[welcome] could not load'));
+  import('next/server')
+    .then(({ after }) => after(run))
+    .catch(() => run());
+}
+
 export const authConfig = {
   // No fallback outside local development: see lib/auth-secret.ts.
   secret: resolveAuthSecret(),
@@ -36,6 +48,9 @@ export const authConfig = {
           name: user.name,
           image: user.image,
         });
+        if (account?.provider === 'github' || account?.provider === 'google') {
+          scheduleWelcome({ id: user.id, email: user.email, name: user.name });
+        }
       }
       return true;
     },
