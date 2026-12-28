@@ -1,6 +1,6 @@
 {
   "name": "@mastyf_ai/connect",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Puts Mastyf Foresight-L in front of the MCP servers of the AI agents on your machine: Codex, Antigravity, Claude Desktop, Cursor, Windsurf, VS Code, Cline and custom agents.",
   "license": "AGPL-3.0-only",
   "homepage": "https://www.mastyf.ai/foresight",

@@ -34,6 +34,8 @@ For Claude Code, the [plugin](https://github.com/mastyf-ai/claude-plugins) cover
 | `npx @mastyf_ai/connect mode enforce` | Stops calls Foresight-L blocks or holds |
 | `npx @mastyf_ai/connect disconnect` | Puts every agent back as it was and removes the saved key |
 
+If you replace your key, run `npx @mastyf_ai/connect` again and paste the new one. Connected agents use it from their next call, and your mode stays as it was.
+
 To stop calls, a workspace admin must also switch enforcement on in the [Shadow report](https://www.mastyf.ai/dashboard/foresight/shadow). With only one of the two on, nothing is stopped.
 
 ## What it does not cover

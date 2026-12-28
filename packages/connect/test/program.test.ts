@@ -16,6 +16,7 @@ let seen: string;
 let api: Server;
 let url: string;
 let asked: any[];
+let validKey: string;
 /** Answers in turn; the last one repeats. */
 let answers: Array<{ status?: number; body: any; delay?: number }>;
 let agent: ChildProcess | undefined;
@@ -23,12 +24,13 @@ const ALLOW = { body: { id: 'dec_1', verdict: 'allow', enforce: 'allow' } };
 const BLOCK = { body: { id: 'dec_2', verdict: 'block', enforce: 'block', reasons: ['moves money'] } };
 
 const env = (extra: object = {}) => ({ ...process.env, HOME: home, USERPROFILE: home, MASTYF_FORESIGHT_URL: url, MASTYF_FORESIGHT_API_KEY: KEY, FORWARDED: 'yes', ...extra });
-const program = (args: string[], extra: object = {}) =>
+const program = (args: string[], extra: object = {}, typed?: string) =>
   new Promise<{ code: number | null; out: string }>((resolve) => {
-    const p = spawn(process.execPath, [PROGRAM, ...args], { cwd: home, env: env(extra), stdio: ['ignore', 'pipe', 'pipe'] });
+    const p = spawn(process.execPath, [PROGRAM, ...args], { cwd: home, env: env(extra), stdio: [typed === undefined ? 'ignore' : 'pipe', 'pipe', 'pipe'] });
+    p.stdin?.end(typed);
     let out = '';
-    p.stdout.on('data', (d) => (out += d));
-    p.stderr.on('data', (d) => (out += d));
+    p.stdout!.on('data', (d) => (out += d));
+    p.stderr!.on('data', (d) => (out += d));
     p.on('close', (code) => resolve({ code, out }));
   });
 const seenLines = () => (fs.existsSync(seen) ? fs.readFileSync(seen, 'utf8').trim().split('\n') : []);
@@ -40,11 +42,12 @@ beforeEach(async () => {
   home = fs.mkdtempSync(path.join(os.tmpdir(), 'connect program '));
   seen = path.join(home, 'seen.log');
   asked = [];
+  validKey = KEY;
   answers = [ALLOW];
   api = createServer((req, res) => {
     let raw = '';
     req.on('data', (d) => (raw += d)).on('end', () => {
-      if (req.headers.authorization !== `Bearer ${KEY}`) return res.writeHead(401).end('{}');
+      if (req.headers.authorization !== `Bearer ${validKey}`) return res.writeHead(401).end('{}');
       if (req.url === '/v1/usage') return res.end(JSON.stringify({ used: 3, quota: 1000 }));
       asked.push(JSON.parse(raw));
       const a = answers.length > 1 ? answers.shift()! : answers[0]!;
@@ -238,6 +241,43 @@ describe('the program', () => {
     a.send({ jsonrpc: '2.0', method: 'notifications/cancelled', params: { requestId: 3 } });
     await new Promise((r) => setTimeout(r, 700));
     expect(seenLines().filter((l) => l.includes('pay'))).toEqual([]);
+  });
+
+  it('asks for a new key when the saved one was replaced, and agents already running use it', async () => {
+    await program([]);
+    await program(['mode', 'enforce']);
+    const a = start();
+    validKey = 'fsk_replacement';
+    const noKey = { MASTYF_FORESIGHT_API_KEY: '' };
+
+    // nowhere to type: says what to do, and keeps the settings
+    const script = await program([], noKey);
+    expect(script.code).toBe(1);
+    expect(script.out).toContain('no longer accepted');
+    expect(script.out).toContain('MASTYF_FORESIGHT_API_KEY');
+    expect((await program(['status'], noKey)).out).toContain('Run "npx @mastyf_ai/connect" to enter the new one');
+
+    // a preload stands in for a terminal
+    const tty = path.join(home, 'tty.cjs');
+    fs.writeFileSync(tty, 'process.stdin.isTTY = true;');
+    const typed = await program([], { ...noKey, NODE_OPTIONS: `--require "${tty.replace(/\\/g, '/')}"` }, 'fsk_replacement\n');
+    expect(typed).toMatchObject({ code: 0 });
+    expect(typed.out).toContain('no longer accepted');
+    expect(typed.out).toContain('The new key is saved');
+    expect(typed.out).not.toContain('fsk_replacement');
+
+    answers = [BLOCK]; // still enforcing, without a restart
+    expect((await a.call(1, 'pay')).result.content[0].text).toContain('moves money');
+  });
+
+  it('keeps the saved key when Foresight-L is only unavailable', async () => {
+    await program([]);
+    const file = path.join(home, '.mastyf-ai/foresight-connect/settings.json');
+    const before = fs.readFileSync(file, 'utf8');
+    const r = await program([], { MASTYF_FORESIGHT_API_KEY: '', MASTYF_FORESIGHT_URL: 'http://127.0.0.1:9' });
+    expect(r.code).toBe(1);
+    expect(r.out).not.toContain('no longer accepted');
+    expect(fs.readFileSync(file, 'utf8')).toBe(before);
   });
 
   it('changes nothing when the key is refused, and undoes everything on disconnect', async () => {
