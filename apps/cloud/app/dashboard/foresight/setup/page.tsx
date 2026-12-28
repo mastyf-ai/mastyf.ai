@@ -125,6 +125,10 @@ export default async function ForesightSetupPage() {
                   Foresight-L → Shadow report; until then every call stays in shadow mode, whatever Shield asks for.
                 </li>
                 <li>
+                  <b>Codex, Antigravity, Cursor and other agents:</b> run <code>npx @mastyf_ai/connect</code> on the machine
+                  where they run and paste your key. It starts in shadow mode and covers their local MCP servers.
+                </li>
+                <li>
                   <b>Your own code:</b> <code>POST {foresightApiUrl()}/v1/judge</code> with <code>Authorization: Bearer &lt;key&gt;</code>{' '}
                   before each tool call. Every decision returns a signed receipt you can verify offline.
                 </li>
