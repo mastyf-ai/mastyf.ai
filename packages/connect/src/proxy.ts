@@ -52,6 +52,9 @@ function onLines(stream: Readable, line: (text: string) => void, end: () => void
 /** The same message, without the characters some servers would take for the end of a line and read as two messages. */
 const oneLine = (json: string) => json.replace(/\r/g, ' ').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
 
+/** JSON.parse reads nesting that JSON.stringify cannot write back, which would make the check itself fail. */
+const tooDeep = (v: unknown, level = 0): boolean => Boolean(v) && typeof v === 'object' && (level > 200 || Object.values(v as object).some((x) => tooDeep(x, level + 1)));
+
 /** What the agent will read from a reply, shortened. */
 function observed(msg: Message): string {
   if (msg.error) return `error: ${String(msg.error.message ?? '')}`.slice(0, MAX_OBSERVATION);
@@ -86,6 +89,7 @@ export function startProxy(o: ProxyOptions): Promise<number> {
     if (typeof name !== 'string' || !name || (args !== undefined && !isObject(args))) {
       return void reply({ id: msg.id, error: { code: -32602, message: 'A tool call needs a name, and its arguments must be an object' } });
     }
+    if (tooDeep(args)) return void reply({ id: msg.id, error: { code: -32602, message: 'The arguments are nested too deeply to check' } });
     const now = o.settings();
     if (now && now !== 'unreadable') last = now;
     const s = last; // if they cannot be read any more, the last ones still hold
@@ -131,7 +135,11 @@ export function startProxy(o: ProxyOptions): Promise<number> {
       if (!isObject(msg)) return void reply({ id: null, error: { code: -32600, message: 'Batches are not supported' } });
       if (msg.method === 'tools/call') {
         if (msg.id === undefined || msg.id === null) return o.log('ignored a tool call without an id');
-        return void onCall(line, msg);
+        return void onCall(line, msg).catch((err) => {
+          judging.delete(key(msg.id));
+          reply({ id: msg.id, error: { code: -32603, message: `Mastyf Foresight-L could not handle this call, so it did not run: ${String(err?.message ?? err)}` } });
+          closeIfDone();
+        });
       }
       if (msg.method === 'tools/list' && msg.id != null) waiting.set(key(msg.id), 'list');
       // Cancelled while still being judged: the server never saw it.

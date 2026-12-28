@@ -178,6 +178,21 @@ describe('the program', () => {
     expect(asked.slice(3).every((r) => r.history.length > 0)).toBe(true);
   });
 
+  it('does not let a call through because it is too large or too deeply nested to check', async () => {
+    await program([]);
+    await program(['mode', 'enforce']);
+    const a = start();
+    const deep = '{"a":'.repeat(20_000) + '1' + '}'.repeat(20_000);
+    a.send(`{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"pay","arguments":${deep}}}`);
+    expect((await a.until(1)).error.message).toContain('nested');
+    expect((await a.call(2, 'pay', { text: 'x'.repeat(1_100_000) })).result.isError).toBe(true);
+    // refused first, then an outage
+    await a.call(3, 'read_ticket');
+    answers = [{ status: 413, body: {} }, { status: 500, body: {} }];
+    expect((await a.call(4, 'pay')).result.isError).toBe(true);
+    expect(seenLines().filter((l) => l.includes('pay'))).toEqual([]);
+  });
+
   it('keeps enforcing when its settings are damaged, and lets nothing through if it never could read them', async () => {
     await program([]);
     await program(['mode', 'enforce']);
