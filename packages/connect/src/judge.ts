@@ -44,10 +44,10 @@ export async function judge(action: Step, history: Step[], sessionId: string, s:
     for (let wait = 700; Date.now() < deadline; ) {
       const body = JSON.stringify({ action, history: histories[0]!(), profile: 'mcp', mode: s.mode, session_id: sessionId.slice(0, 120) });
       if (Buffer.byteLength(body) > MAX_BODY) {
-        histories.shift();
-        if (histories.length) continue;
         turnedDown = true;
         problem = 'it is too large';
+        histories.shift();
+        if (histories.length) continue;
         break;
       }
       const res = await fetch(url, {
@@ -78,6 +78,7 @@ export async function judge(action: Step, history: Step[], sessionId: string, s:
       wait *= 1.6;
     }
   } catch (err) {
+    if (err instanceof RangeError) turnedDown = true; // too large even to write out
     problem = err instanceof Error ? err.message : String(err);
   }
   // A call the API turns down is not an outage: letting it run would let any call through by making it large enough.
