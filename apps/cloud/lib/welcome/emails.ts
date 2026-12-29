@@ -442,7 +442,7 @@ ${p(`We'd rather you hear this from us. About <strong style="color:${C.ink}">1 i
 ${gap(10)}
 ${panel(`${label('Running agents against real systems?')}
 <div style="font:600 18px/1.35 ${SANS};color:${C.strong}">Free two-week shadow pilot, with a written report.</div>
-<div style="margin:8px 0 18px;font:400 14px/1.6 ${SANS};color:${C.ink2}">Nothing is blocked. At the end you get every action that would have been held or blocked and why, what would have been held by mistake on your real traffic, and a recommended policy. The free weeks run on our first, smaller model; Foresight-L 1.7B runs in the optional paid pilot afterwards. We're looking for a few design partners who'll give honest feedback.</div>
+<div style="margin:8px 0 18px;font:400 14px/1.6 ${SANS};color:${C.ink2}">Nothing is blocked. At the end you get every action that would have been held or blocked and why, what would have been held by mistake on your real traffic, and a recommended policy. The free weeks run on Foresight-L 1.7B, the same model as our paid plans. We're looking for a few design partners who'll give honest feedback.</div>
 ${button('Ask about the pilot', L.pilot)}`, C.goldDeep)}
 ${gap(26)}
 ${p(`Need more than 1,000 decisions a month? Plans start at ₹1,499 a month for 20,000 decisions. <a href="${esc(L.pricing)}" style="color:${C.gold}">See pricing</a>.`)}
@@ -466,7 +466,7 @@ ${gap(14)}`;
     'WHERE IT IS STILL WEAK: about 1 in 8 planted-instruction attacks still get through; poisoned MCP tool descriptions are about half stopped; harmful requests the user makes directly are about 3 in 10 stopped (pair it with a content filter).',
     `All known gaps: ${L.gaps}`,
     '',
-    `Running agents against real systems? Free two-week shadow pilot with a written report (on our first, smaller model; Foresight-L 1.7B in the optional paid pilot): ${L.pilot}`,
+    `Running agents against real systems? Free two-week shadow pilot with a written report (on Foresight-L 1.7B, the same model as our paid plans): ${L.pilot}`,
     `Plans from Rs 1,499/month for 20,000 decisions: ${L.pricing}`,
     '',
     'Reply any time.',
