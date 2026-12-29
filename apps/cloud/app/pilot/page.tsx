@@ -25,7 +25,7 @@ const LAYERS = [
 
 const WEEKS = [
   { w: 'Day 1', t: 'Scope', d: 'A 30-minute call: which agents, which systems they reach, what a good outcome looks like. We agree the success criteria in writing.' },
-  { w: 'Weeks 1–2 · free', t: 'Shadow mode', d: 'Every action your agents take is scored and logged with its reason; nothing is blocked. The free weeks use our first, smaller model; Foresight-L 1.7B runs in the paid pilot.' },
+  { w: 'Weeks 1–2 · free', t: 'Shadow mode', d: 'Every action your agents take is scored and logged with its reason; nothing is blocked. The free weeks run on Foresight-L 1.7B, the same model as our paid plans.' },
   { w: 'End of week 2', t: 'Report', d: 'What it would have caught, what it would have held by mistake on your real traffic, how that compares with the guardrail you use today, and a recommended policy.' },
   { w: 'Weeks 3–10 · optional', t: 'Paid pilot', d: 'Six to eight weeks with Foresight-L 1.7B, calibrated to your tools, with enforcement switched on when you are ready. The fee is credited in full to your annual plan if you continue.' },
 ];
