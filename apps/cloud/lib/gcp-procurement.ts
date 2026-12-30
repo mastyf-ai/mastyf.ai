@@ -5,7 +5,6 @@
  * https://cloud.google.com/marketplace/docs/partners/integrated-saas/procurement-api-ref
  */
 
-import { execSync } from 'node:child_process';
 import crypto from 'node:crypto';
 
 let cachedSaToken: { token: string; expiresAt: number } | null = null;
@@ -102,10 +101,6 @@ export interface GcpEntitlement {
   updateTime?: string;
 }
 
-export interface ResolveAccountResponse {
-  account: string; // e.g. "providers/mastyf/accounts/acc-12345"
-}
-
 export class GcpProcurementClient {
   private explicitProviderId?: string;
 
@@ -122,7 +117,6 @@ export class GcpProcurementClient {
    * Priority order:
    * 1. Environment variable GCP_MARKETPLACE_ACCESS_TOKEN
    * 2. Compute metadata server (when running on Cloud Run or GCE)
-   * 3. Local gcloud CLI fallback (development mode)
    */
   async getAccessToken(): Promise<string> {
     if (process.env.GCP_MARKETPLACE_ACCESS_TOKEN?.trim()) {
@@ -163,18 +157,6 @@ export class GcpProcurementClient {
       // Not on GCP or metadata server unreachable
     }
 
-    // Local development fallback via gcloud
-    try {
-      const token = execSync('gcloud auth print-access-token', {
-        encoding: 'utf8',
-        stdio: ['ignore', 'pipe', 'ignore'],
-        timeout: 5000,
-      }).trim();
-      if (token) return token;
-    } catch {
-      // gcloud not available or not logged in
-    }
-
     if (process.env.NODE_ENV === 'test') {
       return 'mock-test-gcp-token'; // test-only: NODE_ENV=test, never a real token
     }
@@ -198,31 +180,6 @@ export class GcpProcurementClient {
       throw new Error(`Invalid GCP ${type} resource name: ${nameOrId}`);
     }
     return `providers/${this.getProviderId()}/${type}/${encodeURIComponent(id)}`;
-  }
-
-  /**
-   * Resolves a customer JWT token (from ?x-gcp-marketplace-token=... or ?jwt=...)
-   * into a Google Account resource name.
-   */
-  async resolveAccount(jwtToken: string): Promise<ResolveAccountResponse> {
-    const token = await this.getAccessToken();
-    const url = `${PROCUREMENT_BASE_URL}/providers/${this.getProviderId()}/accounts:resolve`;
-
-    const res = await fetch(url, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${token}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ token: jwtToken }),
-    });
-
-    if (!res.ok) {
-      const errBody = await res.text();
-      throw new Error(`Failed to resolve GCP account (${res.status}): ${errBody}`);
-    }
-
-    return (await res.json()) as ResolveAccountResponse;
   }
 
   /**
