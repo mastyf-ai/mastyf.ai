@@ -37,10 +37,12 @@ function MarketplaceOnboardingContent() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ token }),
       })
-        .then((res) => res.json())
-        .then((data) => {
+        .then(async (res) => ({ status: res.status, data: await res.json().catch(() => ({})) }))
+        .then(({ status, data }) => {
           setResolving(false);
-          if (data.success) {
+          if (status === 401 && !data.error?.startsWith('Invalid')) {
+            setResolveError('Sign in to Mastyf as an organization admin, then open the link from Google Cloud Marketplace again.');
+          } else if (data.success) {
             setResolveSuccess(true);
             setResolvedAccount(data.account);
           } else {

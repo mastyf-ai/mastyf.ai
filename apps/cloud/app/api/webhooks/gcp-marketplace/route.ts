@@ -3,6 +3,7 @@ import { gcpProcurement } from '@/lib/gcp-procurement';
 import { cloudDbAvailable, getDb } from '@/lib/db';
 import { gcpMarketplaceAccounts, gcpMarketplaceEntitlements } from '@/lib/db/schema';
 import { eq } from 'drizzle-orm';
+import { GoogleJwtError, verifyPubSubPushToken } from '@/lib/google-jwt';
 
 /** One-line text for logs: values from Google/requests can't start a forged log line. */
 function forLog(v: unknown): string {
@@ -19,8 +20,20 @@ function forLog(v: unknown): string {
  *   - ENTITLEMENT_ACTIVE
  *   - ENTITLEMENT_PLAN_CHANGED
  *   - ENTITLEMENT_CANCELLED
+ *
+ * Only authenticated Pub/Sub push requests are accepted: the subscription must be set up
+ * with an OIDC token for GCP_PUBSUB_PUSH_SERVICE_ACCOUNT and audience GCP_PUBSUB_PUSH_AUDIENCE.
+ * Anything else is refused before the body is read.
  */
 export async function POST(req: NextRequest) {
+  try {
+    await verifyPubSubPushToken(req.headers.get('authorization'));
+  } catch (err) {
+    const reason = err instanceof GoogleJwtError ? err.message : 'verification failed';
+    console.warn('[GCP Marketplace Webhook] Rejected push request:', forLog(reason));
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+
   try {
     const body = await req.json();
 
